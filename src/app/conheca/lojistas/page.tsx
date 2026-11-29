@@ -7,22 +7,23 @@ import { SiteFooter } from "@/ui/site-footer";
 import { ProgramLanding } from "@/ui/program-landing";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Catálogo para lojas de veículos: sua loja online hoje",
+  title: "Anuncie seus veículos: pessoa física ou lojista",
   description:
-    "Catálogo com o nome da sua loja, vitrine CajuGo e interessados no WhatsApp. Veículos ilimitados, R$ 100/mês, sem comissão na venda e sem fidelidade.",
+    "Pessoa física ou lojista: catálogo com o seu nome, vitrine CajuGo e interessados no WhatsApp. R$ 100/mês, sem comissão na venda e sem fidelidade.",
   path: "/conheca/lojistas",
 });
 
 const PLAN = [
-  "Veículos ilimitados",
+  "Lojista (CNPJ): veículos ilimitados",
+  "Pessoa física: 1 veículo por vez",
   "Até 20 fotos por veículo",
-  "Catálogo com o nome da loja, link e QR code",
+  "Catálogo com o seu nome, link e QR code",
   "Vitrine CajuGo",
   "Interessados direto no WhatsApp",
   "Painel de leads",
 ] as const;
 
-/** Página de vendas do Catálogo para lojas (Descobrir, 017). */
+/** Página de vendas para quem anuncia (Descobrir, 017). */
 export default function MerchantDiscoverLanding() {
   return (
     <>
@@ -30,28 +31,31 @@ export default function MerchantDiscoverLanding() {
       <ProgramLanding
         example={<PlanCard />}
         c={{
-          eyebrow: "Catálogo para lojas",
-          title: "Sua loja online hoje, na vitrine da CajuGo",
-          lead: "Coloque o estoque da sua loja na internet com um catálogo só seu, apareça para quem procura veículo na CajuGo e receba os interessados direto no WhatsApp.",
-          primary: { label: "Anunciar minha loja", href: "/lojistas/cadastro" },
+          eyebrow: "Pessoa física ou lojista",
+          title: "Anuncie seus veículos hoje, na vitrine da CajuGo",
+          lead: "Vai vender o seu carro ou tem uma revenda? Coloque seus veículos na internet com um catálogo só seu, apareça para quem procura na CajuGo e receba os interessados direto no WhatsApp.",
+          primary: {
+            label: "Anunciar meus veículos",
+            href: "/lojistas/cadastro",
+          },
           signIn: {
-            label: "Já sou lojista: entrar",
+            label: "Já anuncio: entrar",
             href: "/entrar?next=%2Fpainel",
           },
           highlights: [
             { value: "R$ 100", label: "por mês, com tudo incluído" },
-            { value: "Ilimitado", label: "número de veículos" },
+            { value: "Ilimitado", label: "veículos com CNPJ" },
             { value: "0%", label: "de comissão na venda" },
             { value: "Sem fidelidade", label: "cancele quando quiser" },
           ],
           audience: [
             {
-              title: "Lojas de carros e motos",
-              text: "Revendas, garagens e lojas de seminovos de qualquer tamanho.",
+              title: "Pessoa física",
+              text: "Vai vender o seu carro, moto ou outro veículo? Anuncie com o seu CPF.",
             },
             {
-              title: "Picapes, SUVs e utilitários",
-              text: "Lojas especializadas em picapes, SUVs e veículos de trabalho.",
+              title: "Lojistas e revendas",
+              text: "Revendas, garagens, locadoras e frotas de qualquer tamanho, com CNPJ e sem limite.",
             },
             {
               title: "Quem vende pelo WhatsApp",
@@ -60,12 +64,12 @@ export default function MerchantDiscoverLanding() {
           ],
           steps: [
             {
-              title: "Crie a conta da loja",
+              title: "Crie a sua conta",
               text: "Nome, cidade, WhatsApp e o endereço do catálogo, em poucos minutos.",
             },
             {
               title: "Pague o primeiro mês por Pix",
-              text: "Envie o comprovante no painel: a equipe confere e a loja entra no ar.",
+              text: "Envie o comprovante no painel: a equipe confere e o catálogo entra no ar.",
             },
             {
               title: "Cadastre os veículos",
@@ -74,7 +78,7 @@ export default function MerchantDiscoverLanding() {
           ],
           benefits: [
             {
-              title: "Catálogo com o nome da loja",
+              title: "Catálogo com o seu nome",
               text: "Um endereço só seu, com link e QR code para divulgar.",
             },
             {
@@ -93,7 +97,7 @@ export default function MerchantDiscoverLanding() {
           faq: [
             {
               q: "Preciso ter CNPJ?",
-              a: "Não. Lojas com CPF também assinam. O documento é pedido no pagamento, para a nota.",
+              a: "Não. Pessoa física anuncia com CPF, 1 veículo por vez. Com CNPJ, os anúncios são ilimitados. O documento é pedido no pagamento, para a nota.",
             },
             {
               q: "Posso cancelar quando quiser?",
@@ -105,11 +109,11 @@ export default function MerchantDiscoverLanding() {
             },
             {
               q: "Quantos veículos posso anunciar?",
-              a: "Quantos quiser: o Catálogo não limita o estoque.",
+              a: "Com CNPJ, quantos quiser. Pessoa física anuncia 1 veículo por vez: vendeu, anuncia o próximo.",
             },
           ],
           closing: {
-            title: "Coloque a sua loja online hoje",
+            title: "Anuncie seus veículos hoje",
             text: "Crie a conta, pague o primeiro mês por Pix e cadastre os veículos.",
           },
         }}
@@ -140,7 +144,7 @@ function PlanCard() {
           Sem fidelidade. Cancele quando quiser.
         </p>
         <ButtonLink href="/lojistas/cadastro" className="mt-2">
-          Anunciar minha loja
+          Anunciar meus veículos
         </ButtonLink>
       </div>
       <ul className="grid gap-3 sm:grid-cols-2">

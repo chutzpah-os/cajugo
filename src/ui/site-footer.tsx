@@ -4,7 +4,7 @@ import { SITE_NAV } from "./site-nav";
 
 const LEGAL = [
   { label: "Termos de uso e privacidade", href: "/termos" },
-  { label: "Anunciar minha loja", href: "/lojistas" },
+  { label: "Anunciar meus veículos", href: "/lojistas" },
   { label: "Caju Indica", href: "/indica/cadastro" },
   { label: "Rede Caju", href: "/rede-caju/cadastro" },
 ];

@@ -45,7 +45,7 @@ test.describe("cadastro do lojista e Minha loja", () => {
       await expect(menu.getByText(section, { exact: true })).toBeVisible();
     await menu.getByText("Vender", { exact: true }).click();
     await expect(
-      menu.getByRole("link", { name: "Anunciar minha loja" }),
+      menu.getByRole("link", { name: "Anunciar meus veículos" }),
     ).toBeVisible();
     await expect(menu.getByRole("link", { name: "Entrar" })).toBeVisible();
 
@@ -57,7 +57,7 @@ test.describe("cadastro do lojista e Minha loja", () => {
     await expect(menu.getByRole("link", { name: "Entrar" })).toHaveCount(0);
   });
 
-  test("[STO-FR-002] [STO-NFR-001] landing com SEO no HTML do servidor e Anunciar minha loja para o cadastro", async ({
+  test("[STO-FR-002] [STO-NFR-001] landing com SEO no HTML do servidor e Anunciar meus veículos para o cadastro", async ({
     page,
     request,
   }) => {

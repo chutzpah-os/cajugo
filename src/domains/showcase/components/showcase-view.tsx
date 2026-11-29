@@ -254,7 +254,7 @@ function EmptyShowcase({ filters }: { filters: Filters }) {
         href="/conheca/lojistas"
         className="mt-1 text-[13px] text-text-3 underline underline-offset-2"
       >
-        Tem uma loja de veículos? Anuncie aqui
+        Tem veículo para vender? Anuncie aqui
       </Link>
     </div>
   );

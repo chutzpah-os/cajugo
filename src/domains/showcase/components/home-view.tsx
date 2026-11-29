@@ -12,8 +12,8 @@ const NONE = parseFilters({});
 
 const PRODUCTS = [
   {
-    name: "Catálogo para lojas",
-    text: "O estoque da sua loja online, com link próprio e os interessados no WhatsApp.",
+    name: "Anuncie seus veículos",
+    text: "Pessoa física ou lojista: seus veículos online, com link próprio e os interessados no WhatsApp.",
     href: "/lojistas",
   },
   {
@@ -40,7 +40,7 @@ const PRODUCTS = [
 export function HomeView() {
   return (
     <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col gap-8 px-4 pb-12 md:max-w-3xl lg:max-w-5xl lg:px-8">
-      <h1 className="sr-only">CajuGo: veículos novos e usados das lojas</h1>
+      <h1 className="sr-only">CajuGo: anúncios de veículos novos e usados</h1>
       <div className="flex flex-col gap-4 lg:gap-7">
         <ShowcaseHero />
         <CatalogNavigation>

@@ -26,6 +26,7 @@ import { plainText, slugify } from "@/platform/br/slug";
 import type { FipeClient } from "@/platform/fipe/client";
 import {
   sales,
+  stores,
   vehicleHistory,
   vehiclePhotos,
   vehicles,
@@ -86,6 +87,37 @@ const moderationOf = (v: {
 /** Publicar ou desfazer a venda volta a oculto enquanto houver a marca (RPT-FR-009). */
 const onAirStatus = (v: { hiddenReason: string | null }) =>
   v.hiddenReason ? ("hidden" as const) : ("published" as const);
+
+/**
+ * Anunciante pessoa física (CPF) tem 1 veículo no ar por vez; lojista (CNPJ), sem
+ * limite (ADV-FR-001). O documento vem do pagamento; antes dele não há limite, porque o
+ * veículo só aparece com a loja ativada.
+ */
+export const INDIVIDUAL_AD_LIMIT = 1;
+export const INDIVIDUAL_LIMIT_MESSAGE =
+  "Pessoa física anuncia 1 veículo por vez. Para anunciar outro, marque o atual como vendido ou despublique. Com CNPJ, os anúncios são ilimitados.";
+
+/** Trava a loja (dois publicar ao mesmo tempo não passam juntos) e confere o limite. */
+async function assertAdLimit(tx: Db, storeId: string, vehicleId: string) {
+  const [store] = await tx
+    .select({ taxIdType: stores.taxIdType })
+    .from(stores)
+    .where(eq(stores.id, storeId))
+    .for("update");
+  if (store?.taxIdType !== "cpf") return;
+  const [{ onAir }] = await tx
+    .select({ onAir: count() })
+    .from(vehicles)
+    .where(
+      and(
+        eq(vehicles.storeId, storeId),
+        inArray(vehicles.status, ON_AIR),
+        ne(vehicles.id, vehicleId),
+      ),
+    );
+  if (onAir >= INDIVIDUAL_AD_LIMIT)
+    throw AppError.conflict(INDIVIDUAL_LIMIT_MESSAGE);
+}
 
 function parse<T>(schema: z.ZodType<T>, input: unknown): T {
   const parsed = schema.safeParse(input);
@@ -615,6 +647,7 @@ export async function publish(
         message: PHOTO_REQUIRED,
       });
     if (errors.length) throw AppError.validation(errors);
+    await assertAdLimit(tx, storeId, v.id);
     await tx
       .update(vehicles)
       .set({ status: onAirStatus(v), publishedAt: now, updatedAt: now })
@@ -738,6 +771,8 @@ async function transition(
     allowed?: (v: typeof vehicles.$inferSelect, now: Date) => boolean;
     /** Motivo próprio para recusar antes da regra geral (409). */
     blocked?: (v: typeof vehicles.$inferSelect) => string | null;
+    /** Volta o veículo ao ar: confere o limite da pessoa física (ADV-FR-001). */
+    backOnAir?: boolean;
   },
 ): Promise<void> {
   const { userId, storeId, vehicle } = await ownVehicle(
@@ -759,6 +794,7 @@ async function transition(
       (rule.allowed && !rule.allowed(v, now))
     )
       throw AppError.conflict(rule.conflict);
+    if (rule.backOnAir) await assertAdLimit(tx, storeId, v.id);
     await tx
       .update(vehicles)
       .set({ ...rule.set(v, now), updatedAt: now })
@@ -807,6 +843,7 @@ export const undoSold = (
     // Venda da Rede Caju: desfaz pela venda, que cancela comissão e taxa (009, D3).
     blocked: (v) => (v.saleId ? "Desfaça pela venda da Rede Caju." : null),
     set: reopened,
+    backOnAir: true,
     action: "vehicle.sale_undone",
     conflict: UNDO_TOO_LATE,
   });

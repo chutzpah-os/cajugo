@@ -10,17 +10,17 @@ describe("SEO", () => {
     vi.stubEnv("APP_URL", "https://cajugo.vercel.app");
 
     const meta = pageMetadata({
-      title: "Catálogo de carros para sua loja",
+      title: "Anuncie seus veículos: pessoa física ou lojista",
       description: "Seu estoque online hoje, com vitrine na CajuGo.",
       path: "/lojistas",
     });
 
     expect(meta).toMatchObject({
-      title: "Catálogo de carros para sua loja | CajuGo",
+      title: "Anuncie seus veículos: pessoa física ou lojista | CajuGo",
       description: "Seu estoque online hoje, com vitrine na CajuGo.",
       alternates: { canonical: "https://cajugo.vercel.app/lojistas" },
       openGraph: {
-        title: "Catálogo de carros para sua loja | CajuGo",
+        title: "Anuncie seus veículos: pessoa física ou lojista | CajuGo",
         url: "https://cajugo.vercel.app/lojistas",
         siteName: "CajuGo",
         locale: "pt_BR",

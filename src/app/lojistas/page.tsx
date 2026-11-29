@@ -6,9 +6,9 @@ import { appUrl } from "@/platform/http/urls";
 import { JsonLd, pageMetadata } from "@/platform/seo/seo";
 import { ButtonLink } from "@/ui/button";
 
-const TITLE = "Catálogo de carros para sua loja";
+const TITLE = "Anuncie seus veículos: pessoa física ou lojista";
 const DESCRIPTION =
-  "Seu estoque online hoje: catálogo com o nome da sua loja, vitrine CajuGo e leads no WhatsApp. R$ 100/mês, sem fidelidade.";
+  "Anuncie carros, motos e outros veículos: catálogo com o seu nome, vitrine CajuGo e interessados no WhatsApp. Pessoa física ou lojista, R$ 100/mês, sem fidelidade.";
 
 export const metadata: Metadata = pageMetadata({
   title: TITLE,
@@ -18,12 +18,12 @@ export const metadata: Metadata = pageMetadata({
 
 const BENEFITS = [
   [
-    "Catálogo com o nome da loja",
+    "Catálogo com o seu nome",
     "Um endereço só seu, com link e QR code para divulgar.",
   ],
   [
     "Vitrine CajuGo",
-    "Seus veículos também aparecem para quem procura carro na CajuGo.",
+    "Seus veículos também aparecem para quem procura na CajuGo.",
   ],
   [
     "Tudo sincronizado",
@@ -31,12 +31,13 @@ const BENEFITS = [
   ],
   [
     "Leads no WhatsApp",
-    "O interessado fala direto com a loja, sem intermediário.",
+    "O interessado fala direto com você, sem intermediário.",
   ],
 ] as const;
 
 const PLAN = [
-  "Veículos ilimitados",
+  "Pessoa física: 1 veículo por vez",
+  "Lojista (CNPJ): veículos ilimitados",
   "Até 20 fotos por veículo",
   "Link e QR code do catálogo",
   "Painel de leads",
@@ -45,7 +46,7 @@ const PLAN = [
 const FAQ = [
   [
     "Preciso ter CNPJ?",
-    "Não. Lojas com CPF também assinam. O documento é pedido no pagamento, para a nota.",
+    "Não. Pessoa física anuncia com CPF, 1 veículo por vez. Com CNPJ, os anúncios são ilimitados. O documento é pedido no pagamento, para a nota.",
   ],
   [
     "Posso cancelar quando quiser?",
@@ -102,14 +103,14 @@ export default function MerchantLandingPage() {
       <main className="mx-auto flex w-full max-w-[480px] flex-1 flex-col gap-8 px-4 pt-6 pb-12 md:max-w-3xl">
         <section className="flex flex-col gap-3 rounded-card bg-ink p-6 text-white">
           <span className="self-start rounded-badge bg-caju px-2 py-1 text-[11px] font-bold tracking-[0.03em] uppercase">
-            Lojistas
+            Pessoa física ou lojista
           </span>
           <h1 className="text-[28px] leading-tight font-extrabold tracking-[-0.02em]">
-            Seu estoque online hoje, com vitrine na CajuGo.
+            Seus veículos anunciados hoje, com vitrine na CajuGo.
           </h1>
           <p className="text-[15px] text-on-dark-2">
-            Catálogo com o nome da sua loja, vitrine para quem procura carro e
-            interessados direto no seu WhatsApp.
+            Catálogo com o seu nome ou o da sua loja, vitrine para quem procura
+            veículo e interessados direto no seu WhatsApp.
           </p>
           <Link
             href="/entrar"
@@ -168,7 +169,7 @@ export default function MerchantLandingPage() {
             className="mt-1 self-start"
             data-testid="plan-cta"
           >
-            Anunciar minha loja
+            Anunciar meus veículos
           </ButtonLink>
         </section>
 

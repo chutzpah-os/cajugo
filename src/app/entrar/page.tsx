@@ -7,7 +7,7 @@ import { SignInForm } from "@/domains/auth/components/sign-in-form";
 
 export const metadata: Metadata = {
   title: "Entrar | CajuGo",
-  description: "Entre na sua conta CajuGo: lojista, vendedor ou indicador.",
+  description: "Entre na sua conta CajuGo: anunciante, vendedor ou indicador.",
   robots: { index: false, follow: false },
 };
 
@@ -22,7 +22,7 @@ const PANEL = {
   eyebrow: "CajuGo",
   title: "A plataforma de anúncios de veículos, numa conta só",
   perks: [
-    "Lojista: catálogo da loja, vitrine CajuGo e interessados no WhatsApp",
+    "Anunciante, pessoa física ou lojista: seus veículos na vitrine CajuGo e os interessados no WhatsApp",
     "Vendedor da Rede Caju: comissão por cada venda",
     "Indicador do Caju Indica: ganhe por loja indicada",
     "A mesma conta para tudo, com um painel para cada papel",
@@ -35,7 +35,7 @@ export default function SignInPage() {
       <SiteHeader />
       <AuthLayout
         title="Entrar"
-        subtitle="Lojista, vendedor ou indicador: a mesma conta."
+        subtitle="Anunciante, vendedor ou indicador: a mesma conta."
         panel={PANEL}
       >
         <SignInForm />

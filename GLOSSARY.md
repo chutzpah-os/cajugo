@@ -8,9 +8,12 @@ Plataforma de veículos com três produtos sobre o mesmo estoque: Catálogo (loj
 Revenda de veículos que assina o CajuGo; tem um catálogo próprio no endereço da loja (`/loja/{slug}`: `cajugo.vercel.app/loja/{slug}` agora, `cajugo.com.br/loja/{slug}` com domínio próprio).
 _Evite_: concessionária, revenda, cliente
 
+**Anunciante** (`store_owner` + `stores.tax_id_type`):
+Nome público de quem anuncia na CajuGo: pessoa física (CPF, 1 veículo no ar por vez) ou lojista (CNPJ, sem limite), spec 020. Lojista é quem tem CNPJ. Os dois usam o mesmo painel (o que era só do lojista). Nos textos públicos, use "anunciante" e "seus veículos".
+
 **Lojista** (`store_owner`):
-Dono da loja; assina o plano e gerencia veículos, leads e dados da loja.
-_Evite_: vendedor, anunciante, dealer
+Anunciante com CNPJ; assina o plano e gerencia veículos, leads e dados da loja. A pessoa física usa o mesmo painel.
+_Evite_: vendedor, dealer
 
 **Admin** (`admin`) e **Suporte** (`support`):
 Equipe CajuGo; o Admin gerencia lojas, assinaturas e vitrine; o Suporte tem acesso de leitura e moderação.

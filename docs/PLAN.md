@@ -178,6 +178,9 @@
 ## 018 · Indicação legítima — telas 4c (lojista), 8b, 8g
 - O lojista indicado vê quem indicou e contesta; o admin invalida ou mantém. Spec em `docs/specs/018-referral-legitimacy/` (planned: plano e 7 tasks em 2026-11-25).
 
+## 020 · Anunciante pessoa física ou lojista
+> ✅ **Implementada** em 2026-11-29 (`docs/specs/020-advertiser-types/`): pessoa física (CPF) com 1 veículo no ar por vez, lojista (CNPJ) sem limite, conferido no servidor ao publicar e ao desfazer venda; textos públicos com "anunciante" e "seus veículos".
+
 ## 019 · Procedência e situação do veículo — telas 2a, 1a, 1b, 14d
 - Leilão, sinistro, GNV, remarcação, gravame e restrições: livres, com aviso obrigatório ou bloqueados (no servidor); declaração de veracidade; selo Leilão; filtro Procedência. Spec em `docs/specs/019-vehicle-provenance/` (in-progress: T001, T002 e T008 feitas; migration `0028` no staging e no prod em 2026-11-29, autorizada pelo dono).
 
@@ -201,5 +204,6 @@
 ---
 
 ## Fase 2 (depois do MVP)
+- **Atendimento CajuGo** (decisão do dono em 2026-11-29): sem vendedores externos; os interessados caem para a equipe interna, que qualifica e fecha a venda por comissão. Plano e decisões pendentes em `docs/atendimento/PLAN.md`.
 - **CajuGo Agro** (decisão do dono em 2026-11-29): tratores, colheitadeiras e implementos agrícolas num produto próprio, reaproveitando a estrutura do CajuGo Veículos. Plano em `docs/agro/PLAN.md`; não é feito agora.
 Cobrança automática com gateway (Stripe ou outro): Pix automático, cartão, webhooks, recibos e troca de forma de pagamento. Login por celular com código [9c]. Envio automático de avisos (WhatsApp Business API, SMS, e-mail) e alerta de queda de preço. Backup do banco (Supabase Pro ou `pg_dump` agendado) quando houver lojistas pagando. Usuário de banco próprio (`app_user`) com menos permissões. Recuperação de senha automática por e-mail (SMTP próprio no Supabase Auth). Pagamento de comissão intermediado pela plataforma. Consulta de placa, analytics de funil, app Expo (aí entra a API com Bearer e a spec OpenAPI), motos/caminhões.

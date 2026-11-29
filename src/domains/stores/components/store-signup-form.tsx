@@ -126,11 +126,14 @@ export function StoreSignupForm({
     <form action={action} className="relative flex flex-col gap-5" noValidate>
       <HoneypotField />
       <fieldset className="flex flex-col gap-4">
-        <legend className="mb-2 text-[17px] font-extrabold">Sua loja</legend>
+        <legend className="mb-2 text-[17px] font-extrabold">
+          Seu catálogo
+        </legend>
         <TextField
           id="storeName"
           name="storeName"
           label="Nome da loja"
+          help="Pessoa física? Use o seu nome."
           maxLength={60}
           autoComplete="organization"
           value={storeName}
@@ -307,7 +310,7 @@ export function StoreSignupForm({
         </p>
       )}
       <Button type="submit" block disabled={pending}>
-        {pending ? "Criando sua loja…" : "Continuar para pagamento"}
+        {pending ? "Criando seu catálogo…" : "Continuar para pagamento"}
       </Button>
     </form>
   );

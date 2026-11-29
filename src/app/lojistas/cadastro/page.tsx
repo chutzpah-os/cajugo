@@ -9,7 +9,7 @@ import { StoreSignupForm } from "@/domains/stores/components/store-signup-form";
 import { appUrl } from "@/platform/http/urls";
 
 export const metadata: Metadata = {
-  title: "Criar conta da loja | CajuGo",
+  title: "Criar conta de anunciante | CajuGo",
   robots: { index: false, follow: true },
 };
 
@@ -25,7 +25,7 @@ async function Form({ searchParams }: PageProps<"/lojistas/cadastro">) {
     <>
       {session && (
         <p className="rounded-card bg-info-soft p-3 text-sm text-info">
-          Você está conectado: a loja será criada na sua conta.
+          Você está conectado: o catálogo será criado na sua conta.
         </p>
       )}
       <StoreSignupForm
@@ -39,10 +39,11 @@ async function Form({ searchParams }: PageProps<"/lojistas/cadastro">) {
 
 /** Cadastro do lojista [5c] (1/2): conta + loja (STO-FR-003…007, 015). */
 const PANEL = {
-  eyebrow: "Catálogo para lojas",
-  title: "Sua loja online hoje, na vitrine da CajuGo",
+  eyebrow: "Pessoa física ou lojista",
+  title: "Anuncie seus veículos hoje, na vitrine da CajuGo",
   perks: [
-    "Catálogo com o nome da sua loja, com link e QR code",
+    "Catálogo com o seu nome ou o da sua loja, com link e QR code",
+    "Pessoa física: 1 veículo por vez. Lojista (CNPJ): sem limite",
     "Seus veículos também na vitrine CajuGo",
     "Interessados direto no seu WhatsApp",
     "R$ 100/mês, sem comissão na venda e sem fidelidade",
@@ -56,7 +57,7 @@ export default function StoreSignupPage(
     <>
       <SiteHeader />
       <AuthLayout
-        title="Criar conta da loja"
+        title="Criar conta de anunciante"
         progress={{
           label: "1 de 2 · depois, o pagamento por Pix",
           step: 1,
@@ -79,7 +80,7 @@ export default function StoreSignupPage(
           },
           {
             q: "Como eu pago?",
-            a: "Por Pix, com o comprovante enviado no painel. A equipe confere e a loja entra no ar.",
+            a: "Por Pix, com o comprovante enviado no painel. A equipe confere e o catálogo entra no ar.",
           },
           {
             q: "A CajuGo cobra comissão na venda?",
