@@ -92,6 +92,12 @@ export async function proxy(request: NextRequest) {
     url.pathname = `/rede-caju${path.slice("/rede".length)}`;
     return NextResponse.redirect(url, 308);
   }
+  // "Implementos" virou "Carretas e reboques" (014, 2026-11-29): o endereço antigo segue.
+  if (path === "/implementos") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/carretas";
+    return NextResponse.redirect(url, 308);
+  }
   // Página de cada tipo (`/carros`, `/motos`…) numa rota interna (014); o `?tipo=`
   // antigo vai para a página do tipo, para cada tipo ter um endereço só.
   const pageType = typeByPath(path);

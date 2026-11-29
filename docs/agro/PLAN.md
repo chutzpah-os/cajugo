@@ -6,7 +6,7 @@
 Plataforma de anúncios de veículos e máquinas agrícolas, no mesmo modelo do CajuGo Veículos: o lojista (revenda, concessionária agrícola) anuncia, o comprador fala com a loja pelo WhatsApp, e a CajuGo não compra nem vende.
 
 ## O que vai para o Agro
-- Tratores (a ilustração já está em `docs/specs/014-vehicle-types/imgs/agro/cajugo_trator.svg`).
+- Tratores (a ilustração já está em `docs/specs/014-vehicle-types/imgs/agro/cajugo_trator.svg`; a arte com o cultivador, em `agro/cajugo_implementos.svg`).
 - Colheitadeiras, plantadeiras e pulverizadores autopropelidos.
 - Implementos agrícolas (grade, arado, subsolador, plataformas).
 - Caminhões e carretas de uso rural ficam no CajuGo Veículos (são rodoviários).

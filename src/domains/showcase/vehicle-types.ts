@@ -3,8 +3,8 @@
  * `slug` é o valor do filtro, `path` a página do tipo (`/motos`, melhor para o SEO que
  * `?tipo=`), `title` é o título da vitrine com o tipo, e
  * `image` a ilustração da faixa de tipos (`public/tipos`, enviadas pelo dono; os
- * tipos sem desenho próprio repetem o mais parecido). Trator e implementos agrícolas
- * ficam para o CajuGo Agro (decisão do dono em 2026-11-29), fora desta lista.
+ * tipos sem desenho próprio repetem o mais parecido). Ordem e tipos de 2026-11-29
+ * (TIP-FR-022): trator e implementos agrícolas ficam para o CajuGo Agro, fora desta lista.
  */
 export const VEHICLE_TYPES = [
   {
@@ -12,6 +12,12 @@ export const VEHICLE_TYPES = [
     path: "/carros",
     label: "Carro",
     title: "Carros novos e usados à venda",
+  },
+  {
+    slug: "suv",
+    path: "/suvs",
+    label: "SUV e utilitário",
+    title: "SUVs e utilitários novos e usados à venda",
   },
   {
     slug: "moto",
@@ -30,6 +36,12 @@ export const VEHICLE_TYPES = [
     path: "/picapes",
     label: "Picape",
     title: "Picapes novas e usadas à venda",
+  },
+  {
+    slug: "minivan",
+    path: "/minivans",
+    label: "Minivan",
+    title: "Minivans novas e usadas à venda",
   },
   {
     slug: "van",
@@ -56,6 +68,18 @@ export const VEHICLE_TYPES = [
     title: "Quadriciclos e UTVs novos e usados à venda",
   },
   {
+    slug: "triciclo",
+    path: "/triciclos",
+    label: "Triciclo e ciclomotor",
+    title: "Triciclos e ciclomotores novos e usados à venda",
+  },
+  {
+    slug: "bicicleta-eletrica",
+    path: "/bicicletas-eletricas",
+    label: "Bicicleta elétrica",
+    title: "Bicicletas elétricas novas e usadas à venda",
+  },
+  {
     slug: "maquinas",
     path: "/maquinas",
     label: "Máquinas pesadas",
@@ -68,10 +92,10 @@ export const VEHICLE_TYPES = [
     title: "Motorhomes e trailers novos e usados à venda",
   },
   {
-    slug: "implementos",
-    path: "/implementos",
-    label: "Implementos",
-    title: "Implementos novos e usados à venda",
+    slug: "carretas",
+    path: "/carretas",
+    label: "Carretas e reboques",
+    title: "Carretas e reboques novos e usados à venda",
   },
 ] as const;
 

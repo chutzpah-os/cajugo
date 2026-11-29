@@ -45,7 +45,7 @@ Sucesso: uma loja de motos se cadastra, publica uma moto com a ficha de moto, e 
   - Caminhão;
   - Quadriciclo e UTV;
   - Motorhome e trailer;
-  - Implemento (reboque, carreta, semirreboque; os agrícolas vão para o CajuGo Agro);
+  - Carretas e reboques (reboque, carreta, semirreboque; nome escolhido pelo dono em 2026-11-29, no lugar de "Implemento"; nada agrícola);
   - Máquinas pesadas (escavadeira, retroescavadeira, pá carregadeira, motoniveladora, rolo compactador, guindaste, empilhadeira e caminhão basculante), incluída a pedido do dono do produto em 2026-11-25 e ampliada em 2026-11-29.
 - **TIP-FR-002** Em Minha loja [3b], o lojista marca **o que a loja vende** (um ou mais tipos). Para as lojas que já existem, vale **Carro**.
 - **TIP-FR-003** No cadastro do veículo [2a], o **tipo** é o primeiro campo, com os tipos da loja, e já vem marcado quando a loja vende um só. Trocar o tipo de um rascunho limpa a marca, o modelo e a versão. O tipo não muda depois de publicado.
@@ -69,7 +69,7 @@ Sucesso: uma loja de motos se cadastra, publica uma moto com a ficha de moto, e 
   - tocar num cartão filtra pelo tipo, e a faixa dá lugar à barra de filtros daquele tipo: **Filtros**, o chip **Tipo** com o tipo escolhido (para trocar ou tirar; sem tipo, a faixa volta) e os filtros do tipo;
   - na folha de **Filtros** e no filtro lateral do desktop [15a], a primeira seção é **Tipo de veículo**, com todos os tipos e a contagem, antes de Marca;
   - escolhido um tipo, aparecem os filtros dele (ex.: Km e Câmbio para carro e picape; Km e Cilindrada para moto e scooter; Horas de uso e Tração para máquinas pesadas), tanto nos chips quanto na folha de **Filtros**.
-- **TIP-FR-021** (pedido do dono do produto, 2026-11-25, pelo SEO) Cada tipo tem a sua página: `/carros`, `/motos`, `/scooters`, `/picapes`, `/vans`, `/onibus`, `/caminhoes`, `/quadriciclos`, `/maquinas`, `/motorhomes` e `/implementos`, com título, canônica e trilha próprias; os outros filtros ficam na URL (`/motos?marca=honda`, fora do Google). A página do tipo só entra no Google e no sitemap com veículo na vitrine; `/veiculos?tipo=moto` responde 308 para `/motos`. `/carros` deixa de ser o índice de marcas e cidades (DSC-FR-013); `/carros/{marca}` e `/carros/{cidade}` continuam.
+- **TIP-FR-021** (pedido do dono do produto, 2026-11-25, pelo SEO) Cada tipo tem a sua página: `/carros`, `/motos`, `/scooters`, `/picapes`, `/vans`, `/onibus`, `/caminhoes`, `/quadriciclos`, `/maquinas`, `/motorhomes` e `/carretas`, com título, canônica e trilha próprias; os outros filtros ficam na URL (`/motos?marca=honda`, fora do Google). A página do tipo só entra no Google e no sitemap com veículo na vitrine; `/veiculos?tipo=moto` responde 308 para `/motos`. `/carros` deixa de ser o índice de marcas e cidades (DSC-FR-013); `/carros/{marca}` e `/carros/{cidade}` continuam.
 - **TIP-FR-008** A vitrine sem filtro mostra todos os tipos. O título passa a "Veículos novos e usados à venda" e, com um tipo só, vira o do tipo ("Motos novas e usadas à venda").
 - **TIP-FR-009** A busca por texto [1a] também acha pelo tipo ("moto", "caminhão", "escavadeira") e pelos campos novos (ex.: "160 cc").
 - ~~**TIP-FR-010**~~ Movido para a 014b (páginas de descoberta por tipo), no `/clarify` de 2026-11-24.
@@ -102,7 +102,7 @@ Sucesso: uma loja de motos se cadastra, publica uma moto com a ficha de moto, e 
   - **Bicicleta elétrica** (`/bicicletas-eletricas`): marca e modelo da lista CajuGo ou escritos; ficha com autonomia (km), potência do motor (W) e aro; sem quilometragem obrigatória nem placa;
   - **Triciclo e ciclomotor** (`/triciclos`): FIPE de motos; ficha de moto (cilindrada e partida), com cilindrada obrigatória para publicar.
 
-  A ordem da faixa passa a ser: Carro, SUV e utilitário, Moto, Scooter, Picape, Minivan, Van e furgão, Ônibus e micro-ônibus, Caminhão, Quadriciclo e UTV, Triciclo e ciclomotor, Bicicleta elétrica, Máquinas pesadas, Motorhome e trailer, Implementos.
+  A ordem da faixa passa a ser: Carro, SUV e utilitário, Moto, Scooter, Picape, Minivan, Van e furgão, Ônibus e micro-ônibus, Caminhão, Quadriciclo e UTV, Triciclo e ciclomotor, Bicicleta elétrica, Máquinas pesadas, Motorhome e trailer, Carretas e reboques (`/carretas`; `/implementos` responde 308 para `/carretas`).
 - **TIP-FR-023** (pedido do dono do produto, 2026-11-29) As ilustrações dos tipos são as da pasta `imgs/new` (uma por tipo), na faixa de tipos, no filtro lateral, na folha de Filtros e no chip do tipo.
 
 - **TIP-FR-020** (pedido do dono do produto, 2026-11-25) O topo da vitrine [1a]/[15a] abre com a apresentação da CajuGo em duas colunas no desktop (à esquerda, "Compre, venda e cuide do seu veículo num só lugar" e o texto do que dá para fazer na CajuGo; à direita, a ilustração; na página inicial, spec 017), e logo abaixo um quadro com duas abas, **Buscar** e **Vender**. A faixa de tipos rola sem barra de rolagem aparente (no desktop, setas nas pontas):

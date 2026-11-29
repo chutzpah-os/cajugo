@@ -31,7 +31,8 @@ Já no ar antes deste plano: faixa de tipos, páginas `/motos` etc., Buscar · V
 
 ## Tipos novos (2026-11-29)
 - [x] **T018** Ilustrações novas dos 12 tipos atuais (SVG de `imgs/new` → `public/tipos/*.webp`). · _TIP-FR-023_
-- [ ] **T019** SUV e utilitário, Minivan, Triciclo e ciclomotor e Bicicleta elétrica: enum, `VEHICLE_TYPES` (ordem nova, páginas e títulos), ilustrações, `TYPE_SPECS` e a ficha da bicicleta elétrica. · _TIP-FR-022_
+- [x] **T019** Faixa, filtros e páginas com SUV e utilitário, Minivan, Triciclo e ciclomotor, Bicicleta elétrica e Carretas e reboques (ordem nova, títulos, ilustrações, `/implementos` → 308 `/carretas`). · _TIP-FR-022_
+- [ ] **T021** Os tipos novos no banco e no cadastro: enum, `TYPE_SPECS` e a ficha da bicicleta elétrica (com a T001/T002). · _TIP-FR-022_
 
 ## Fechamento
 - [ ] **T016** e2e (Minha loja com Moto, cadastrar e publicar moto, filtrar Moto) em 390 e 1280 px; comparação com o design. · _TIP-NFR-001_
