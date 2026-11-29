@@ -6,9 +6,9 @@ import { JsonLd, pageMetadata } from "@/platform/seo/seo";
 import { websiteJsonLd } from "@/platform/seo/catalog";
 
 export const metadata: Metadata = pageMetadata({
-  title: "CajuGo: a sua plataforma automotiva",
+  title: "CajuGo: plataforma de anúncios de veículos",
   description:
-    "Compre, venda e cuide do seu veículo num só lugar: veículos novos e usados das lojas, catálogo para lojistas e consulta veicular. Fale direto com a loja pelo WhatsApp.",
+    "Plataforma de anúncios de veículos novos e usados das lojas da sua região, com catálogo para lojistas. Fale direto com a loja pelo WhatsApp.",
   path: "/",
 });
 

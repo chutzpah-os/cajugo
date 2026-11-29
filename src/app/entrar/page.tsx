@@ -20,7 +20,7 @@ const SIGN_UPS = [
 /** Login único [9f]: e-mail e senha (AUT-FR-001, AUT-NFR-002). */
 const PANEL = {
   eyebrow: "CajuGo",
-  title: "A sua plataforma automotiva, numa conta só",
+  title: "A plataforma de anúncios de veículos, numa conta só",
   perks: [
     "Lojista: catálogo da loja, vitrine CajuGo e interessados no WhatsApp",
     "Vendedor da Rede Caju: comissão por cada venda",

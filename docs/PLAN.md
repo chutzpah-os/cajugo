@@ -166,7 +166,7 @@
 - Desktop: painel do lojista [15b] e admin [15c] com sidebar e filas inline.
 
 ## 014 · Tipos de veículo e o que a loja vende — telas 2a, 3b, 1a, 1b, 15a
-- 11 tipos (carro, moto, scooter, picape, van, ônibus, caminhão, trator, quadriciclo, motorhome, implemento); o lojista diz o que vende; ficha e campo obrigatório por tipo; filtro Tipo → Marca → Modelo na vitrine. Spec em `docs/specs/014-vehicle-types/` (planned: plano e 17 tasks em 2026-11-25).
+- 11 tipos (carro, moto, scooter, picape, van, ônibus, caminhão, trator, quadriciclo, motorhome, implemento); o lojista diz o que vende; ficha e campo obrigatório por tipo; filtro Tipo → Marca → Modelo na vitrine. Spec em `docs/specs/014-vehicle-types/` (planned: plano e 20 tasks; em 2026-11-29 entraram SUV e utilitário, Minivan, Triciclo e ciclomotor, Bicicleta elétrica e mais categorias de máquinas pesadas, e as ilustrações novas).
 
 ## 015 · Compare os preços (FIPE) e financiamento — tela 1b
 > ✅ **Implementada** em 2026-11-25 (`docs/specs/015-price-compare-financing/`): FIPE pela fipe.api.br v2; fim da parcela estimada e do simulador; página do veículo completa (galeria contida com setas, coluna da direita com preço, Ver parcelas, WhatsApp e mensagem, Sobre a loja com aberta agora, Compare os preços com a média CajuGo e a FIPE, Veja as parcelas com o aviso da integração com os bancos, Você também pode gostar), rodapé do site. Migrations `0024`, `0025` e `0026` aplicadas no staging e no prod em 2026-11-25 (autorizadas pelo dono).
@@ -201,4 +201,5 @@
 ---
 
 ## Fase 2 (depois do MVP)
+- **CajuGo Agro** (decisão do dono em 2026-11-29): tratores, colheitadeiras e implementos agrícolas num produto próprio, reaproveitando a estrutura do CajuGo Veículos. Plano em `docs/agro/PLAN.md`; não é feito agora.
 Cobrança automática com gateway (Stripe ou outro): Pix automático, cartão, webhooks, recibos e troca de forma de pagamento. Login por celular com código [9c]. Envio automático de avisos (WhatsApp Business API, SMS, e-mail) e alerta de queda de preço. Backup do banco (Supabase Pro ou `pg_dump` agendado) quando houver lojistas pagando. Usuário de banco próprio (`app_user`) com menos permissões. Recuperação de senha automática por e-mail (SMTP próprio no Supabase Auth). Pagamento de comissão intermediado pela plataforma. Consulta de placa, analytics de funil, app Expo (aí entra a API com Bearer e a spec OpenAPI), motos/caminhões.

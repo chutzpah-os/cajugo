@@ -7,7 +7,7 @@ spec: 014
 Já no ar antes deste plano: faixa de tipos, páginas `/motos` etc., Buscar · Vender, título por tipo (TIP-FR-007 em parte, TIP-FR-008, TIP-FR-020, TIP-FR-021 em parte).
 
 ## Fundação
-- [ ] **T001** Migration `0028`: enum `vehicle_type`, `vehicles.type` e colunas da ficha, `stores.vehicle_types`, índice `vehicles_status_type_rank`; teste de migration (lojas e veículos existentes viram Carro). · _TIP-FR-001, TIP-FR-002_
+- [ ] **T001** Migration `0029`: enum `vehicle_type`, `vehicles.type` e colunas da ficha, `stores.vehicle_types`, índice `vehicles_status_type_rank`; teste de migration (lojas e veículos existentes viram Carro). · _TIP-FR-001, TIP-FR-002_
 - [ ] **T002** `type-specs.ts`: campos, campo principal, fonte da marca, uso de horas e filtros por tipo; testes unitários. · _TIP-FR-004, TIP-FR-005, TIP-FR-015_
 - [ ] **T003** `catalog-brands.ts`: marcas e modelos sem FIPE e `POPULAR_BRANDS` por tipo, na ordem dos anexos; testes. · _TIP-FR-005, TIP-FR-019_
 
@@ -29,6 +29,10 @@ Já no ar antes deste plano: faixa de tipos, páginas `/motos` etc., Buscar · V
 - [ ] **T014** Catálogo da loja: filtro Tipo só com mais de um tipo. · _TIP-FR-011_
 - [ ] **T015** Páginas de tipo: `noindex` e fora do sitemap sem veículo; JSON-LD `ItemList`. · _TIP-FR-021, TIP-NFR-003_
 
+## Tipos novos (2026-11-29)
+- [x] **T018** Ilustrações novas dos 12 tipos atuais (SVG de `imgs/new` → `public/tipos/*.webp`). · _TIP-FR-023_
+- [ ] **T019** SUV e utilitário, Minivan, Triciclo e ciclomotor e Bicicleta elétrica: enum, `VEHICLE_TYPES` (ordem nova, páginas e títulos), ilustrações, `TYPE_SPECS` e a ficha da bicicleta elétrica. · _TIP-FR-022_
+
 ## Fechamento
 - [ ] **T016** e2e (Minha loja com Moto, cadastrar e publicar moto, filtrar Moto) em 390 e 1280 px; comparação com o design. · _TIP-NFR-001_
-- [ ] **T017** `/verify`: rastreabilidade, status `implemented`, PLAN.md. · _—_
+- [ ] **T020** `/verify`: rastreabilidade, status `implemented`, PLAN.md. · _—_

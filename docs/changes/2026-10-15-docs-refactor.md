@@ -1362,3 +1362,6 @@
 
 # 2026-11-25 · feat(db): procedência do veículo e motivo de denúncia [019/T001, T008]
 - Migration 0028: colunas de procedência em vehicles (nulas = não informado), declarante e índice para o filtro; motivo de denúncia "Procedência ou sinistro omitido" no formulário, na fila e no Ocultar. Aplicada no staging; prod pendente de autorização.
+
+# 2026-11-29 · feat(showcase): ilustrações novas dos tipos, sem trator; plano do CajuGo Agro [014/T018]
+- 12 ilustrações novas (SVG do dono → public/tipos/*.webp 480×320, fundo transparente) e as 4 dos tipos planejados; fontes organizadas em imgs/ com nomes limpos. Trator sai da faixa, dos filtros e de /tratores (vai para o CajuGo Agro, docs/agro/PLAN.md). Spec 014 com SUV, Minivan, Triciclo, Bicicleta elétrica e mais máquinas pesadas (T019). Texto: "plataforma de anúncios de veículos". 019/T002: regra de procedência (módulo e testes).

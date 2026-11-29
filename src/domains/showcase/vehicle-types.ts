@@ -3,7 +3,8 @@
  * `slug` é o valor do filtro, `path` a página do tipo (`/motos`, melhor para o SEO que
  * `?tipo=`), `title` é o título da vitrine com o tipo, e
  * `image` a ilustração da faixa de tipos (`public/tipos`, enviadas pelo dono; os
- * tipos sem desenho próprio repetem o mais parecido).
+ * tipos sem desenho próprio repetem o mais parecido). Trator e implementos agrícolas
+ * ficam para o CajuGo Agro (decisão do dono em 2026-11-29), fora desta lista.
  */
 export const VEHICLE_TYPES = [
   {
@@ -47,12 +48,6 @@ export const VEHICLE_TYPES = [
     path: "/caminhoes",
     label: "Caminhão",
     title: "Caminhões novos e usados à venda",
-  },
-  {
-    slug: "trator",
-    path: "/tratores",
-    label: "Trator",
-    title: "Tratores novos e usados à venda",
   },
   {
     slug: "quadriciclo",

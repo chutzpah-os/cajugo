@@ -1,6 +1,6 @@
 /**
  * Abertura da página inicial (017, pedido do dono em 2026-11-25): a CajuGo como a
- * plataforma automotiva, com o texto à esquerda e a ilustração à direita no desktop;
+ * plataforma de anúncios de veículos, com o texto à esquerda e a ilustração à direita no desktop;
  * o quadro Buscar · Vender vem logo abaixo.
  */
 export function ShowcaseHero() {
@@ -14,7 +14,8 @@ export function ShowcaseHero() {
           </span>
         </p>
         <p className="text-[15px] text-text-2 lg:text-[17px]">
-          Veículos das lojas da sua região, com contato direto pelo WhatsApp.
+          Plataforma de anúncios de veículos das lojas da sua região, com
+          contato direto pelo WhatsApp.
         </p>
       </div>
       {/* eslint-disable-next-line @next/next/no-img-element -- ilustração estática (WebP de 62 KB), só no desktop */}

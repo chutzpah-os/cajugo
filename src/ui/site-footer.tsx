@@ -121,7 +121,7 @@ export function SiteFooter({
               Instagram @caju.go
             </a>
             <p className="text-[13px] text-text-3">
-              © CajuGo · A sua plataforma automotiva
+              © CajuGo · Plataforma de anúncios de veículos
             </p>
           </div>
         </div>

@@ -11,7 +11,7 @@ O tipo vira dado: enum `vehicle_type` em `vehicles.type` (padrão `carro`) e `st
 ## Impacto
 | Camada | Mudança |
 |---|---|
-| Dados | Migration `0028`: enum `vehicle_type` (12 valores, slugs de `VEHICLE_TYPES`); `vehicles.type` not null default `carro`; colunas da ficha (abaixo); `stores.vehicle_types vehicle_type[]` not null default `{carro}`; índice `vehicles_status_type_rank (status, type, rank_score desc, id)` |
+| Dados | Migration `0029`: enum `vehicle_type` (12 valores, slugs de `VEHICLE_TYPES`); `vehicles.type` not null default `carro`; colunas da ficha (abaixo); `stores.vehicle_types vehicle_type[]` not null default `{carro}`; índice `vehicles_status_type_rank (status, type, rank_score desc, id)` |
 | `src/platform/fipe/client.ts` | `createFipeClient(kind)`: `cars`, `motorcycles`, `trucks` (fipe.api.br v2 tem os três; mesmo formato) |
 | `src/domains/fipe` | `brands/models/years/reference` recebem `kind`; ids guardados com prefixo para moto e caminhão (`m:80`, `t:102`), carros sem prefixo (o que já existe não muda) |
 | `src/domains/vehicles` | `type-specs.ts`: mapa tipo → campos da ficha, campo principal (TIP-FR-015), fonte de marca (FIPE do tipo ou lista CajuGo), filtros; `catalog-brands.ts` com as marcas e modelos sem FIPE e a ordem das mais procuradas (anexos da spec); `saveDraft`/`publish` validam o tipo da loja e os campos do tipo; `searchText` com o rótulo do tipo e os campos novos; `CONDITIONS` ganha os itens do Histórico que não são da 019 |
@@ -27,12 +27,15 @@ O tipo vira dado: enum `vehicle_type` em `vehicles.type` (padrão `carro`) e `st
 | `displacement_cc` | smallint | moto, scooter, quadriciclo |
 | `starter` | text (`electric`, `kick`, `both`) | moto, scooter, quadriciclo |
 | `axles` | smallint | caminhão, ônibus, implemento |
-| `traction` | text (`4x2`, `4x4`, `6x2`, `6x4`…) | caminhão, ônibus, trator, máquinas |
+| `traction` | text (`4x2`, `4x4`, `6x2`, `6x4`…) | caminhão, ônibus, máquinas |
 | `load_capacity_kg` | integer | caminhão, implemento |
 | `passengers` | smallint | ônibus |
-| `hours_used` | integer | trator, máquinas (no lugar de `mileage_km`) |
-| `power_hp` | smallint | trator, máquinas |
-| `machine_category` | text (lista fechada) | máquinas |
+| `hours_used` | integer | máquinas (no lugar de `mileage_km`) |
+| `power_hp` | smallint | máquinas |
+| `machine_category` | text (escavadeira, retroescavadeira, pá carregadeira, motoniveladora, rolo compactador, guindaste, empilhadeira, caminhão basculante, outra) | máquinas |
+| `range_km` | smallint | bicicleta elétrica |
+| `motor_w` | smallint | bicicleta elétrica |
+| `wheel_size` | smallint | bicicleta elétrica |
 | `seats` | smallint | van, motorhome |
 | `beds` | smallint | motorhome |
 | `body_make` | text | ônibus (marca da carroceria, TIP-FR-019) |
@@ -59,6 +62,8 @@ Colunas em vez de `jsonb`: os filtros (cilindrada, horas, tração) viram `where
 | TIP-FR-019 | `catalog-brands.ts`: `POPULAR_BRANDS[type]` na ordem do anexo, antes das outras; ônibus pede chassi (FIPE de caminhões) e `body_make` (lista CajuGo) |
 | TIP-FR-020 | já feito (Buscar · Vender na página inicial e na vitrine) |
 | TIP-FR-021 | páginas de tipo já existem; com o tipo real, `noindex` e fora do sitemap quando o tipo não tem veículo na vitrine |
+| TIP-FR-022 | enum `vehicle_type` ganha `suv`, `minivan`, `bicicleta_eletrica`, `triciclo` (mesma migration, ainda não aplicada); `VEHICLE_TYPES` com slug, página, título e a ordem nova; `TYPE_SPECS`: SUV e minivan como carro (`fipe:cars`), triciclo como moto (`fipe:motorcycles`), bicicleta elétrica com `catalog` e colunas `range_km`, `motor_w`, `wheel_size` (anuláveis) |
+| TIP-FR-023 | ilustrações convertidas das SVG de `imgs/new` para `public/tipos/{slug}.webp` (480×320, fundo transparente); as 12 atuais já trocadas em 2026-11-29 |
 | TIP-NFR-001 | e2e em 390 e 1280 px de Minha loja, cadastro de moto e vitrine filtrada; `pnpm design:shots` |
 | TIP-NFR-002 | troca de tipo só no estado do formulário (client component), sem navegação |
 | TIP-NFR-003 | páginas de tipo seguem SEO.md §6 (já com título, canônica e trilha); JSON-LD `ItemList` com os veículos do tipo |
@@ -68,13 +73,14 @@ Colunas em vez de `jsonb`: os filtros (cilindrada, horas, tração) viram `where
 
 ## Modelo de dados
 ```sql
-CREATE TYPE vehicle_type AS ENUM ('carro','moto','scooter','picape','van','onibus',
-  'caminhao','trator','quadriciclo','maquinas','motorhome','implemento');
+CREATE TYPE vehicle_type AS ENUM ('carro','suv','moto','scooter','picape','minivan','van','onibus',
+  'caminhao','quadriciclo','triciclo','bicicleta_eletrica','maquinas','motorhome','implemento');
 ALTER TABLE vehicles ADD COLUMN type vehicle_type NOT NULL DEFAULT 'carro',
   ADD COLUMN displacement_cc smallint, ADD COLUMN starter text, ADD COLUMN axles smallint,
   ADD COLUMN traction text, ADD COLUMN load_capacity_kg integer, ADD COLUMN passengers smallint,
   ADD COLUMN hours_used integer, ADD COLUMN power_hp smallint, ADD COLUMN machine_category text,
-  ADD COLUMN seats smallint, ADD COLUMN beds smallint, ADD COLUMN body_make text;
+  ADD COLUMN seats smallint, ADD COLUMN beds smallint, ADD COLUMN body_make text,
+  ADD COLUMN range_km smallint, ADD COLUMN motor_w smallint, ADD COLUMN wheel_size smallint;
 ALTER TABLE stores ADD COLUMN vehicle_types vehicle_type[] NOT NULL DEFAULT '{carro}';
 CREATE INDEX vehicles_status_type_rank ON vehicles (status, type, rank_score DESC, id);
 ```
@@ -82,10 +88,11 @@ Só aditiva: todo veículo e toda loja existentes viram Carro, como diz TIP-FR-0
 
 ## Estratégia de testes
 - **Unitário:** `TYPE_SPECS` (campos, campo principal, fonte da marca), `POPULAR_BRANDS` na ordem, `specLines`, `searchText` com tipo e cilindrada.
-- **Integração (PGlite):** `saveDraft`/`publish` por tipo (moto sem cilindrada recusa; trator sem horas recusa; carro com horas recusa; tipo que a loja não vende recusa; loja B → 404); `updateStoreTypes` (dono salva, usuário da loja 403); vitrine filtrada por tipo com facetas e contagem; FIPE de motos com o client falso e ids com prefixo.
+- **Integração (PGlite):** `saveDraft`/`publish` por tipo (moto sem cilindrada recusa; máquina sem horas recusa; carro com horas recusa; tipo que a loja não vende recusa; loja B → 404); `updateStoreTypes` (dono salva, usuário da loja 403); vitrine filtrada por tipo com facetas e contagem; FIPE de motos com o client falso e ids com prefixo.
 - **e2e:** lojista marca Moto em Minha loja, cadastra e publica uma moto; comprador filtra Moto e acha; 390 e 1280 px.
 
 ## Riscos e alternativas descartadas
+- **Trator e implementos agrícolas:** saíram em 2026-11-29 para o CajuGo Agro (`docs/agro/PLAN.md`), que reaproveita este modelo com uma `vertical`.
 - **`jsonb` para a ficha:** descartado; filtrar por cilindrada e horas ficaria sem índice simples e sem tipagem.
 - **Uma tabela FIPE por tipo:** descartado; prefixo no id mantém as 4 tabelas e não mexe nos carros já gravados.
 - **Cota da FIPE (500/dia):** motos e caminhões dividem a cota com carros; a cópia sob demanda e a validade de 30 dias continuam valendo. Se a cota apertar, o formulário mostra "Escreva a marca e o modelo" (já existe para FIPE fora do ar).

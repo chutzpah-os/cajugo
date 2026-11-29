@@ -713,3 +713,6 @@
 
 # 2026-11-25 · 019 começa pela migration [019/T001]
 - A 019 veio antes da 018 (proteção contra golpe é mais urgente), então ficou com a 0028. O motivo de denúncia novo entrou junto porque a lista de motivos é a mesma do banco e do formulário.
+
+# 2026-11-29 · Agro fora do CajuGo Veículos; CajuGo é plataforma de anúncios
+- O dono quer um CajuGo Agro próprio, feito depois e com a mesma base; o trator já sai agora para não criar página que vai mudar de lugar. As artes viram WebP sem o fundo quadrado para o cartão dar a cor. Copy: CajuGo é plataforma de anúncios, não vende veículos.

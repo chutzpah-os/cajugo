@@ -5,7 +5,7 @@ spec: 019
 # Tasks · 019 Procedência e situação do veículo
 
 - [x] **T001** Migration `0028` (colunas, motivo de denúncia, índice). · _—_
-- [ ] **T002** `provenance.ts`: listas, `classify`, `notices`, `isAuction`; testes unitários. · _PRO-FR-002, PRO-FR-003, PRO-FR-004, PRO-FR-005_
+- [x] **T002** `provenance.ts`: listas, `classify`, `notices`, `isAuction`; testes unitários. · _PRO-FR-002, PRO-FR-003, PRO-FR-004, PRO-FR-005_
 - [ ] **T003** `saveDraft` com a seção e a declaração; registro de atividade; loja B 404. · _PRO-FR-001, PRO-FR-008, PRO-SEC-002_
 - [ ] **T004** `publish` e edição de publicado recusam bloqueado e não informado (servidor). · _PRO-FR-004, PRO-FR-007, PRO-SEC-001_
 - [ ] **T005** Seção no formulário [2a]: rádios, aviso na hora, declaração. · _PRO-FR-001, PRO-FR-004, PRO-FR-008_
