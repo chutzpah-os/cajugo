@@ -1365,3 +1365,6 @@
 
 # 2026-11-29 · feat(showcase): ilustrações novas dos tipos, sem trator; plano do CajuGo Agro [014/T018]
 - 12 ilustrações novas (SVG do dono → public/tipos/*.webp 480×320, fundo transparente) e as 4 dos tipos planejados; fontes organizadas em imgs/ com nomes limpos. Trator sai da faixa, dos filtros e de /tratores (vai para o CajuGo Agro, docs/agro/PLAN.md). Spec 014 com SUV, Minivan, Triciclo, Bicicleta elétrica e mais máquinas pesadas (T019). Texto: "plataforma de anúncios de veículos". 019/T002: regra de procedência (módulo e testes).
+
+# 2026-11-29 · docs: migration 0028 aplicada no prod
+- Prod com 29 migrations: colunas de procedência em vehicles e o motivo de denúncia "Procedência ou sinistro omitido" (conferido no banco).
