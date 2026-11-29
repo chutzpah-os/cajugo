@@ -89,10 +89,6 @@ export default function MerchantDiscoverLanding() {
               title: "Painel de leads",
               text: "Veja quem se interessou, por qual veículo e de onde veio.",
             },
-            {
-              title: "Rede Caju",
-              text: "Vendedores independentes divulgam os seus veículos e só ganham quando vendem.",
-            },
           ],
           faq: [
             {
@@ -102,10 +98,6 @@ export default function MerchantDiscoverLanding() {
             {
               q: "Posso cancelar quando quiser?",
               a: "Sim, sem multa e sem fidelidade. O catálogo fica no ar até o fim do mês já pago.",
-            },
-            {
-              q: "A CajuGo cobra comissão das minhas vendas?",
-              a: "Não. Só quando a venda é feita por um vendedor da Rede Caju há uma pequena taxa, informada no painel antes de você aceitar.",
             },
             {
               q: "Quantos veículos posso anunciar?",

@@ -48,4 +48,4 @@ Sai: o cadastro público `/rede-caju/cadastro`, a página de vendas `/conheca/re
 4. Desligar a Rede Caju externa: menus, páginas de vendas, cadastro e painel do vendedor.
 5. Textos: tirar "interessados direto no seu WhatsApp" e "sem comissão na venda" das páginas de vendas, da home e do cadastro.
 
-Até a spec 1 existir, os textos atuais ficam como estão (nada é desligado sem a spec).
+Já feito em 2026-11-29 (pedido do dono, "a figura do vendedor independente acabou"): a Rede Caju saiu da home, dos menus, do rodapé, do Entrar, das páginas de vendas do anunciante e do sitemap; `/conheca/rede-caju` ficou `noindex`. O cadastro, o painel `/rede-caju` e as vendas em andamento continuam até a decisão 4.

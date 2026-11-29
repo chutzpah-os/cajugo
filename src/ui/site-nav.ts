@@ -25,7 +25,6 @@ export const SITE_NAV: NavSection[] = [
     label: "Vender",
     items: [
       { label: "Anunciar meus veículos", href: "/lojistas/cadastro" },
-      { label: "Ser vendedor da Rede Caju", href: "/rede-caju/cadastro" },
       { label: "Indicar uma loja (Caju Indica)", href: "/indica/cadastro" },
     ],
   },
@@ -74,7 +73,6 @@ export const SITE_NAV: NavSection[] = [
     items: [
       { label: "Para quem anuncia", href: "/conheca/lojistas" },
       { label: "Caju Indica", href: "/conheca/caju-indica" },
-      { label: "Rede Caju", href: "/conheca/rede-caju" },
       { label: "Tabela FIPE", href: null },
     ],
   },

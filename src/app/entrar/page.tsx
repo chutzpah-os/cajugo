@@ -13,7 +13,6 @@ export const metadata: Metadata = {
 
 const SIGN_UPS = [
   { href: "/lojistas", label: "Divulgar meus veículos" },
-  { href: "/rede-caju/cadastro", label: "Rede Caju" },
   { href: "/indica/cadastro", label: "Caju Indica" },
 ];
 
@@ -23,7 +22,6 @@ const PANEL = {
   title: "A plataforma de anúncios de veículos, numa conta só",
   perks: [
     "Anunciante, pessoa física ou lojista: seus veículos na vitrine CajuGo e os interessados no WhatsApp",
-    "Vendedor da Rede Caju: comissão por cada venda",
     "Indicador do Caju Indica: ganhe por loja indicada",
     "A mesma conta para tudo, com um painel para cada papel",
   ],

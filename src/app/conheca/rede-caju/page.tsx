@@ -4,12 +4,16 @@ import { pageMetadata } from "@/platform/seo/seo";
 import { SiteFooter } from "@/ui/site-footer";
 import { ProgramLanding } from "@/ui/program-landing";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Rede Caju: venda veículos das lojas e ganhe comissão",
-  description:
-    "Seja vendedor da Rede Caju: divulgue os veículos das lojas parceiras com o seu link e ganhe comissão a cada venda. Sem custo para participar.",
-  path: "/conheca/rede-caju",
-});
+/** Sem vendedor independente (dono, 2026-11-29): fora da busca e dos menus até a spec do atendimento. */
+export const metadata: Metadata = {
+  ...pageMetadata({
+    title: "Rede Caju: venda veículos das lojas e ganhe comissão",
+    description:
+      "Seja vendedor da Rede Caju: divulgue os veículos das lojas parceiras com o seu link e ganhe comissão a cada venda. Sem custo para participar.",
+    path: "/conheca/rede-caju",
+  }),
+  robots: { index: false, follow: false },
+};
 
 /** Página de vendas da Rede Caju (Descobrir, 017). */
 export default function RedeCajuLanding() {

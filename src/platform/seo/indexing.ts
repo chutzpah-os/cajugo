@@ -60,11 +60,6 @@ export function staticSitemap(): MetadataRoute.Sitemap {
       priority: 0.6,
     },
     {
-      url: `${base}/conheca/rede-caju`,
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
-    {
       url: `${base}/conheca/leilao`,
       changeFrequency: "monthly",
       priority: 0.5,

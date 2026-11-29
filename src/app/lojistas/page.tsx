@@ -52,14 +52,6 @@ const FAQ = [
     "Posso cancelar quando quiser?",
     "Sim, sem multa e sem fidelidade. O catálogo fica no ar até o fim do mês já pago.",
   ],
-  [
-    "A CajuGo cobra comissão das minhas vendas?",
-    "Não. Só quando a venda é feita por um vendedor da Rede Caju há uma pequena taxa, informada no painel antes de você aceitar.",
-  ],
-  [
-    "O que é a Rede Caju?",
-    "Vendedores independentes, aprovados pela CajuGo, que divulgam os seus veículos e ganham a comissão que você definir, só quando vendem.",
-  ],
 ] as const;
 
 /** Landing do lojista [5b] (STO-FR-002, STO-NFR-001). */

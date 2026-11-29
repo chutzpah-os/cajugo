@@ -17,11 +17,6 @@ const PRODUCTS = [
     href: "/lojistas",
   },
   {
-    name: "Rede Caju",
-    text: "Venda veículos das lojas parceiras e ganhe comissão por venda.",
-    href: "/rede-caju/cadastro",
-  },
-  {
     name: "Caju Indica",
     text: "Indique uma loja para a CajuGo e ganhe R$ 30 por mês.",
     href: "/indica/cadastro",
