@@ -33,7 +33,15 @@ O vendedor independente acabou, mas quase todo o módulo serve à equipe interna
 
 Sai: o cadastro público `/rede-caju/cadastro`, a página de vendas `/conheca/rede-caju`, os menus "Ser vendedor da Rede Caju" e as regras de vendedor bloqueado e denunciado.
 
-## Decisões para o dono, antes da spec
+## Decisões do dono (2026-12-01)
+1. Comissão: percentual do valor da venda, pago pelo anunciante, com mínimo e máximo configuráveis e sem teto fixo ("a CajuGo pode ganhar muito"), informada e aceita antes de publicar; só se a CajuGo vender (spec 022).
+2. Plano: lojista R$ 100/mês + comissão; pessoa física sem mensalidade, só comissão, com verificação do documento (023).
+3. WhatsApp do anunciante some das páginas públicas; **Tenho interesse** leva à equipe (021).
+4. Rede Caju: cadastro fechado, vendas confirmadas honradas, painel fecha em 30 dias (024).
+5. Caju Indica continua (indicar pessoa física fica para depois).
+6. Vendedores internos são funcionários da CajuGo e cadastram anunciantes em nome deles (021).
+
+## Perguntas que existiam antes das decisões
 1. **Comissão:** percentual ou valor fixo? Quem paga (anunciante, comprador)? Por tipo de veículo? Pessoa física paga igual à empresa?
 2. **Plano Catálogo:** continua R$ 100/mês além da comissão, fica mais barato ou sai?
 3. **Contato do anunciante na página do veículo:** some de vez (só a CajuGo atende) ou fica para quem anuncia direto?

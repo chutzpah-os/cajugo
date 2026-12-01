@@ -204,6 +204,6 @@
 ---
 
 ## Fase 2 (depois do MVP)
-- **Atendimento CajuGo** (decisão do dono em 2026-11-29): sem vendedores externos; os interessados caem para a equipe interna, que qualifica e fecha a venda por comissão. Plano e decisões pendentes em `docs/atendimento/PLAN.md`.
+- **Atendimento CajuGo** (decisão do dono em 2026-11-29): sem vendedores externos; os interessados caem para a equipe interna, que qualifica e fecha a venda por comissão. Plano em `docs/atendimento/PLAN.md`; specs `clarified` em 2026-12-01: **021** atendimento e vendedores internos, **022** comissão da CajuGo, **023** pessoa física sem mensalidade e com verificação, **024** encerramento da Rede Caju. Ordem: 024 (rápida) → 021 → 022 → 023.
 - **CajuGo Agro** (decisão do dono em 2026-11-29): tratores, colheitadeiras e implementos agrícolas num produto próprio, reaproveitando a estrutura do CajuGo Veículos. Plano em `docs/agro/PLAN.md`; não é feito agora.
 Cobrança automática com gateway (Stripe ou outro): Pix automático, cartão, webhooks, recibos e troca de forma de pagamento. Login por celular com código [9c]. Envio automático de avisos (WhatsApp Business API, SMS, e-mail) e alerta de queda de preço. Backup do banco (Supabase Pro ou `pg_dump` agendado) quando houver lojistas pagando. Usuário de banco próprio (`app_user`) com menos permissões. Recuperação de senha automática por e-mail (SMTP próprio no Supabase Auth). Pagamento de comissão intermediado pela plataforma. Consulta de placa, analytics de funil, app Expo (aí entra a API com Bearer e a spec OpenAPI), motos/caminhões.
