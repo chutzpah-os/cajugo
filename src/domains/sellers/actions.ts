@@ -3,8 +3,7 @@
 import { updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { VEHICLES_TAG } from "@/domains/vehicles/service";
-import { redirect } from "next/navigation";
-import { currentSession, signIn } from "@/domains/auth/service";
+import { currentSession } from "@/domains/auth/service";
 import {
   getCloudinary,
   type SignedUpload,
@@ -12,9 +11,7 @@ import {
 import { getDb } from "@/platform/db/client";
 import { clientIp, hashIp } from "@/platform/http/client-ip";
 import { AppError } from "@/platform/http/errors";
-import { isHoneypotFilled } from "@/platform/http/honeypot";
 import { errorMessage, logger } from "@/platform/http/logger";
-import { requestAuthProvider } from "@/platform/supabase/next";
 import { filtersFromQuery } from "@/domains/showcase/service";
 import {
   approve,
@@ -30,7 +27,6 @@ import {
   unblock,
   documentUpload,
   recordSellerClick,
-  registerSeller,
   requestPartnership,
   updatePixKey,
   sellerShowcase,
@@ -41,27 +37,6 @@ import {
 } from "./service";
 import { sellerShowcasePageSchema } from "./schemas";
 import type { PartnerState } from "./status";
-
-const ipHash = async () => hashIp(clientIp(await headers()));
-
-export type SellerSignupState = {
-  /** Envio do robô (campo isca): confirmação sem conta. */
-  sent?: boolean;
-  message?: string;
-  errors: Record<string, string>;
-} | null;
-
-const FIELDS = [
-  "name",
-  "cpf",
-  "phone",
-  "email",
-  "city",
-  "pixType",
-  "pixKey",
-  "password",
-] as const;
-const ACCOUNT_FIELDS = ["name", "phone", "email", "password"];
 
 /** Erro do serviço → estado da tela (mensagem geral ou por campo). */
 function stateOf(error: unknown, fallback: string) {
@@ -77,40 +52,6 @@ function stateOf(error: unknown, fallback: string) {
     };
   logger.error("sellers.action_failed", { error: errorMessage(error) });
   return { message: fallback, errors: {} };
-}
-
-/**
- * Cadastro do vendedor [7a] (SEL-FR-001, 016): cria a conta (ou acrescenta o papel à
- * conta conectada), entra e segue para as fotos do documento.
- */
-export async function registerSellerAction(
-  _prev: SellerSignupState,
-  form: FormData,
-): Promise<SellerSignupState> {
-  const session = await currentSession();
-  const input: Record<string, unknown> = {};
-  // Campo vazio vai como "" para a mensagem do próprio campo ("Informe seu nome.").
-  for (const f of FIELDS) input[f] = String(form.get(f) ?? "");
-  if (session) for (const f of ACCOUNT_FIELDS) delete input[f];
-  input.terms = form.get("terms") === "on";
-  const hash = await ipHash();
-  const deps = { db: getDb(), auth: await requestAuthProvider() };
-  try {
-    const { userId } = await registerSeller(deps, session, input, {
-      ipHash: hash,
-      honeypotFilled: isHoneypotFilled(form),
-    });
-    if (!userId) return { sent: true, errors: {} };
-    if (!session)
-      await signIn(
-        deps,
-        { email: String(input.email), password: String(input.password) },
-        { ipHash: hash },
-      );
-  } catch (error) {
-    return stateOf(error, "Não foi possível concluir agora. Tente de novo.");
-  }
-  redirect("/rede-caju/cadastro/documento");
 }
 
 /** Assinatura para enviar a foto do documento (SEL-FR-001, SEL-SEC-009). */

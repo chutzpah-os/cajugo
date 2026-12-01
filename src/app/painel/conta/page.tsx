@@ -10,11 +10,6 @@ import { SettingsList } from "@/ui/settings-list";
 import { AccountSubscription } from "@/domains/billing/components/account-subscription";
 import { CancelSubscription } from "@/domains/billing/components/cancellation";
 import { accountView, CANCEL_REASONS } from "@/domains/billing/service";
-import { NetworkBlock } from "@/domains/sellers/components/network-block";
-import { networkSummary, storeNetwork } from "@/domains/sellers/service";
-import { CommissionForm } from "@/domains/sellers/components/commission-form";
-import { VehicleOverrides } from "@/domains/sellers/components/vehicle-overrides";
-import { PartnersView } from "@/domains/sellers/components/partners-view";
 import {
   HowItWorks,
   ReferralList,
@@ -48,12 +43,6 @@ async function Content({
     accountView({ db }, session),
     accountMenu(db, session),
   ]);
-  const network = can(session, "sellers.manage")
-    ? await Promise.all([
-        networkSummary(db, session),
-        storeNetwork(db, session),
-      ])
-    : null;
   const params = await searchParams;
   const referral = can(session, "store.referral")
     ? await Promise.all([
@@ -94,30 +83,6 @@ async function Content({
           <AccountSubscription view={account} />
         </div>
         <div className="flex flex-col gap-5">
-          {network && (
-            <NetworkBlock
-              {...network[0]}
-              commission={
-                <>
-                  <CommissionForm
-                    acceptsSellers={network[1].acceptsSellers}
-                    commission={network[1].commission}
-                    feeBps={network[1].feeBps}
-                  />
-                  <VehicleOverrides
-                    overrides={network[1].overrides}
-                    vehicles={network[1].vehicleOptions}
-                  />
-                </>
-              }
-              partners={
-                <PartnersView
-                  pending={network[1].pending}
-                  partners={network[1].partners}
-                />
-              }
-            />
-          )}
           {referral && (
             <section
               data-testid="referral-block"

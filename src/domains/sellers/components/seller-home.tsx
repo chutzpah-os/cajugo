@@ -145,13 +145,7 @@ export function SellerHome({ home }: { home: Home }) {
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-text-2">
-            Nenhuma loja ainda. Na{" "}
-            <Link href="/rede-caju/vitrine" className="font-bold underline">
-              vitrine
-            </Link>
-            , peça parceria às lojas dos carros que quer divulgar.
-          </p>
+          <p className="text-sm text-text-2">Nenhuma loja parceira.</p>
         )}
       </section>
     </div>

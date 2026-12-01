@@ -1146,6 +1146,9 @@ export async function setNetworkRules(
 ): Promise<void> {
   const { userId, storeId } = networkStoreOf(session);
   const rules = parseOrThrow(networkRulesSchema, raw);
+  // Rede Caju encerrada (024, END-FR-005): ninguém volta a aceitar vendedores.
+  if (rules.acceptsSellers)
+    throw AppError.conflict("A Rede Caju foi encerrada.");
   await db.transaction(async (tx) => {
     await tx
       .update(stores)

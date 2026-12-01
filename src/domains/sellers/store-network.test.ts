@@ -19,23 +19,26 @@ describe("Rede Caju da loja [7e] [7f]", () => {
     await t.close();
   });
 
-  it("[RCL-FR-001] [RCL-FR-002] liga 'Aceitar vendedores' e define a comissão padrão; fica no registro", async () => {
+  it("[END-FR-005] a Rede Caju encerrada: ligar 'Aceitar vendedores' é recusado; desligar fica no registro", async () => {
     // Arrange
     const a = await liveStore(t.db, "loja-a");
+    await acceptSellers(t.db, a.storeId);
 
     // Act
-    await setNetworkRules(t.db, a, {
+    const refused = await setNetworkRules(t.db, a, {
       acceptsSellers: true,
       commissionType: "pct",
       commissionValue: 200,
+    }).catch((e) => e);
+    await setNetworkRules(t.db, a, {
+      acceptsSellers: false,
+      commissionType: null,
+      commissionValue: null,
     });
-    const view = await storeNetwork(t.db, a);
 
     // Assert
-    expect(view).toMatchObject({
-      acceptsSellers: true,
-      commission: { type: "pct", value: 200 },
-    });
+    expect(refused).toMatchObject({ status: 409 });
+    expect((await storeNetwork(t.db, a)).acceptsSellers).toBe(false);
     const log = await t.db.select().from(activityLog);
     expect(log.map((l) => l.action)).toContain("store.network_rules");
   });

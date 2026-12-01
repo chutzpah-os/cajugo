@@ -5,7 +5,6 @@ import {
   vehicleType,
 } from "@/domains/showcase/vehicle-types";
 import { gateDecision } from "@/domains/showcase/service";
-import { parseRefCode, REF_COOKIE, REF_MAX_AGE } from "@/domains/showcase/urls";
 import { getDb } from "@/platform/db/client";
 import { isProtectedPath, loginUrl } from "@/platform/http/protected-paths";
 import { createGate, NOT_FOUND_HEADER } from "@/platform/http/public-gate";
@@ -92,6 +91,17 @@ export async function proxy(request: NextRequest) {
     url.pathname = `/rede-caju${path.slice("/rede".length)}`;
     return NextResponse.redirect(url, 308);
   }
+  // Rede Caju encerrada (024, END-FR-001): ninguém novo entra.
+  if (
+    path === "/conheca/rede-caju" ||
+    path === "/rede-caju/cadastro" ||
+    path.startsWith("/rede-caju/cadastro/")
+  ) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/";
+    url.search = "";
+    return NextResponse.redirect(url, 308);
+  }
   // "Implementos" virou "Carretas e reboques" (014, 2026-11-29): o endereço antigo segue.
   if (path === "/implementos") {
     const url = request.nextUrl.clone();
@@ -132,18 +142,6 @@ export async function proxy(request: NextRequest) {
     for (const cookie of response.cookies.getAll()) rewrite.cookies.set(cookie);
     response = rewrite;
   }
-  // Código do vendedor: 30 dias, vale o último (SHW-FR-009).
-  const ref = path.startsWith("/v/")
-    ? parseRefCode(searchParams.get("ref"))
-    : null;
-  if (ref)
-    response.cookies.set(REF_COOKIE, ref, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: request.nextUrl.protocol === "https:",
-      maxAge: REF_MAX_AGE,
-      path: "/",
-    });
   return response;
 }
 

@@ -4,6 +4,7 @@ import { purgeExpired } from "@/domains/buyers/service";
 import { ALERTS_TAG } from "@/domains/buyers/tags";
 import { purgeExpiredContacts } from "@/domains/contacts/service";
 import { purgeOldLeads } from "@/domains/leads/service";
+import { purgeClosedNetwork } from "@/domains/sellers/shutdown";
 import { STORES_TAG } from "@/domains/stores/tags";
 import { VEHICLES_TAG } from "@/domains/vehicles/tags";
 import { getCloudinary } from "@/platform/cloudinary/cloudinary";
@@ -36,6 +37,8 @@ export async function GET(request: Request) {
     await purgeRateLimits(db, rateLimitsBefore);
     // Leads com mais de 2 anos perdem os dados pessoais (LED-SEC-006).
     const purgedLeads = await purgeOldLeads(db, now);
+    // Fim da Rede Caju (024, END-SEC-001): documento e Pix de quem não tem a receber.
+    const closedSellers = await purgeClosedNetwork(db, now, getCloudinary());
     // Ciclo de cobrança (011): fatura, atraso e suspensão; fim do período e
     // arquivamento das canceladas (011b), que apaga a conta de login e os arquivos.
     const billing = await runBillingCycle(
@@ -54,6 +57,7 @@ export async function GET(request: Request) {
     logger.info("cron.daily", {
       expiredAlerts,
       purgedLeads,
+      closedSellers,
       ...billing,
       durationMs: Date.now() - now.getTime(),
     });

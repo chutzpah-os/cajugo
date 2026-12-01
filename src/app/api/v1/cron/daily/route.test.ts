@@ -8,6 +8,8 @@ const purgeExpiredContacts = vi.fn(async () => 1);
 vi.mock("@/domains/contacts/service", () => ({ purgeExpiredContacts }));
 const purgeOldLeads = vi.fn(async () => 3);
 vi.mock("@/domains/leads/service", () => ({ purgeOldLeads }));
+const purgeClosedNetwork = vi.fn(async () => 0);
+vi.mock("@/domains/sellers/shutdown", () => ({ purgeClosedNetwork }));
 const runBillingCycle = vi.fn(async () => ({
   opened: 4,
   pastDue: 2,

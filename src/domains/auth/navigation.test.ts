@@ -56,11 +56,10 @@ describe("menu do admin", () => {
 });
 
 describe("menu do vendedor", () => {
-  it("[SEL-FR-015] Início · Vitrine · Extrato · Conta, todos na barra do celular", () => {
+  it("[SEL-FR-015] [END-FR-004] Início · Extrato · Conta · Avisos (sem Vitrine depois do fim da Rede Caju), todos na barra do celular", () => {
     // Assert
     expect(AREA_NAV.rede?.map((i) => [i.label, i.href])).toEqual([
       ["Início", "/rede-caju"],
-      ["Vitrine", "/rede-caju/vitrine"],
       ["Extrato", "/rede-caju/extrato"],
       ["Conta", "/rede-caju/conta"],
       ["Avisos", "/rede-caju/avisos"],

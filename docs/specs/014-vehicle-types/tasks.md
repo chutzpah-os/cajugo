@@ -7,7 +7,7 @@ spec: 014
 Já no ar antes deste plano: faixa de tipos, páginas `/motos` etc., Buscar · Vender, título por tipo (TIP-FR-007 em parte, TIP-FR-008, TIP-FR-020, TIP-FR-021 em parte).
 
 ## Fundação
-- [ ] **T001** Migration `0029`: enum `vehicle_type`, `vehicles.type` e colunas da ficha, `stores.vehicle_types`, índice `vehicles_status_type_rank`; teste de migration (lojas e veículos existentes viram Carro). · _TIP-FR-001, TIP-FR-002_
+- [ ] **T001** Migration `0030`: enum `vehicle_type`, `vehicles.type` e colunas da ficha, `stores.vehicle_types`, índice `vehicles_status_type_rank`; teste de migration (lojas e veículos existentes viram Carro). · _TIP-FR-001, TIP-FR-002_
 - [ ] **T002** `type-specs.ts`: campos, campo principal, fonte da marca, uso de horas e filtros por tipo; testes unitários. · _TIP-FR-004, TIP-FR-005, TIP-FR-015_
 - [ ] **T003** `catalog-brands.ts`: marcas e modelos sem FIPE e `POPULAR_BRANDS` por tipo, na ordem dos anexos; testes. · _TIP-FR-005, TIP-FR-019_
 

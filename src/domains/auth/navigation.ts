@@ -38,10 +38,9 @@ export const AREA_NAV: Partial<Record<Area, AreaNavItem[]>> = {
   ],
   rede: [
     { href: "/rede-caju", label: "Início", mobile: true },
-    { href: "/rede-caju/vitrine", label: "Vitrine", mobile: true },
     { href: "/rede-caju/extrato", label: "Extrato", mobile: true },
     { href: "/rede-caju/conta", label: "Conta", mobile: true },
-    { href: "/rede-caju/avisos", label: "Avisos" },
+    { href: "/rede-caju/avisos", label: "Avisos", mobile: true },
   ],
   indica: [
     { href: "/indica", label: "Início", mobile: true },

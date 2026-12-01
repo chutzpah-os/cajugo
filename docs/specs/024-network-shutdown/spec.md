@@ -2,7 +2,7 @@
 id: 024
 slug: network-shutdown
 title: Encerramento da Rede Caju externa
-status: clarified
+status: implemented
 owner: dono do produto
 created: 2026-12-01
 ---

@@ -11,7 +11,7 @@ O tipo vira dado: enum `vehicle_type` em `vehicles.type` (padrão `carro`) e `st
 ## Impacto
 | Camada | Mudança |
 |---|---|
-| Dados | Migration `0029`: enum `vehicle_type` (12 valores, slugs de `VEHICLE_TYPES`); `vehicles.type` not null default `carro`; colunas da ficha (abaixo); `stores.vehicle_types vehicle_type[]` not null default `{carro}`; índice `vehicles_status_type_rank (status, type, rank_score desc, id)` |
+| Dados | Migration (próximo número livre; a `0029` é da 024): enum `vehicle_type` (12 valores, slugs de `VEHICLE_TYPES`); `vehicles.type` not null default `carro`; colunas da ficha (abaixo); `stores.vehicle_types vehicle_type[]` not null default `{carro}`; índice `vehicles_status_type_rank (status, type, rank_score desc, id)` |
 | `src/platform/fipe/client.ts` | `createFipeClient(kind)`: `cars`, `motorcycles`, `trucks` (fipe.api.br v2 tem os três; mesmo formato) |
 | `src/domains/fipe` | `brands/models/years/reference` recebem `kind`; ids guardados com prefixo para moto e caminhão (`m:80`, `t:102`), carros sem prefixo (o que já existe não muda) |
 | `src/domains/vehicles` | `type-specs.ts`: mapa tipo → campos da ficha, campo principal (TIP-FR-015), fonte de marca (FIPE do tipo ou lista CajuGo), filtros; `catalog-brands.ts` com as marcas e modelos sem FIPE e a ordem das mais procuradas (anexos da spec); `saveDraft`/`publish` validam o tipo da loja e os campos do tipo; `searchText` com o rótulo do tipo e os campos novos; `CONDITIONS` ganha os itens do Histórico que não são da 019 |

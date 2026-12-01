@@ -11,7 +11,7 @@ A indicação ganha o status `contested` e duas colunas de contestação. O loji
 ## Impacto
 | Camada | Mudança |
 |---|---|
-| Dados | Migration `0029`: `ALTER TYPE referral_status ADD VALUE 'contested'`; `referrals.contested_at timestamptz`, `referrals.status_before_contest referral_status`; índice `referrals_status (status)` para a fila |
+| Dados | Migration (próximo número livre): `ALTER TYPE referral_status ADD VALUE 'contested'`; `referrals.contested_at timestamptz`, `referrals.status_before_contest referral_status`; índice `referrals_status (status)` para a fila |
 | `src/domains/referrals` | `storeReferral(db, session)` (o que o lojista vê), `contestReferral` (`store.referral`, `storeId` da sessão), `contestedQueue` e `decideContest` (`admin.read` para ver, nova permissão `referrals.decide` só admin); `rewardPaidInvoices` pula `contested`; Manter chama `rewardPaidInvoices` com as faturas pagas sem recompensa |
 | `src/domains/auth` | permissão `referrals.decide: ["admin"]`; contador em `/admin/indica` |
 | Web | card na Conta do lojista (nome de quem indicou, data, status, **Não reconheço esta indicação**); seção **Contestadas** em `/admin/indica` com Invalidar (motivo) e Manter; selo Contestada / Não válida na lista do indicador |

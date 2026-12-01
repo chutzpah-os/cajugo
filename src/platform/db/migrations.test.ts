@@ -332,4 +332,33 @@ describe("migrations", () => {
       ]);
     });
   });
+  it("[END-FR-005] 0029 desliga 'Aceitar vendedores' de todas as lojas", async () => {
+    // Arrange: banco antes da 0029, com uma loja que aceitava vendedores
+    const client = new PGlite();
+    const db = drizzle(client, { schema });
+    const before = migrationsUpTo(29);
+    cleanup.push(
+      () => client.close(),
+      () => rmSync(before, { recursive: true }),
+    );
+    await migrate(db, { migrationsFolder: before });
+    const owner = "0192f1e0-0000-7000-8000-0000000000a1";
+    await client.query(
+      "insert into profiles (id, name, email, roles) values ($1, 'Lojista', 'l@example.com', '{store_owner}')",
+      [owner],
+    );
+    await client.query(
+      "insert into stores (id, name, slug, city, state, whatsapp, owner_id, accepts_sellers) values ('0192f1e0-0000-7000-8000-0000000000b1', 'Loja', 'loja', 'Aracaju', 'SE', '5579999999999', $1, true)",
+      [owner],
+    );
+
+    // Act
+    await migrate(db, { migrationsFolder: "drizzle" });
+
+    // Assert
+    const { rows } = await client.query<{ accepts_sellers: boolean }>(
+      "select accepts_sellers from stores",
+    );
+    expect(rows).toEqual([{ accepts_sellers: false }]);
+  });
 });

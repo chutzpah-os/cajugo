@@ -35,7 +35,7 @@ describe("action da mensagem à loja", () => {
     expect(ctx.ipHash).toMatch(/^[\w-]{16,}$/);
   });
 
-  it("[SEL-FR-011] passa o código do link do vendedor guardado no cookie", async () => {
+  it("[END-FR-004] com a Rede Caju encerrada, o código do vendedor no cookie não vai para o lead", async () => {
     // Act
     await contactLeadAction({ vehicleId: "x" });
 
@@ -43,9 +43,9 @@ describe("action da mensagem à loja", () => {
     const [, , ctx] = service.contactStore.mock.calls[0] as unknown as [
       unknown,
       unknown,
-      { refCode: string | null },
+      { refCode?: string | null },
     ];
-    expect(ctx.refCode).toBe("BIA");
+    expect(ctx.refCode).toBeUndefined();
   });
 
   it("[LED-FR-001] falha inesperada vira mensagem amigável", async () => {
