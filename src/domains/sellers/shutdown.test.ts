@@ -33,8 +33,8 @@ describe("fim da Rede Caju", () => {
     await t.close();
   });
 
-  it("[END-FR-002] [END-FR-003] o painel fica aberto até 31/12/2026 e fecha depois", () => {
-    expect(NETWORK_ENDS_LABEL).toBe("31/12/2026");
+  it("[END-FR-002] [END-FR-003] o painel fecha em 04/12/2026 (fim antecipado, D4)", () => {
+    expect(NETWORK_ENDS_LABEL).toBe("04/12/2026");
     expect(networkPanelOpen(BEFORE)).toBe(true);
     expect(networkPanelOpen(AFTER)).toBe(false);
   });

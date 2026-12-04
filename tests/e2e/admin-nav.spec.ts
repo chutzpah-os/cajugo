@@ -15,9 +15,9 @@ test('[ADM-FR-014] menu do admin no celular: itens fora da barra ficam no "Mais"
   await expect(drawer).toBeVisible();
   await page.screenshot({ path: "test-results/admin-mais-aberto.png" });
 
-  await drawer.getByRole("link", { name: "Pagamentos Pix" }).click();
-  await expect(page).toHaveURL(/\/admin\/pagamentos$/);
-  await expect(heading(page)).toHaveText("Pagamentos Pix");
+  await drawer.getByRole("link", { name: "Comissões", exact: true }).click();
+  await expect(page).toHaveURL(/\/admin\/comissoes$/);
+  await expect(heading(page)).toHaveText("Comissões");
   await expect(drawer).toBeHidden();
   await expect(bar.getByRole("button", { name: "Mais" })).toHaveAttribute(
     "aria-current",
@@ -42,7 +42,7 @@ test("[ADM-FR-001] [ADM-FR-003] [ADM-NFR-001] painel do admin no celular: sauda�
   });
 });
 
-test("[ADM-FR-013] [ADM-NFR-001] Visão geral no desktop: KPIs, Comprovantes Pix inline e contadores na sidebar", async ({
+test("[ADM-FR-013] [ADM-NFR-001] Visão geral no desktop: KPIs da comissão, sem comprovantes da mensalidade e contadores na sidebar", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -51,13 +51,16 @@ test("[ADM-FR-013] [ADM-NFR-001] Visão geral no desktop: KPIs, Comprovantes Pix
   await expect(
     page.getByRole("heading", { name: "Visão geral", level: 1 }),
   ).toBeVisible();
-  for (const kpi of ["Lojas ativas", "Receita mensal", "Em atraso"])
+  for (const kpi of [
+    "Lojas ativas",
+    "Comissões a receber",
+    "Aguardando aprovação",
+  ])
     await expect(page.getByText(kpi, { exact: true }).first()).toBeVisible();
-  const pix = page.getByRole("region", { name: "Comprovantes Pix" });
-  await expect(pix.getByRole("link", { name: "Ver todos" })).toHaveAttribute(
-    "href",
-    "/admin/pagamentos",
-  );
+  // Sem mensalidade (025): nada de comprovantes Pix na Visão geral.
+  await expect(
+    page.getByRole("region", { name: "Comprovantes Pix" }),
+  ).toHaveCount(0);
   const sidebar = page.getByRole("navigation", {
     name: "Menu do painel",
     exact: true,

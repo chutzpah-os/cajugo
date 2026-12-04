@@ -60,30 +60,33 @@ async function Content() {
         view={view}
         previousMonth={monthName.format(prev)}
         queues={
-          <section
-            aria-label="Comprovantes Pix"
-            className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4"
-          >
-            <div className="flex items-baseline justify-between gap-3">
-              <h2 className="text-[17px] font-extrabold">Comprovantes Pix</h2>
-              <Link
-                href="/admin/pagamentos"
-                className="flex min-h-11 items-center text-[13px] font-bold text-caju-ink"
-              >
-                Ver todos
-              </Link>
-            </div>
-            {queue.items.length === 0 ? (
-              <p className="text-sm text-text-2">
-                Nenhum comprovante a conferir.
-              </p>
-            ) : (
-              <ReviewQueue
-                items={queue.items.slice(0, 3)}
-                canReview={queue.canReview}
-              />
-            )}
-          </section>
+          // Comprovantes da mensalidade: só com a mensalidade ligada (025).
+          view.kpis.membership && (
+            <section
+              aria-label="Comprovantes Pix"
+              className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4"
+            >
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 className="text-[17px] font-extrabold">Comprovantes Pix</h2>
+                <Link
+                  href="/admin/pagamentos"
+                  className="flex min-h-11 items-center text-[13px] font-bold text-caju-ink"
+                >
+                  Ver todos
+                </Link>
+              </div>
+              {queue.items.length === 0 ? (
+                <p className="text-sm text-text-2">
+                  Nenhum comprovante a conferir.
+                </p>
+              ) : (
+                <ReviewQueue
+                  items={queue.items.slice(0, 3)}
+                  canReview={queue.canReview}
+                />
+              )}
+            </section>
+          )
         }
       />
     </div>

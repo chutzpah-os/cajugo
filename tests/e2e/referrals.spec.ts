@@ -28,7 +28,9 @@ test.describe("Caju Indica (010)", () => {
     await enterAs(page, accounts.owner.email, "/painel/conta");
     await page.getByTestId("referral-link").locator("summary").click();
     await expect(
-      page.getByText("Ganhe 30% da mensalidade de cada loja indicada"),
+      page.getByRole("heading", {
+        name: "Ganhe R$ 50 por indicação que der certo",
+      }),
     ).toBeVisible();
     const url = await page
       .getByTestId("referral-link")
@@ -42,8 +44,9 @@ test.describe("Caju Indica (010)", () => {
     const recife = page
       .getByTestId("referral-item")
       .filter({ hasText: "Recife E2E" });
-    await expect(recife.getByText("Rendendo")).toBeVisible();
-    await expect(recife).toContainText("Rendeu R$ 30,00 · faltam 2 meses");
+    // Recompensa antiga (mensalidade, antes da 026) vale como indicação paga.
+    await expect(recife.getByText("Paga")).toBeVisible();
+    await expect(recife).toContainText("Você ganhou R$ 30,00");
     expect(await audit(page), "[8b]").toEqual(CLEAN);
 
     await page.getByTestId("referral-credit").locator("summary").click();
@@ -59,7 +62,9 @@ test.describe("Caju Indica (010)", () => {
       "content",
       /noindex/,
     );
-    await page.getByRole("link", { name: "Quero meu catálogo" }).click();
+    await page
+      .getByRole("link", { name: "Quero anunciar meu veículo" })
+      .click();
     await expect(page).toHaveURL(/\/lojistas\/cadastro\?codigo=[A-Z0-9]+/);
   });
 
@@ -71,7 +76,7 @@ test.describe("Caju Indica (010)", () => {
     await expect(page.getByTestId("referral-balance")).toHaveText("R$ 30,00");
     await expect(
       page.getByTestId("referral-item").filter({ hasText: "Suspensa E2E" }),
-    ).toContainText("Pausada");
+    ).toContainText("Paga");
     expect(await audit(page), "[9d] 390").toEqual(CLEAN);
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.reload();
@@ -85,7 +90,7 @@ test.describe("Caju Indica (010)", () => {
     // Faixa do Caju Indica logo abaixo do quadro Comprar · Vender.
     await page.getByTestId("referral-banner").filter({ visible: true }).click();
     await expect(page).toHaveURL(/\/indica\/cadastro$/);
-    await expect(heading(page)).toHaveText("Indique lojas e ganhe");
+    await expect(heading(page)).toHaveText("Indique e ganhe R$ 50");
     expect(await audit(page), "[9b]").toEqual(CLEAN);
 
     const stamp = Date.now().toString(36);

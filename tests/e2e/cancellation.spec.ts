@@ -6,6 +6,9 @@ const CLEAN = { horizontalScroll: false, small: [], unlabeled: [] };
 // O seed (`pnpm e2e:seed`) deixa "Cancela E2E" ativa (vence em 20 dias) e "Cancelada
 // E2E" cancelada pelo ciclo real.
 test.describe.configure({ mode: "serial" });
+// Cancelar a assinatura só existe com a mensalidade (025, desligada): a regra segue
+// coberta pelos testes unitários; estes e2e rodam só com E2E_MEMBERSHIP=1.
+test.skip(!process.env.E2E_MEMBERSHIP, "Mensalidade desligada (025)");
 
 test.describe("cancelamento da assinatura (011b)", () => {
   test.setTimeout(90_000);

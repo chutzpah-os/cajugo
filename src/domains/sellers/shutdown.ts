@@ -5,10 +5,11 @@ import type { Db } from "@/platform/db/types";
 import { logActivity } from "@/platform/http/activity-log";
 
 /**
- * Fim da Rede Caju externa (spec 024): sem cadastro novo desde 2026-12-01; o painel do
- * vendedor fica aberto 30 dias para o extrato e as comissões já confirmadas.
+ * Fim da Rede Caju externa (spec 024): sem cadastro novo desde 2026-12-01. O painel do
+ * vendedor ia ficar aberto até 31/12 para as comissões já confirmadas; sem nenhuma a
+ * receber, o dono antecipou o fim para 04/12/2026 (D4).
  */
-export const NETWORK_ENDS_AT = new Date("2026-12-31T03:00:00Z"); // 31/12/2026, 00h de São Paulo
+export const NETWORK_ENDS_AT = new Date("2026-12-04T03:00:00Z"); // 04/12/2026, 00h de São Paulo
 
 /** Painel do vendedor ainda aberto (END-FR-002, END-FR-003). */
 export const networkPanelOpen = (now: Date = new Date()) =>

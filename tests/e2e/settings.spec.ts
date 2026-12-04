@@ -51,13 +51,14 @@ test.describe("regras configuráveis", () => {
     page,
   }) => {
     await enterAs(page, accounts.admin.email, "/admin/conta");
-    const network = group(page, "Rede Caju");
-    await network.getByLabel(/Taxa CajuGo/).fill("150");
-    await network.getByRole("button", { name: "Salvar" }).click();
-    await expect(network.locator("#setting-cajugo_fee_bps-error")).toHaveText(
-      "Use um valor entre 0% e 20%.",
+    const photos = page.getByLabel("Mínimo de fotos por veículo");
+    const form = page.locator("form", { has: photos });
+    await photos.fill("50");
+    await form.getByRole("button", { name: "Salvar" }).click();
+    await expect(form.locator("#setting-min_photos-error")).toHaveText(
+      "Use um valor entre 1 e 20.",
     );
-    await expect(network.getByLabel(/Taxa CajuGo/)).toHaveValue("150");
+    await expect(photos).toHaveValue("50");
   });
 
   test("[CFG-SEC-001] suporte vê as regras sem poder salvar", async ({

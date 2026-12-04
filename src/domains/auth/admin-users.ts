@@ -54,14 +54,12 @@ export type AdminUserItem = {
 
 const like = (q: string) => `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 
-function destination(roles: Role[], storeId: string | null, email: string) {
+function destination(roles: Role[], storeId: string | null) {
   if (
     storeId &&
     (roles.includes("store_owner") || roles.includes("store_staff"))
   )
     return `/admin/lojas/${storeId}`;
-  if (roles.includes("seller"))
-    return `/admin/vendedores?q=${encodeURIComponent(email)}`;
   return null;
 }
 
@@ -109,7 +107,7 @@ export async function usersAdmin(
       badges: ROLE_ORDER.filter((role) => r.roles.includes(role)).map(
         (role) => ROLE_BADGE[role],
       ),
-      href: destination(r.roles, r.storeId, r.email),
+      href: destination(r.roles, r.storeId),
     })),
     next: rows.length > USERS_PAGE_SIZE ? (page.at(-1)?.id ?? null) : null,
   };

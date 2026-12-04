@@ -52,24 +52,21 @@ export async function referralPanel(
   };
 }
 
-export const REFERRAL_FILTERS = [
-  "todas",
-  "rendendo",
-  "cadastradas",
-  "pausadas",
-] as const;
+export const REFERRAL_FILTERS = ["todas", "pagas", "aguardando"] as const;
 
-export type ReferralStatus =
-  "registered" | "active" | "paused" | "ended" | "invalid";
+/**
+ * Status mostrado com o prêmio fixo (026): **aguardando** a aprovação do 1º veículo,
+ * **paga** (o prêmio já entrou no saldo), **encerrada** sem prêmio e **não válida**.
+ */
+export type ReferralStatus = "waiting" | "paid" | "ended" | "invalid";
 
 const FILTER_STATUS: Record<
   (typeof REFERRAL_FILTERS)[number],
   ReferralStatus | null
 > = {
   todas: null,
-  rendendo: "active",
-  cadastradas: "registered",
-  pausadas: "paused",
+  pagas: "paid",
+  aguardando: "waiting",
 };
 
 const filterSchema = z.object({
@@ -81,23 +78,23 @@ export type ReferralItem = {
   store: string;
   status: ReferralStatus;
   earnedCents: number;
-  /** Meses que ainda rendem; nulo na não válida. */
-  monthsLeft: number | null;
 };
 
-/** Status mostrado (D1): só "não válida", "encerrada" e o que já rendeu são guardados. */
-function statusOf(
-  r: { status: string; monthsPaid: number; storeStatus: string },
-  months: number,
-): ReferralStatus {
+/** O que já rendeu vale como paga, inclusive a mensalidade de antes da 026 (D3). */
+function statusOf(r: {
+  status: string;
+  storeStatus: string;
+  earned: number;
+}): ReferralStatus {
   if (r.status === "rejected") return "invalid";
-  if (r.status === "ended" || r.monthsPaid >= months) return "ended";
-  if (r.storeStatus === "canceled" || r.storeStatus === "archived")
+  if (r.earned > 0) return "paid";
+  if (
+    r.status === "ended" ||
+    r.storeStatus === "canceled" ||
+    r.storeStatus === "archived"
+  )
     return "ended";
-  if (r.monthsPaid === 0) return "registered";
-  if (r.storeStatus === "past_due" || r.storeStatus === "suspended")
-    return "paused";
-  return "active";
+  return "waiting";
 }
 
 /** Indicações de quem está conectado [8b]/[9d] (IND-FR-005, 008, 017, SEC-001, 002). */
@@ -107,18 +104,16 @@ export async function referralsList(
   raw: unknown,
 ): Promise<{
   filter: (typeof REFERRAL_FILTERS)[number];
-  counts: { all: number; earning: number; registered: number; paused: number };
+  counts: { all: number; paid: number; waiting: number };
   items: ReferralItem[];
 }> {
   const s = authorize(session, REFERRERS);
   const { filtro } = filterSchema.parse(raw ?? {});
-  const { referral_months: months } = await getSettings(db);
   const rows = await db
     .select({
       store: stores.name,
       storeStatus: stores.status,
       status: referrals.status,
-      monthsPaid: referrals.monthsPaid,
       earned: sum(referralRewards.amountCents).mapWith(Number),
       createdAt: referrals.createdAt,
     })
@@ -129,13 +124,11 @@ export async function referralsList(
     .groupBy(referrals.id, stores.id)
     .orderBy(referrals.createdAt);
   const all = rows.map((r): ReferralItem => {
-    const status = statusOf(r, months);
+    const status = statusOf({ ...r, earned: r.earned ?? 0 });
     return {
       store: r.store,
       status,
       earnedCents: status === "invalid" ? 0 : (r.earned ?? 0),
-      monthsLeft:
-        status === "invalid" ? null : Math.max(0, months - r.monthsPaid),
     };
   });
   const count = (st: ReferralStatus) =>
@@ -143,12 +136,7 @@ export async function referralsList(
   const wanted = FILTER_STATUS[filtro];
   return {
     filter: filtro,
-    counts: {
-      all: all.length,
-      earning: count("active"),
-      registered: count("registered"),
-      paused: count("paused"),
-    },
+    counts: { all: all.length, paid: count("paid"), waiting: count("waiting") },
     items: wanted ? all.filter((i) => i.status === wanted) : all,
   };
 }

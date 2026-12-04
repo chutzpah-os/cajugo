@@ -9,7 +9,7 @@ import { currentSession } from "@/domains/auth/service";
 import { ReferrerSignupForm } from "@/domains/referrals/components/referrer-signup-form";
 
 export const metadata: Metadata = {
-  title: "Indique lojas e ganhe | CajuGo",
+  title: "Indique e ganhe R$ 50 | CajuGo",
   robots: { index: false, follow: true },
 };
 

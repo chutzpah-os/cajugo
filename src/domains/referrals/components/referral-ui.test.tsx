@@ -52,34 +52,27 @@ describe("telas do Caju Indica", () => {
     expect(html).not.toContain("Copiar");
   });
 
-  it("[IND-FR-005] [IND-FR-017] filtros com contagens; rendeu, meses que faltam e não válida", () => {
+  it("[IND-FR-005] [IND-FR-017] [REF-FR-103] filtros com contagens; prêmio ganho, aguardando e não válida", () => {
     const html = renderToStaticMarkup(
       <ReferralList
         basePath="/painel/conta"
         filter="todas"
-        counts={{ all: 2, earning: 1, registered: 0, paused: 0 }}
+        counts={{ all: 3, paid: 1, waiting: 1 }}
         items={[
-          {
-            store: "Loja Boa",
-            status: "active",
-            earnedCents: 3_000,
-            monthsLeft: 2,
-          },
-          {
-            store: "Loja Mesma",
-            status: "invalid",
-            earnedCents: 0,
-            monthsLeft: null,
-          },
+          { store: "Loja Boa", status: "paid", earnedCents: 5_000 },
+          { store: "Loja Nova", status: "waiting", earnedCents: 0 },
+          { store: "Loja Mesma", status: "invalid", earnedCents: 0 },
         ]}
       />,
     );
 
     const t = text(html);
-    expect(t).toContain("Rendendo 1");
-    expect(t).toContain("Rendeu R$ 30,00 · faltam 2 meses");
+    expect(t).toContain("Pagas 1");
+    expect(t).toContain("Você ganhou R$ 50,00");
+    expect(t).toContain("Ganha R$ 50 quando o 1º veículo for aprovado");
     expect(t).toContain("Não válida");
-    expect(html).toContain('href="/painel/conta?filtro=pausadas"');
+    expect(t).not.toMatch(/Rendendo|faltam/);
+    expect(html).toContain('href="/painel/conta?filtro=aguardando"');
   });
 
   it("[IND-FR-009] [IND-FR-010] movimentações com data e valor", () => {

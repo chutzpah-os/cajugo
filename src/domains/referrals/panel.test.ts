@@ -122,14 +122,13 @@ describe("painel e indicações do Caju Indica", () => {
     expect(await t.db.select().from(referralCodes)).toHaveLength(0);
   });
 
-  it("[IND-FR-005] [IND-FR-008] [IND-FR-017] filtros e status calculados: rendendo, cadastrada, pausada, encerrada e não válida", async () => {
+  it("[IND-FR-005] [IND-FR-008] [IND-FR-017] [REF-FR-103] filtros e status do prêmio fixo: paga, aguardando, encerrada e não válida", async () => {
     // Arrange
     const julia = await indicator();
     await referralPanel(t.db, julia);
-    await referredBy(julia, "boa", "active", 1);
+    await referredBy(julia, "boa", "active", 1, { status: "ended" });
     await referredBy(julia, "nova", "registered", 0);
-    await referredBy(julia, "atrasada", "past_due", 2);
-    await referredBy(julia, "antiga", "active", 3, { status: "ended" });
+    await referredBy(julia, "saiu", "active", 0, { status: "ended" });
     await referredBy(julia, "mesma", "active", 0, {
       status: "rejected",
       rejectReason: "self_referral",
@@ -137,38 +136,26 @@ describe("painel e indicações do Caju Indica", () => {
 
     // Act
     const all = await referralsList(t.db, julia, {});
-    const earning = await referralsList(t.db, julia, { filtro: "rendendo" });
+    const paid = await referralsList(t.db, julia, { filtro: "pagas" });
 
     // Assert
-    expect(all.counts).toEqual({
-      all: 5,
-      earning: 1,
-      registered: 1,
-      paused: 1,
-    });
+    expect(all.counts).toEqual({ all: 4, paid: 1, waiting: 1 });
     const by = (name: string) => all.items.find((i) => i.store === name)!;
-    expect(by("Loja boa")).toMatchObject({
-      status: "active",
+    expect(by("Loja boa")).toEqual({
+      store: "Loja boa",
+      status: "paid",
       earnedCents: 3_000,
-      monthsLeft: 2,
     });
     expect(by("Loja nova")).toMatchObject({
-      status: "registered",
+      status: "waiting",
       earnedCents: 0,
-      monthsLeft: 3,
     });
-    expect(by("Loja atrasada")).toMatchObject({
-      status: "paused",
-      monthsLeft: 1,
-    });
-    expect(by("Loja antiga")).toMatchObject({ status: "ended", monthsLeft: 0 });
-    expect(by("Loja mesma")).toEqual({
-      store: "Loja mesma",
+    expect(by("Loja saiu")).toMatchObject({ status: "ended" });
+    expect(by("Loja mesma")).toMatchObject({
       status: "invalid",
       earnedCents: 0,
-      monthsLeft: null,
     });
-    expect(earning.items.map((i) => i.store)).toEqual(["Loja boa"]);
+    expect(paid.items.map((i) => i.store)).toEqual(["Loja boa"]);
   });
 
   it("[IND-SEC-001] [IND-SEC-002] quem indica A não vê as de B; nada pessoal da loja indicada", async () => {
@@ -183,7 +170,7 @@ describe("painel e indicações do Caju Indica", () => {
 
     expect(his.items).toEqual([]);
     expect(Object.keys(hers.items[0]).sort()).toEqual(
-      ["earnedCents", "monthsLeft", "status", "store"].sort(),
+      ["earnedCents", "status", "store"].sort(),
     );
   });
 

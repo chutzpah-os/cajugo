@@ -99,8 +99,6 @@ export const AREA_NAV: Partial<Record<Area, AreaNavItem[]>> = {
       label: "Contatos",
       permission: "contacts.handle",
     },
-    // Rede Caju encerrada (024): sem cadastro novo; a tela fica para o histórico e os pagamentos já confirmados.
-    { href: "/admin/vendedores", label: "Rede Caju (encerrada)" },
     { href: "/admin/indica", label: "Caju Indica" },
     { href: "/admin/conta", label: "Conta", mobile: true },
     { href: "/admin/log", label: "Log" },

@@ -12,11 +12,19 @@ const brDate = new Intl.DateTimeFormat("pt-BR", {
 });
 
 const STATUS: Record<ReferralStatus, [string, BadgeTone]> = {
-  registered: ["Cadastrada", "info"],
-  active: ["Rendendo", "ok"],
-  paused: ["Pausada", "warn"],
+  waiting: ["Aguardando", "info"],
+  paid: ["Paga", "ok"],
   ended: ["Encerrada", "neutral"],
   invalid: ["Não válida", "neutral"],
+};
+
+/** Linha de cada indicação (026): o prêmio ganho ou o que falta para ganhar. */
+const DETAIL: Record<ReferralStatus, (earnedCents: number) => string> = {
+  waiting: () =>
+    `Ganha ${brlWhole(REFERRAL_FLAT_CENTS)} quando o 1º veículo for aprovado`,
+  paid: (cents) => `Você ganhou ${brl(cents)}`,
+  ended: () => "Saiu antes de anunciar, sem prêmio",
+  invalid: () => "Não rende prêmio",
 };
 
 /** Código, link, Copiar e WhatsApp [8a]/[9d] (IND-FR-001, 002, 015). */
@@ -77,19 +85,18 @@ export function ReferralList({
 }: {
   basePath: string;
   filter: string;
-  counts: { all: number; earning: number; registered: number; paused: number };
+  counts: { all: number; paid: number; waiting: number };
   items: ReferralItem[];
 }) {
   const filters = [
     ["todas", "Todas", counts.all],
-    ["rendendo", "Rendendo", counts.earning],
-    ["cadastradas", "Cadastradas", counts.registered],
-    ["pausadas", "Pausadas", counts.paused],
+    ["pagas", "Pagas", counts.paid],
+    ["aguardando", "Aguardando", counts.waiting],
   ] as const;
   if (!counts.all)
     return (
       <EmptyState title="Nenhuma indicação ainda">
-        Envie o seu link: a loja que se cadastrar com ele aparece aqui.
+        Envie o seu link: quem se cadastrar com ele aparece aqui.
       </EmptyState>
     );
   return (
@@ -123,9 +130,7 @@ export function ReferralList({
               >
                 <span className="text-sm">
                   <strong className="block">{item.store}</strong>
-                  {item.status === "invalid"
-                    ? "Não rende recompensa"
-                    : `Rendeu ${brl(item.earnedCents)} · faltam ${item.monthsLeft} ${item.monthsLeft === 1 ? "mês" : "meses"}`}
+                  {DETAIL[item.status](item.earnedCents)}
                 </span>
                 <Badge tone={tone}>{label}</Badge>
               </li>

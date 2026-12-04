@@ -45,7 +45,8 @@ describe("Usuários do admin [1d] (012b)", () => {
     ]);
     expect(bySeller.items[0]).toMatchObject({
       badges: ["Vendedor"],
-      href: `/admin/vendedores?q=${encodeURIComponent(`${seller.userId}@x.com`)}`,
+      // Rede Caju encerrada (024): a tela de vendedores saiu do admin.
+      href: null,
     });
   });
 

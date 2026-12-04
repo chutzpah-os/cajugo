@@ -63,7 +63,7 @@ export default async function ReferralLanding({
             ))}
           </ul>
           <ButtonLink href={view.signupUrl} block>
-            Quero meu catálogo
+            Quero anunciar meu veículo
           </ButtonLink>
         </section>
       </main>
