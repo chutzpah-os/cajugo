@@ -13,8 +13,10 @@ import {
   approveVehicles,
   contractStatus,
   rejectStore,
+  listingAlerts,
   rejectVehicle,
   setForecast,
+  vehicleForecast,
 } from "./service";
 
 const NOW = new Date("2026-12-04T12:00:00Z");
@@ -186,5 +188,40 @@ describe("anúncio com exclusividade (025)", () => {
         reason: "Outro",
       }),
     ).rejects.toMatchObject({ status: 404 });
+  });
+
+  it("[EXC-FR-011] [EXC-FR-017] avisos da equipe: sem previsão, previsão vencida e exclusividade vencendo; só da carteira", async () => {
+    const vera = await personWith(t.db, "sales");
+    const a = await liveStore(t.db, "loja-a", {
+      accountManagerId: vera.userId,
+    });
+    const other = await liveStore(t.db, "loja-b");
+    const none = await car(t.db, a.storeId);
+    const late = await car(t.db, a.storeId, {
+      saleForecastAt: new Date(NOW.getTime() - DAY),
+      exclusiveUntil: new Date(NOW.getTime() + 20 * DAY),
+    });
+    const ending = await car(t.db, a.storeId, {
+      saleForecastAt: new Date(NOW.getTime() + DAY),
+      exclusiveUntil: new Date(NOW.getTime() + 3 * DAY),
+    });
+    await car(t.db, other.storeId);
+
+    const alerts = await listingAlerts(deps(), vera);
+
+    expect(alerts.map((x) => [x.vehicleId, x.kind]).sort()).toEqual(
+      [
+        [none.id, "no_forecast"],
+        [late.id, "forecast_overdue"],
+        [ending.id, "exclusive_ending"],
+      ].sort(),
+    );
+    await setForecast(deps(), vera, {
+      vehicleId: none.id,
+      forecastAt: new Date(NOW.getTime() + 10 * DAY).toISOString(),
+      reason: "Avaliado",
+    });
+    const f = await vehicleForecast(t.db, none.id);
+    expect(f.history.map((h) => h.reason)).toEqual(["Avaliado"]);
   });
 });

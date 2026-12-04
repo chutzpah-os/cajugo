@@ -82,27 +82,46 @@ export function AdminDashboardView({
             k.newStoresThisMonth ? `+${k.newStoresThisMonth} no mês` : undefined
           }
         />
-        <Kpi
-          testId="kpi-mrr"
-          value={brlWhole(k.mrrCents)}
-          label="Receita mensal"
-          hint={vs(k.revenueChangePct, previousMonth)}
-          hintTone={
-            k.revenueChangePct !== null && k.revenueChangePct < 0
-              ? "caju"
-              : "ok"
-          }
-        />
-        <Kpi
-          testId="kpi-late"
-          className="hidden lg:flex"
-          value={n.format(k.lateCount)}
-          label="Em atraso"
-          hint={
-            k.lateNames.length ? k.lateNames.slice(0, 2).join(", ") : undefined
-          }
-          hintTone="caju"
-        />
+        {k.membership ? (
+          <Kpi
+            testId="kpi-mrr"
+            value={brlWhole(k.mrrCents)}
+            label="Receita mensal"
+            hint={vs(k.revenueChangePct, previousMonth)}
+            hintTone={
+              k.revenueChangePct !== null && k.revenueChangePct < 0
+                ? "caju"
+                : "ok"
+            }
+          />
+        ) : (
+          <Kpi
+            testId="kpi-commissions"
+            value={brlWhole(k.commissionsToReceiveCents)}
+            label="Comissões a receber"
+          />
+        )}
+        {k.membership ? (
+          <Kpi
+            testId="kpi-late"
+            className="hidden lg:flex"
+            value={n.format(k.lateCount)}
+            label="Em atraso"
+            hint={
+              k.lateNames.length
+                ? k.lateNames.slice(0, 2).join(", ")
+                : undefined
+            }
+            hintTone="caju"
+          />
+        ) : (
+          <Kpi
+            testId="kpi-awaiting"
+            className="hidden lg:flex"
+            value={n.format(k.awaitingApproval)}
+            label="Aguardando aprovação"
+          />
+        )}
         <Kpi
           testId="kpi-showcase"
           value={n.format(k.vehiclesOnShowcase)}

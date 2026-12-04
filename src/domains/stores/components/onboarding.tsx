@@ -5,7 +5,11 @@ import type { OnboardingStatus } from "../service";
 export function Onboarding({ status }: { status: OnboardingStatus }) {
   if (!status.show) return null;
   const steps = [
-    { done: status.steps.subscription, label: "Assinatura ativa", href: null },
+    {
+      done: status.steps.subscription,
+      label: "Conta aprovada e no ar",
+      href: null,
+    },
     {
       done: status.steps.firstVehicle,
       label: "Cadastre seu primeiro veículo",
@@ -23,7 +27,7 @@ export function Onboarding({ status }: { status: OnboardingStatus }) {
         role="status"
         className="flex flex-col gap-1 rounded-card bg-ok-soft p-4 text-ok"
       >
-        <p className="font-bold">Assinatura ativa. Sua loja está no ar.</p>
+        <p className="font-bold">Conta aprovada. Sua loja está no ar.</p>
         <a
           href={status.catalogUrl}
           target="_blank"

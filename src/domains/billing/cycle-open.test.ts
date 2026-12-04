@@ -79,6 +79,20 @@ describe("ciclo de cobrança: abertura da fatura mensal", () => {
     );
   });
 
+  it("[EXC-FR-004] com a mensalidade desligada, o ciclo não abre fatura nem marca atraso", async () => {
+    // Arrange
+    await payingStore(t.db, "loja-a", { billingDay: 10, nextDueAt: DUE });
+
+    // Act
+    const result = await runBillingCycle(t.db, DAY7, {}, undefined, {
+      membership: false,
+    });
+
+    // Assert
+    expect(result).toMatchObject({ opened: 0, pastDue: 0, suspended: 0 });
+    expect(await t.db.select().from(invoices)).toEqual([]);
+  });
+
   it("[SUB-FR-001] antes do dia 7 não abre; loja ainda sem 1º pagamento nunca abre", async () => {
     await payingStore(t.db, "loja-a", { billingDay: 10, nextDueAt: DUE });
 

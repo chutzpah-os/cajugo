@@ -19,6 +19,8 @@ const runBillingCycle = vi.fn(async () => ({
   slugsReleased: 0,
 }));
 vi.mock("@/domains/billing/service", () => ({ runBillingCycle }));
+const getSettings = vi.fn(async () => ({ membership_required: false }));
+vi.mock("@/domains/settings/service", () => ({ getSettings }));
 vi.mock("@/platform/db/client", () => ({ getDb: () => ({}) }));
 const cloudinary = { destroy: vi.fn() };
 vi.mock("@/platform/cloudinary/cloudinary", () => ({
@@ -157,6 +159,7 @@ describe("job diário › ciclo de cobrança", () => {
       expect.any(Date),
       {},
       { auth: accounts, cloudinary },
+      { membership: false },
     );
     expect(revalidateTag).toHaveBeenCalledWith("stores", { expire: 0 });
   });
@@ -167,5 +170,18 @@ describe("job diário › ciclo de cobrança", () => {
     await call("Bearer errado");
 
     expect(runBillingCycle).not.toHaveBeenCalled();
+  });
+
+  it("[EXC-FR-004] o ciclo recebe a regra Cobrar mensalidade (desligada: não cobra)", async () => {
+    vi.stubEnv("CRON_SECRET", "segredo-do-cron");
+    await call("Bearer segredo-do-cron");
+
+    expect(runBillingCycle).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.any(Date),
+      {},
+      expect.anything(),
+      { membership: false },
+    );
   });
 });

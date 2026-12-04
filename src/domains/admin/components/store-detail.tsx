@@ -116,49 +116,71 @@ export function StoreDetailView({
           <Row label={owner.taxIdLabel} value={owner.taxId ?? "—"} />
         </Card>
 
-        <Card title="Assinatura">
-          <Row
-            label="Plano"
-            value={`${subscription.plan} · ${brl(subscription.membershipCents)}/mês`}
-          />
-          <Row
-            label="Próxima cobrança"
-            value={
-              subscription.nextDueAt
-                ? brDate.format(subscription.nextDueAt)
-                : "—"
-            }
-          />
-          <Row label="Total pago" value={brl(subscription.totalPaidCents)} />
-          {subscription.invoices.length > 0 && (
-            <details className="text-sm">
-              <summary className="flex min-h-11 cursor-pointer items-center font-bold text-caju-ink">
-                Faturas ({subscription.invoices.length})
-              </summary>
-              <ul className="flex flex-col">
-                {subscription.invoices.map((i) => (
-                  <li
-                    key={i.id}
-                    className="flex justify-between gap-2 border-b border-line-2 py-1.5 last:border-0"
-                  >
-                    <span>{i.label}</span>
-                    <span className="font-semibold">
-                      {brl(i.totalCents)} · {INVOICE_LABEL[i.status]}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          )}
-          {view.canSuspend && (
-            <Link
-              href="/admin/pagamentos"
-              className="flex min-h-11 items-center text-sm font-bold text-caju-ink"
-            >
-              Registrar pagamento sem comprovante
-            </Link>
-          )}
-        </Card>
+        {!view.contract.membership ? (
+          <Card title="Contrato">
+            <Row
+              label="Contrato de exclusividade"
+              value={
+                view.contract.acceptedAt
+                  ? `Aceito em ${brDate.format(view.contract.acceptedAt)}`
+                  : "Ainda não aceito"
+              }
+            />
+            <Row label="Versão" value={view.contract.version ?? "—"} />
+            <Row
+              label="Aprovação da CajuGo"
+              value={
+                view.contract.approvedAt
+                  ? `Aprovado em ${brDate.format(view.contract.approvedAt)}`
+                  : "Aguardando"
+              }
+            />
+          </Card>
+        ) : (
+          <Card title="Assinatura">
+            <Row
+              label="Plano"
+              value={`${subscription.plan} · ${brl(subscription.membershipCents)}/mês`}
+            />
+            <Row
+              label="Próxima cobrança"
+              value={
+                subscription.nextDueAt
+                  ? brDate.format(subscription.nextDueAt)
+                  : "—"
+              }
+            />
+            <Row label="Total pago" value={brl(subscription.totalPaidCents)} />
+            {subscription.invoices.length > 0 && (
+              <details className="text-sm">
+                <summary className="flex min-h-11 cursor-pointer items-center font-bold text-caju-ink">
+                  Faturas ({subscription.invoices.length})
+                </summary>
+                <ul className="flex flex-col">
+                  {subscription.invoices.map((i) => (
+                    <li
+                      key={i.id}
+                      className="flex justify-between gap-2 border-b border-line-2 py-1.5 last:border-0"
+                    >
+                      <span>{i.label}</span>
+                      <span className="font-semibold">
+                        {brl(i.totalCents)} · {INVOICE_LABEL[i.status]}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+            {view.canSuspend && (
+              <Link
+                href="/admin/pagamentos"
+                className="flex min-h-11 items-center text-sm font-bold text-caju-ink"
+              >
+                Registrar pagamento sem comprovante
+              </Link>
+            )}
+          </Card>
+        )}
 
         <Card title="Rede Caju">
           <Row

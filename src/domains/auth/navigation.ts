@@ -2,7 +2,11 @@ import type { NavItem } from "@/ui/panel-nav";
 import type { Area, Permission } from "./permissions";
 
 /** Item do menu; `permission` esconde o item de quem não pode abrir a tela. */
-export type AreaNavItem = NavItem & { permission?: Permission };
+export type AreaNavItem = NavItem & {
+  permission?: Permission;
+  /** Só aparece com a mensalidade ligada (regra **Cobrar mensalidade**, 025). */
+  membershipOnly?: boolean;
+};
 
 /**
  * Menu de cada área (PRD §6 › Navegação). `mobile`: os 4 da barra inferior;
@@ -70,7 +74,12 @@ export const AREA_NAV: Partial<Record<Area, AreaNavItem[]>> = {
       permission: "approvals.manage",
     },
     { href: "/admin/lojas", label: "Lojas", mobile: true },
-    { href: "/admin/assinaturas", label: "Assinaturas", mobile: true },
+    {
+      href: "/admin/assinaturas",
+      label: "Assinaturas",
+      mobile: true,
+      membershipOnly: true,
+    },
     { href: "/admin/pagamentos", label: "Pagamentos Pix" },
     { href: "/admin/veiculos", label: "Veículos" },
     {

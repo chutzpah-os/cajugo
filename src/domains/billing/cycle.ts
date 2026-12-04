@@ -528,6 +528,12 @@ export async function runBillingCycle(
   scope: CycleScope = {},
   /** Sem os clientes de login e de arquivos (testes, seed), não arquiva. */
   clients?: ArchiveClients,
+  /**
+   * Mensalidade ligada (regra **Cobrar mensalidade**, 025 EXC-FR-004). Desligada, o
+   * ciclo não abre faturas mensais nem marca atraso ou suspende por elas; o resto
+   * (cancelamento e arquivamento) continua.
+   */
+  options: { membership?: boolean } = {},
 ): Promise<{
   opened: number;
   pastDue: number;
@@ -536,9 +542,10 @@ export async function runBillingCycle(
   archived: number;
   slugsReleased: number;
 }> {
-  const opened = await openDueInvoices(db, now, scope);
-  const pastDue = await markPastDue(db, now, scope);
-  const suspended = await suspendOverdue(db, now, scope);
+  const membership = options.membership ?? true;
+  const opened = membership ? await openDueInvoices(db, now, scope) : 0;
+  const pastDue = membership ? await markPastDue(db, now, scope) : 0;
+  const suspended = membership ? await suspendOverdue(db, now, scope) : 0;
   // Cancelamento (011b): o período pago acabou; depois da retenção, arquiva.
   const ended = await endCanceledPeriods(db, now, scope);
   const archived = clients ? await archiveCanceled(db, now, scope, clients) : 0;

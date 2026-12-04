@@ -13,6 +13,7 @@ import { hasPublishedVehicle, listVehicles } from "@/domains/vehicles/service";
 import { brl } from "@/platform/br/money";
 import { cloudName } from "@/platform/cloudinary/cloudinary";
 import { getDb } from "@/platform/db/client";
+import { getSettings } from "@/domains/settings/service";
 import { AppError } from "@/platform/http/errors";
 import { Badge, type BadgeTone } from "@/ui/badge";
 import { ButtonLink } from "@/ui/button";
@@ -67,7 +68,7 @@ async function Content({ searchParams }: PageProps<"/painel/veiculos">) {
   const q = typeof sp.q === "string" ? sp.q : "";
   const db = getDb();
   const now = new Date();
-  const [list, network, onboarding, card, account, contacts, store] =
+  const [list, network, onboarding, fullCard, account, contacts, store] =
     await Promise.all([
       listVehicles({ db }, session, { status, q }),
       // Rede Caju (009): "Vendido" leva à Confirmar venda em [6e].
@@ -82,6 +83,9 @@ async function Content({ searchParams }: PageProps<"/painel/veiculos">) {
       ownerOnly(leadsThisMonth(db, session, now)),
       storeIdentity(db, session),
     ]);
+  // Sem mensalidade (025): o card da assinatura e a próxima fatura saem do topo.
+  const { membership_required: membership } = await getSettings(db, now);
+  const card = membership ? fullCard : null;
   const cloud = cloudName();
   const href = (s: string) => {
     const p = new URLSearchParams();

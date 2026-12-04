@@ -1,5 +1,12 @@
 import { salesTeam } from "@/domains/desk/service";
+import { and, count, eq, isNotNull, isNull, sum } from "drizzle-orm";
 import { z } from "zod";
+import {
+  sales as salesTable,
+  stores,
+  stores as storesTable,
+  vehicles as vehiclesTable,
+} from "@/platform/db/schema";
 import { authorizeTo, can } from "@/domains/auth/service";
 import {
   paymentsSnapshot,
@@ -32,7 +39,9 @@ export type AttentionItem = {
     | "approvals"
     | "reports"
     | "alerts"
-    | "registered";
+    | "registered"
+    | "approvalStores"
+    | "approvalVehicles";
   count: number;
   title: string;
   detail: string;
@@ -54,6 +63,12 @@ export type AdminDashboard = {
     lateCount: number;
     lateNames: string[];
     openReports: number;
+    /** Regra **Cobrar mensalidade** (025): desligada, troca receita e atraso. */
+    membership: boolean;
+    /** Comissões confirmadas a receber da CajuGo (022). */
+    commissionsToReceiveCents: number;
+    /** Anunciantes e veículos esperando a aprovação (025). */
+    awaitingApproval: number;
   };
   /** "Precisa de atenção": só os itens com pendência (ADM-FR-002). */
   attention: AttentionItem[];
@@ -106,6 +121,32 @@ export async function adminDashboard(
         : Promise.resolve(0),
     ]);
   const lateNames = subs.items.map((i) => i.name);
+  const settings = await getSettings(db, now);
+  const membership = settings.membership_required;
+  const [approvalStores] = await db
+    .select({ n: count() })
+    .from(storesTable)
+    .where(
+      and(
+        isNotNull(storesTable.contractAcceptedAt),
+        isNull(storesTable.approvedAt),
+      ),
+    );
+  const [approvalVehicles] = await db
+    .select({ n: count() })
+    .from(vehiclesTable)
+    .innerJoin(storesTable, eq(storesTable.id, vehiclesTable.storeId))
+    .where(
+      and(
+        eq(vehiclesTable.status, "published"),
+        isNull(vehiclesTable.approvedAt),
+        isNotNull(storesTable.approvedAt),
+      ),
+    );
+  const [toReceive] = await db
+    .select({ cents: sum(salesTable.feeCents).mapWith(Number) })
+    .from(salesTable)
+    .where(eq(salesTable.cajugoStatus, "to_pay"));
 
   const items: AttentionItem[] = [
     {
@@ -118,7 +159,7 @@ export async function adminDashboard(
     },
     {
       key: "dueSoon",
-      count: subs.dueSoon.length,
+      count: membership ? subs.dueSoon.length : 0,
       title: "Vencimentos em 3 dias",
       detail: namesLine(subs.dueSoon.map((d) => d.name)),
       href: "/admin/assinaturas",
@@ -126,7 +167,7 @@ export async function adminDashboard(
     },
     {
       key: "late",
-      count: subs.counts.late,
+      count: membership ? subs.counts.late : 0,
       title: "Assinaturas atrasadas",
       detail: namesLine(lateNames),
       href: "/admin/assinaturas?filtro=atrasadas",
@@ -165,8 +206,24 @@ export async function adminDashboard(
       tone: "info",
     },
     {
+      key: "approvalStores",
+      count: membership ? 0 : approvalStores.n,
+      title: "Anunciantes aguardando aprovação",
+      detail: "Contrato aceito, falta aprovar",
+      href: "/admin/aprovacoes",
+      tone: "caju",
+    },
+    {
+      key: "approvalVehicles",
+      count: membership ? 0 : approvalVehicles.n,
+      title: "Veículos aguardando aprovação",
+      detail: "Aprove para entrar na vitrine",
+      href: "/admin/aprovacoes",
+      tone: "info",
+    },
+    {
       key: "registered",
-      count: stores.registered,
+      count: membership ? stores.registered : 0,
       title: "Lojas aguardando ativação",
       detail: "Cadastro concluído, sem pagamento",
       href: "/admin/lojas?filtro=cadastradas",
@@ -187,6 +244,9 @@ export async function adminDashboard(
       lateCount: subs.counts.late,
       lateNames,
       openReports: reports,
+      membership,
+      commissionsToReceiveCents: toReceive?.cents ?? 0,
+      awaitingApproval: approvalStores.n + approvalVehicles.n,
     },
     attention: items.filter((i) => i.count > 0),
     leadOrigin: leads.origin,
@@ -289,6 +349,13 @@ export async function adminStoreDetail(
     /** Suspender/Reativar e senha temporária (ADM-FR-009): só o admin. */
     canSuspend: can(s, "stores.suspend"),
     canSetPassword: can(s, "users.temporaryPassword"),
+    /** Contrato e aprovação (025): no lugar da Assinatura com a mensalidade desligada. */
+    contract: {
+      membership: settings.membership_required,
+      version: store.contractVersion,
+      acceptedAt: store.contractAcceptedAt,
+      approvedAt: store.approvedAt,
+    },
     /** Vendedor interno responsável, a carteira (021, ATD-FR-008): só o admin troca. */
     manager: can(s, "leads.assign")
       ? { current: store.accountManagerId, team: await salesTeam(db) }
@@ -300,14 +367,33 @@ export async function adminStoreDetail(
 export async function storesKpis(
   deps: AdminDeps,
   session: Session | null,
-): Promise<{ active: number; mrrCents: number }> {
+): Promise<{
+  active: number;
+  mrrCents: number;
+  /** Regra **Cobrar mensalidade** (025): desligada, a tela fala de aprovação. */
+  membership: boolean;
+  /** Anunciantes com contrato aceito esperando a aprovação da CajuGo (025). */
+  awaitingApproval: number;
+}> {
   const s = authorizeTo(session, "admin.read");
   const now = deps.now?.() ?? new Date();
-  const [subs, snapshot] = await Promise.all([
+  const [subs, snapshot, settings, [pending]] = await Promise.all([
     subscriptionsView({ db: deps.db, now: () => now }, s, {
       filtro: "em-dia",
     }),
     storesSnapshot(deps.db, now),
+    getSettings(deps.db, now),
+    deps.db
+      .select({ n: count() })
+      .from(stores)
+      .where(
+        and(isNotNull(stores.contractAcceptedAt), isNull(stores.approvedAt)),
+      ),
   ]);
-  return { active: snapshot.active, mrrCents: subs.mrrCents };
+  return {
+    active: snapshot.active,
+    mrrCents: subs.mrrCents,
+    membership: settings.membership_required,
+    awaitingApproval: pending.n,
+  };
 }

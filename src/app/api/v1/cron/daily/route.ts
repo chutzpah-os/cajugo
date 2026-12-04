@@ -1,6 +1,7 @@
 import { revalidateTag } from "next/cache";
 import { runBillingCycle } from "@/domains/billing/service";
 import { purgeExpired } from "@/domains/buyers/service";
+import { getSettings } from "@/domains/settings/service";
 import { ALERTS_TAG } from "@/domains/buyers/tags";
 import { purgeExpiredContacts } from "@/domains/contacts/service";
 import { purgeOldLeads } from "@/domains/leads/service";
@@ -41,11 +42,14 @@ export async function GET(request: Request) {
     const closedSellers = await purgeClosedNetwork(db, now, getCloudinary());
     // Ciclo de cobrança (011): fatura, atraso e suspensão; fim do período e
     // arquivamento das canceladas (011b), que apaga a conta de login e os arquivos.
+    // Sem mensalidade (025, EXC-FR-004): a regra decide se o ciclo cobra.
+    const { membership_required: membership } = await getSettings(db, now);
     const billing = await runBillingCycle(
       db,
       now,
       {},
       { auth: adminAccounts(), cloudinary: getCloudinary() },
+      { membership },
     );
     // A loja suspensa, cancelada ou arquivada sai do ar já na próxima visita
     // (SUB-NFR-003, CAN-NFR-002).

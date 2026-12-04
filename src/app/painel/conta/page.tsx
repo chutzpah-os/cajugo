@@ -20,6 +20,7 @@ import { referralPanel, referralsList } from "@/domains/referrals/service";
 import { creditView } from "@/domains/billing/service";
 import { Disclosure } from "@/ui/disclosure";
 import { getDb } from "@/platform/db/client";
+import { contractStatus } from "@/domains/listing/service";
 
 export const metadata: Metadata = {
   title: "Conta | CajuGo",
@@ -44,6 +45,8 @@ async function Content({
     accountMenu(db, session),
   ]);
   const params = await searchParams;
+  // Sem mensalidade (025): no lugar da assinatura, o contrato e a aprovação.
+  const contract = await contractStatus({ db }, session);
   const referral = can(session, "store.referral")
     ? await Promise.all([
         referralPanel(db, session),
@@ -77,10 +80,37 @@ async function Content({
       </header>
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
         <div className="flex flex-col gap-5">
-          {cancelBlock && (
-            <CancelSubscription cancel={cancelBlock} reasons={CANCEL_REASONS} />
+          {contract.membershipRequired ? (
+            <>
+              {cancelBlock && (
+                <CancelSubscription
+                  cancel={cancelBlock}
+                  reasons={CANCEL_REASONS}
+                />
+              )}
+              <AccountSubscription view={account} />
+            </>
+          ) : (
+            <section
+              data-testid="account-contract"
+              className="flex flex-col gap-2 rounded-card bg-ink p-4 text-white"
+            >
+              <p className="text-xs text-on-dark-2">Seu contrato</p>
+              <h2 className="text-[17px] font-extrabold">
+                Anúncio com exclusividade, sem mensalidade
+              </h2>
+              <p className="text-sm text-on-dark-2">
+                {contract.accepted
+                  ? contract.approved
+                    ? "Contrato aceito e conta aprovada pela CajuGo."
+                    : "Contrato aceito. A CajuGo está analisando a sua conta."
+                  : "Aceite o contrato no topo da página para anunciar."}
+              </p>
+              <p className="text-sm">
+                A CajuGo só ganha a comissão quando vende o seu veículo.
+              </p>
+            </section>
           )}
-          <AccountSubscription view={account} />
         </div>
         <div className="flex flex-col gap-5">
           {referral && (
@@ -91,7 +121,8 @@ async function Content({
               <div className="flex flex-col gap-1 p-4 pb-2">
                 <h2 className="text-[17px] font-extrabold">Caju Indica</h2>
                 <p className="text-sm text-text-2">
-                  Indique lojas e ganhe crédito na sua fatura.
+                  Indique quem quer vender e ganhe R$ 50 por indicação que der
+                  certo.
                 </p>
               </div>
               {/* Link, indicações e crédito aqui mesmo, sem outra página (012). */}

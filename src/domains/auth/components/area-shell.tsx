@@ -1,4 +1,5 @@
 import { getDb } from "@/platform/db/client";
+import { getSettings } from "@/domains/settings/service";
 import type { ReactNode } from "react";
 import { PanelNav, type SidebarIdentity } from "@/ui/panel-nav";
 import { requireArea } from "../guards";
@@ -36,8 +37,13 @@ async function visibleNav(
   navCounts?: NavCounts,
 ): Promise<NavItem[] | undefined> {
   if (!items) return items;
+  const membership = items.some((i) => i.membershipOnly)
+    ? (await getSettings(getDb())).membership_required
+    : true;
   const allowedItems = items.filter(
-    (i) => !i.permission || can(session, i.permission),
+    (i) =>
+      (!i.permission || can(session, i.permission)) &&
+      (!i.membershipOnly || membership),
   );
   const counts = navCounts ? await navCounts(session) : {};
   // Avisos não dispensados no item "Avisos" do menu (012): é o único lugar deles.

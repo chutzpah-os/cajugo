@@ -122,6 +122,15 @@ const STORE_FILTERS: readonly (readonly [StoreFilter, string])[] = [
   ["canceladas", "Canceladas"],
 ];
 
+/** Sem mensalidade (025): sem atraso nem cancelamento de assinatura. */
+const STORE_FILTERS_NO_FEE: readonly (readonly [StoreFilter, string])[] = [
+  ["todas", "Todas"],
+  ["em-dia", "No ar"],
+  ["cadastradas", "Cadastradas"],
+  ["suspensas", "Suspensas"],
+  ["canceladas", "Canceladas"],
+];
+
 export const STORE_BADGE: Record<
   AdminStoreItem["status"],
   [string, BadgeTone]
@@ -146,7 +155,12 @@ export function StoresTab({
   newStore,
 }: {
   view: AdminStoresView;
-  kpis: { active: number; mrrCents: number };
+  kpis: {
+    active: number;
+    mrrCents: number;
+    membership: boolean;
+    awaitingApproval: number;
+  };
   /** Formulário recolhível de Nova loja (só admin). */
   newStore?: ReactNode;
 }) {
@@ -158,13 +172,21 @@ export function StoresTab({
         <Kpi
           testId="kpi-active"
           value={kpis.active}
-          label="Assinaturas ativas"
+          label={kpis.membership ? "Assinaturas ativas" : "Anunciantes no ar"}
         />
-        <Kpi
-          testId="kpi-mrr"
-          value={brl(kpis.mrrCents).replace(/,00$/, "")}
-          label="Receita mensal"
-        />
+        {kpis.membership ? (
+          <Kpi
+            testId="kpi-mrr"
+            value={brl(kpis.mrrCents).replace(/,00$/, "")}
+            label="Receita mensal"
+          />
+        ) : (
+          <Kpi
+            testId="kpi-awaiting"
+            value={kpis.awaitingApproval}
+            label="Aguardando aprovação"
+          />
+        )}
       </div>
       <SectionWithAction title="Lojas" action="Nova loja" testId="new-store">
         {newStore}
@@ -177,7 +199,7 @@ export function StoresTab({
       />
       <FilterChips
         label="Filtrar lojas"
-        options={STORE_FILTERS}
+        options={kpis.membership ? STORE_FILTERS : STORE_FILTERS_NO_FEE}
         current={view.filter}
         hrefOf={(f) =>
           hrefWith(base, { filtro: f === "todas" ? undefined : f, q: view.q })
@@ -186,7 +208,10 @@ export function StoresTab({
       {view.items.length ? (
         <ul className="grid gap-3 md:grid-cols-2" data-testid="stores-list">
           {view.items.map((s) => {
-            const [label, tone] = STORE_BADGE[s.status];
+            const [label, tone] =
+              !kpis.membership && s.status === "active"
+                ? (["No ar", "ok"] as const)
+                : STORE_BADGE[s.status];
             return (
               <StoreCard
                 key={s.storeId}

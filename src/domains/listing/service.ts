@@ -398,3 +398,104 @@ export async function setForecast(
     });
   });
 }
+
+export type ListingAlert = {
+  vehicleId: string;
+  title: string;
+  storeName: string;
+  kind: "no_forecast" | "forecast_overdue" | "exclusive_ending";
+  date: Date | null;
+};
+
+const ALERT_LABEL: Record<ListingAlert["kind"], string> = {
+  no_forecast: "Definir previsão",
+  forecast_overdue: "Previsão vencida",
+  exclusive_ending: "Exclusividade vencendo",
+};
+export { ALERT_LABEL };
+
+/**
+ * Avisos da equipe na fila (EXC-FR-011, 017): veículo aprovado sem previsão, previsão
+ * vencida sem venda e exclusividade que acaba em até 5 dias. Admin vê todos; o
+ * vendedor interno, os da carteira dele.
+ */
+export async function listingAlerts(
+  deps: ListingDeps,
+  session: Session | null,
+): Promise<ListingAlert[]> {
+  const s = authorizeTo(session, "approvals.manage");
+  const now = clock(deps);
+  const rows = await deps.db
+    .select({
+      vehicleId: vehicles.id,
+      make: vehicles.make,
+      model: vehicles.model,
+      storeName: stores.name,
+      forecastAt: vehicles.saleForecastAt,
+      exclusiveUntil: vehicles.exclusiveUntil,
+    })
+    .from(vehicles)
+    .innerJoin(stores, eq(stores.id, vehicles.storeId))
+    .where(
+      and(
+        eq(vehicles.status, "published"),
+        isNotNull(vehicles.approvedAt),
+        can(s, "stores.approve")
+          ? undefined
+          : eq(stores.accountManagerId, s.userId),
+      ),
+    )
+    .orderBy(asc(vehicles.exclusiveUntil));
+  const soon = now.getTime() + 5 * DAY_MS;
+  const alerts: ListingAlert[] = [];
+  for (const r of rows) {
+    const base = {
+      vehicleId: r.vehicleId,
+      title: titleOf(r),
+      storeName: r.storeName,
+    };
+    if (!r.forecastAt)
+      alerts.push({ ...base, kind: "no_forecast", date: null });
+    else if (r.forecastAt.getTime() < now.getTime())
+      alerts.push({ ...base, kind: "forecast_overdue", date: r.forecastAt });
+    if (r.exclusiveUntil && r.exclusiveUntil.getTime() <= soon)
+      alerts.push({
+        ...base,
+        kind: "exclusive_ending",
+        date: r.exclusiveUntil,
+      });
+  }
+  return alerts;
+}
+
+/** Previsão e exclusividade de um veículo, com o histórico (EXC-FR-008, 010). */
+export async function vehicleForecast(
+  db: Db,
+  vehicleId: string,
+): Promise<{
+  forecastAt: Date | null;
+  exclusiveUntil: Date | null;
+  history: { forecastAt: Date; reason: string | null; createdAt: Date }[];
+}> {
+  const [v] = await db
+    .select({
+      forecastAt: vehicles.saleForecastAt,
+      exclusiveUntil: vehicles.exclusiveUntil,
+    })
+    .from(vehicles)
+    .where(eq(vehicles.id, vehicleId));
+  const history = await db
+    .select({
+      forecastAt: vehicleForecasts.forecastAt,
+      reason: vehicleForecasts.reason,
+      createdAt: vehicleForecasts.createdAt,
+    })
+    .from(vehicleForecasts)
+    .where(eq(vehicleForecasts.vehicleId, vehicleId))
+    .orderBy(asc(vehicleForecasts.createdAt));
+  return {
+    forecastAt: v?.forecastAt ?? null,
+    exclusiveUntil: v?.exclusiveUntil ?? null,
+    history,
+  };
+}

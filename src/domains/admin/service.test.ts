@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { leads, stores } from "@/platform/db/schema";
+import { leads, settingValues, stores } from "@/platform/db/schema";
 import { createTestDb } from "@/platform/db/testing/test-db";
 import { eq } from "drizzle-orm";
 import { runBillingCycle } from "@/domains/billing/service";
@@ -34,7 +34,13 @@ describe("painel do admin [4a] (012b)", () => {
   });
 
   it("[ADM-FR-001] [ADM-FR-002] KPIs e 'Precisa de atenção' só com o que tem pendência", async () => {
-    // Arrange: 2 em dia, 1 atrasada (vence dia 10) e 1 cadastrada sem pagamento.
+    // Arrange: com a mensalidade ligada (025), 2 em dia, 1 atrasada (vence dia 10) e 1
+    // cadastrada sem pagamento.
+    await t.db.insert(settingValues).values({
+      key: "membership_required",
+      value: true,
+      validFrom: new Date("2020-01-01T00:00:00Z"),
+    });
     await payingStore(t.db, "em-dia-1", {
       billingDay: 20,
       nextDueAt: new Date("2026-12-20T03:00:00Z"),
@@ -85,6 +91,27 @@ describe("painel do admin [4a] (012b)", () => {
       detail: "Loja atrasada",
       href: "/admin/assinaturas?filtro=atrasadas",
     });
+  });
+
+  it("[EXC-FR-004] sem mensalidade, o painel mostra comissões a receber e o que espera aprovação, sem atraso", async () => {
+    // Arrange
+    const store = await payingStore(t.db, "loja-a", {
+      billingDay: 20,
+      nextDueAt: new Date("2026-12-20T03:00:00Z"),
+    });
+    await car(t.db, store.storeId, { approvedAt: null });
+    const admin = await personWith(t.db, "admin");
+
+    // Act
+    const view = await adminDashboard(deps(), admin);
+
+    // Assert
+    expect(view.kpis).toMatchObject({
+      membership: false,
+      commissionsToReceiveCents: 0,
+      awaitingApproval: 1,
+    });
+    expect(view.attention.map((a) => a.key)).toEqual(["approvalVehicles"]);
   });
 
   it("[ADM-FR-003] origem dos leads do mês e as lojas com mais leads, em ordem", async () => {

@@ -1,3 +1,4 @@
+import { getSettings } from "@/domains/settings/service";
 import { brDate } from "@/platform/br/date";
 import { and, eq, gt, inArray, like, lte, ne } from "drizzle-orm";
 import { z } from "zod";
@@ -1094,6 +1095,13 @@ export async function resetStoreForTests(
 
 export { STORES_TAG } from "./tags";
 
+/** Situação sem mensalidade (025): cadastro, análise da CajuGo e no ar. */
+const ADVERTISER_STATUS: Record<string, string> = {
+  registered: "aceite o contrato",
+  payment_review: "em análise",
+  active: "no ar",
+};
+
 const IDENTITY_STATUS: Record<string, string> = {
   registered: "aguardando pagamento",
   payment_review: "pagamento em análise",
@@ -1119,9 +1127,13 @@ export async function storeIdentity(
     .from(stores)
     .where(eq(stores.id, session.storeId));
   if (!s) return null;
+  // Sem mensalidade (025): o cartão fala da aprovação, não do plano.
+  const { membership_required: membership } = await getSettings(db);
   return {
     name: s.name,
-    caption: `Plano Catálogo · ${IDENTITY_STATUS[s.status] ?? s.status}`,
+    caption: membership
+      ? `Plano Catálogo · ${IDENTITY_STATUS[s.status] ?? s.status}`
+      : `Anunciante · ${ADVERTISER_STATUS[s.status] ?? IDENTITY_STATUS[s.status] ?? s.status}`,
   };
 }
 

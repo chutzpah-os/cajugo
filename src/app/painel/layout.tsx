@@ -10,16 +10,36 @@ import { BillingAlertBanner } from "@/domains/billing/components/billing-alert";
 import { billingAlert } from "@/domains/billing/service";
 import { newLeadsCount } from "@/domains/leads/service";
 import { getDb } from "@/platform/db/client";
+import { can } from "@/domains/auth/service";
+import { ContractStep } from "@/domains/listing/components/contract-step";
+import { contractStatus } from "@/domains/listing/service";
 
 /** "Leads" com o número de leads novos da loja, sem cache (LED-FR-011, LED-NFR-003). */
 const navCounts: NavCounts = async (session) => ({
   "/painel/leads": await newLeadsCount(getDb(), session),
 });
 
-/** Alerta da fatura: vence em 3 dias, em atraso ou loja suspensa [12f] (011). */
-const banner: Banner = async (session) => (
-  <BillingAlertBanner alert={await billingAlert({ db: getDb() }, session)} />
-);
+/**
+ * Contrato de exclusividade de quem já anunciava (025, EXC-FR-003): aparece no topo de
+ * todas as telas até o lojista aceitar; depois, o alerta da fatura [12f] (011).
+ */
+const banner: Banner = async (session) => {
+  if (session.storeId && can(session, "billing.manage")) {
+    const contract = await contractStatus({ db: getDb() }, session);
+    if (!contract.accepted && !contract.membershipRequired)
+      return (
+        <div className="pt-4">
+          <ContractStep
+            rejectedReason={contract.rejectedReason}
+            next="/painel/veiculos"
+          />
+        </div>
+      );
+  }
+  return (
+    <BillingAlertBanner alert={await billingAlert({ db: getDb() }, session)} />
+  );
+};
 
 /** Card da loja na sidebar do desktop [15b]: nome e "Plano Catálogo · status" (012). */
 const identity: Identity = async (session) => storeIdentity(getDb(), session);
