@@ -77,10 +77,12 @@ describe("limite de anúncios da pessoa física", () => {
   it("[ADV-FR-001] pessoa física: o 2º veículo não publica (409) e fica rascunho", async () => {
     const a = await storeOwner(t.db, "loja-a", "a@x.com");
     await asDocument(a, "cpf");
-    await publish(deps(), a, await ready(a));
+    await publish(deps(), a, await ready(a), { acceptCommission: true });
     const second = await ready(a);
 
-    const error = await publish(deps(), a, second).catch((e) => e);
+    const error = await publish(deps(), a, second, {
+      acceptCommission: true,
+    }).catch((e) => e);
 
     expect(error).toMatchObject({
       status: 409,
@@ -93,14 +95,14 @@ describe("limite de anúncios da pessoa física", () => {
     const a = await storeOwner(t.db, "loja-a", "a@x.com");
     await asDocument(a, "cpf");
     const first = await ready(a);
-    await publish(deps(), a, first);
+    await publish(deps(), a, first, { acceptCommission: true });
     await unpublish(deps(), a, first);
     const second = await ready(a);
-    await publish(deps(), a, second);
+    await publish(deps(), a, second, { acceptCommission: true });
     await markSold(deps(), a, second);
     const third = await ready(a);
 
-    await publish(deps(), a, third);
+    await publish(deps(), a, third, { acceptCommission: true });
 
     expect((await vehicleRow(t.db, third)).status).toBe("published");
   });
@@ -109,9 +111,9 @@ describe("limite de anúncios da pessoa física", () => {
     const a = await storeOwner(t.db, "loja-a", "a@x.com");
     await asDocument(a, "cpf");
     const first = await ready(a);
-    await publish(deps(), a, first);
+    await publish(deps(), a, first, { acceptCommission: true });
     await markSold(deps(), a, first);
-    await publish(deps(), a, await ready(a));
+    await publish(deps(), a, await ready(a), { acceptCommission: true });
 
     const error = await undoSold(deps(), a, first).catch((e) => e);
 
@@ -122,10 +124,11 @@ describe("limite de anúncios da pessoa física", () => {
   it("[ADV-FR-002] empresa (CNPJ) publica sem limite", async () => {
     const a = await storeOwner(t.db, "loja-a", "a@x.com");
     await asDocument(a, "cnpj");
-    for (let i = 0; i < 2; i++) await publish(deps(), a, await ready(a));
+    for (let i = 0; i < 2; i++)
+      await publish(deps(), a, await ready(a), { acceptCommission: true });
     const third = await ready(a);
 
-    await publish(deps(), a, third);
+    await publish(deps(), a, third, { acceptCommission: true });
 
     expect((await vehicleRow(t.db, third)).status).toBe("published");
   });
@@ -135,10 +138,10 @@ describe("limite de anúncios da pessoa física", () => {
     const b = await storeOwner(t.db, "loja-b", "b@x.com");
     await asDocument(a, "cpf");
     await asDocument(b, "cpf");
-    await publish(deps(), b, await ready(b));
+    await publish(deps(), b, await ready(b), { acceptCommission: true });
     const mine = await ready(a);
 
-    await publish(deps(), a, mine);
+    await publish(deps(), a, mine, { acceptCommission: true });
 
     expect((await vehicleRow(t.db, mine)).status).toBe("published");
   });

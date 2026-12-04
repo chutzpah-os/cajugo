@@ -44,3 +44,23 @@ export function Logo({
     </span>
   );
 }
+
+/**
+ * Só o símbolo (o caju com a castanha), no lugar das iniciais da pessoa nos cartões do
+ * painel (pedido do dono, 2026-12-04: a marca CajuGo Veículos, não a inicial).
+ */
+export function LogoMark({ className }: { className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "flex size-[30px] flex-none items-center justify-center rounded-lg bg-surface",
+        className,
+      )}
+    >
+      <span className="relative inline-block size-5 rounded-full bg-caju">
+        <span className="absolute -top-0.5 right-0 size-2 rounded-full bg-castanha" />
+      </span>
+    </span>
+  );
+}

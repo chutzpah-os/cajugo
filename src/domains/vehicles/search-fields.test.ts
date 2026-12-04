@@ -75,7 +75,7 @@ describe("campos de busca e relevância", () => {
     await addPhotos(a, vehicleId, 1);
     expect((await vehicleRow(t.db, vehicleId)).rankScore).toBe(0);
 
-    await publish(deps(), a, vehicleId);
+    await publish(deps(), a, vehicleId, { acceptCommission: true });
     const day = Math.floor(now.getTime() / DAY);
     expect((await vehicleRow(t.db, vehicleId)).rankScore).toBe(day);
 

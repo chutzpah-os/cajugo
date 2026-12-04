@@ -13,7 +13,10 @@ export function VehicleEditor({
   initial,
   defaults,
   cloudName,
+  commission,
 }: {
+  /** Regra da comissão CajuGo que o anunciante aceita ao publicar (022). */
+  commission: { text: string; accepted: boolean };
   title: string;
   initial: VehicleFormView | null;
   defaults?: { shareOnCajugo: boolean; contactWhatsapp: string };
@@ -36,7 +39,7 @@ export function VehicleEditor({
         initial={initial}
         defaults={defaults}
         top={<PhotosSection cloudName={cloudName} />}
-        bottom={<PublishBar />}
+        bottom={<PublishBar commission={commission} />}
       />
     </section>
   );

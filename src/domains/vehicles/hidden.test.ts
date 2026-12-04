@@ -114,7 +114,7 @@ describe("veículo oculto pela CajuGo", () => {
     // Act
     await unpublish(deps(), a, vehicleId);
     const draft = await vehicleRow(t.db, vehicleId);
-    await publish(deps(), a, vehicleId);
+    await publish(deps(), a, vehicleId, { acceptCommission: true });
     const republished = await vehicleRow(t.db, vehicleId);
     await markSold(deps(), a, vehicleId);
     await undoSold(deps(), a, vehicleId);

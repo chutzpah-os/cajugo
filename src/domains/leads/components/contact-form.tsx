@@ -73,8 +73,8 @@ export function ContactForm({ vehicleId, storeSlug, shared }: LeadVehicle) {
     >
       <h2 className="text-[17px] font-extrabold">Tenho interesse</h2>
       <p className="text-sm text-text-2">
-        Deixe seu contato: a equipe CajuGo te chama no WhatsApp e cuida da
-        negociação com segurança.
+        Deixe seu contato e um Especialista CajuGo te chama no WhatsApp pra
+        tirar dúvidas e marcar uma visita. A gente atende 24 horas.
       </p>
       <HoneypotField />
       <TextField

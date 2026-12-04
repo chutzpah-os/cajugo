@@ -35,12 +35,12 @@ async function Form() {
 /** Cadastro rápido do indicador [9b] (IND-FR-004). */
 const PANEL = {
   eyebrow: "Caju Indica",
-  title: "Conhece uma loja de veículos? Indique e ganhe todo mês",
+  title: "Conhece alguém que quer vender um veículo? Ganhe R$ 50",
   perks: [
-    "Compartilhe o seu link com a loja",
-    "A loja assina o Catálogo da CajuGo",
-    "Você ganha parte de cada mensalidade paga por ela",
-    "Resgate o saldo por Pix",
+    "Mande o seu link para quem quer vender",
+    "A pessoa anuncia com o seu código",
+    "Deu certo: R$ 50 no seu saldo, uma vez por anunciante",
+    "Resgate por Pix",
   ],
 } as const;
 
@@ -49,22 +49,22 @@ export default function ReferrerSignupPage() {
     <>
       <SiteHeader />
       <AuthLayout
-        title="Indique lojas e ganhe"
-        subtitle="Ganhe parte da mensalidade de cada loja de veículos que assinar o Catálogo com o seu link. CPF e chave Pix só no primeiro resgate."
+        title="Indique e ganhe R$ 50"
+        subtitle="R$ 50 por indicação que der certo. CPF e chave Pix só no primeiro resgate."
         panel={PANEL}
         steps={[
           "Crie a sua conta de indicador",
-          "Compartilhe o seu link com a loja",
-          "Ganhe a cada mensalidade paga e resgate por Pix",
+          "Mande o seu link para quem quer vender",
+          "Deu certo, você ganha R$ 50 e resgata por Pix",
         ]}
         faq={[
           {
             q: "Preciso ter uma loja?",
-            a: "Não. Qualquer pessoa pode indicar lojas de veículos.",
+            a: "Não. Qualquer pessoa pode indicar.",
           },
           {
             q: "Quando eu ganho?",
-            a: "A cada mensalidade que a loja indicada pagar, pelo prazo das regras do programa.",
+            a: "Quando a CajuGo aprova o anunciante e o primeiro veículo dele entra na vitrine. É uma vez por anunciante.",
           },
           {
             q: "Como recebo?",

@@ -44,7 +44,7 @@ const PRIVACY = [
   ],
   [
     "Compartilhamento",
-    "Os dados públicos da loja aparecem no catálogo e na vitrine. Nome, e-mail, telefone e mensagem de quem escreve para uma loja vão só para essa loja (e a equipe da CajuGo pode consultá-los); são apagados 2 anos depois. Tocar no WhatsApp de um anúncio avisa a loja do interesse, sem seus dados. Não vendemos dados.",
+    "Os dados públicos da loja aparecem no catálogo e na vitrine. Nome, WhatsApp, e-mail e mensagem de quem toca em Tenho interesse vão só para a equipe CajuGo, que atende e intermedia a negociação; o anunciante não recebe esses dados. São apagados 180 dias depois da venda ou do fim do atendimento, ou 2 anos depois do envio. Não vendemos dados.",
   ],
   [
     "Avisar quando chegar",
@@ -52,7 +52,7 @@ const PRIVACY = [
   ],
   [
     "Cookies",
-    "Usamos cookies para manter você conectado. Quem abre um link de vendedor da Rede Caju recebe um cookie com o código desse vendedor, por 30 dias, para a indicação ser reconhecida; ele guarda só o código, não identifica você e não é lido pelas páginas.",
+    "Usamos cookies para manter você conectado. Não usamos cookies de publicidade nem de rastreamento.",
   ],
   [
     "Seus direitos (LGPD)",

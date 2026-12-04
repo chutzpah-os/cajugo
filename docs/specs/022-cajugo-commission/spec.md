@@ -2,7 +2,7 @@
 id: 022
 slug: cajugo-commission
 title: Comissão da CajuGo nas vendas
-status: clarified
+status: in-progress
 owner: dono do produto
 created: 2026-12-01
 ---
@@ -24,7 +24,7 @@ Decisão do dono em 2026-12-01: a comissão é um **percentual do valor da venda
   - Dado 2% com mínimo R$ 300, quando o veículo é vendido por R$ 10.000, então a comissão é R$ 300.
 - **COM-FR-004** Ao publicar, o anunciante vê a regra que vale para o veículo ("Comissão CajuGo se a CajuGo vender: 2% do valor da venda, mínimo R$ 300, sem teto") e marca o aceite; sem aceite, não publica. O aceite fica guardado com a regra e a data. No painel, a regra aparece em cada veículo, e o anunciante confirma a venda com o valor e a comissão; contestar abre um aviso para o admin.
   - Dado um veículo pronto, quando o anunciante publica sem marcar o aceite, então a publicação é recusada.
-- **COM-FR-009** Só há comissão em venda registrada pela equipe CajuGo (021). O anunciante que vende por conta própria marca **Vendido por mim** e não paga comissão; se o comprador teve atendimento da CajuGo naquele veículo nos últimos 90 dias, o admin recebe um aviso para conferir.
+- **COM-FR-009** ~~(substituído pela 025, D3: com exclusividade, vender por fora com o veículo no ar gera comissão)~~ Só há comissão em venda registrada pela equipe CajuGo (021). O anunciante que vende por conta própria marca **Vendido por mim** e não paga comissão; se o comprador teve atendimento da CajuGo naquele veículo nos últimos 90 dias, o admin recebe um aviso para conferir.
   - Dado um veículo sem atendimento CajuGo, quando o anunciante marca Vendido por mim, então nenhuma comissão é gerada.
 - **COM-FR-005** Venda confirmada gera a **cobrança da comissão** por Pix, com o comprovante enviado no painel, como as faturas (004); o vencimento é de 5 dias.
 - **COM-FR-006** Comissão vencida há mais de 15 dias tira os veículos do anunciante da vitrine até o pagamento, com aviso no painel.

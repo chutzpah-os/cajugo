@@ -6,6 +6,7 @@ import { requireStorePage } from "@/domains/auth/guards";
 import { cloudName } from "@/platform/cloudinary/cloudinary";
 import { VehicleEditor } from "@/domains/vehicles/components/vehicle-editor";
 import { refreshFipeReference, vehicleForm } from "@/domains/vehicles/service";
+import { draftCommission } from "@/domains/commission/service";
 import { getDb } from "@/platform/db/client";
 import { AppError } from "@/platform/http/errors";
 
@@ -26,9 +27,11 @@ async function Content({ params }: PageProps<"/painel/veiculos/[id]/editar">) {
       throw error;
     },
   );
+  const commission = await draftCommission({ db: getDb() }, session, id);
   return (
     <VehicleEditor
       title="Editar veículo"
+      commission={commission}
       initial={view}
       cloudName={cloudName()}
     />

@@ -1,93 +1,80 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/domains/auth/components/site-header";
+import { REFERRAL_FLAT_CENTS } from "@/domains/referrals/flat";
+import { brlWhole } from "@/platform/br/money";
 import { pageMetadata } from "@/platform/seo/seo";
 import { SiteFooter } from "@/ui/site-footer";
-import { cachedProgramBanner } from "@/domains/referrals/current";
-import { brl } from "@/platform/br/money";
 import { ProgramLanding } from "@/ui/program-landing";
 
+const PRIZE = brlWhole(REFERRAL_FLAT_CENTS);
+
 export const metadata: Metadata = pageMetadata({
-  title: "Caju Indica: indique lojas de veículos e ganhe",
-  description:
-    "Conhece uma loja de veículos? Indique a CajuGo com o seu link e ganhe parte de cada mensalidade que ela pagar. Resgate por Pix.",
+  title: `Caju Indica: indique e ganhe ${PRIZE} por indicação`,
+  description: `Conhece alguém que quer vender um veículo? Indique a CajuGo com o seu link e ganhe ${PRIZE} quando der certo. Resgate por Pix.`,
   path: "/conheca/caju-indica",
 });
 
-/** Página de vendas do Caju Indica (Descobrir, 017). */
-export default async function CajuIndicaLanding() {
-  // Valores das regras do programa (admin, [8f]); sem programa ativo, sem números.
-  const rules = await cachedProgramBanner();
+/** Página de vendas do Caju Indica (Descobrir, 017; prêmio fixo da 026). */
+export default function CajuIndicaLanding() {
   return (
     <>
       <SiteHeader active="descobrir" />
       <ProgramLanding
-        example={rules && <EarningsExample {...rules} />}
+        example={<EarningsExample />}
         c={{
           eyebrow: "Caju Indica",
-          title: "Conhece uma loja de veículos? Indique e ganhe todo mês",
-          lead: "Compartilhe o seu link com lojas de carros, motos e outros veículos. Quando a loja assinar o Catálogo da CajuGo, você ganha parte de cada mensalidade que ela pagar.",
+          title: `Conhece alguém que quer vender um veículo? Ganhe ${PRIZE}.`,
+          lead: `Mande o seu link para quem quer vender um carro, uma moto ou tem uma loja. Quando a pessoa anunciar e o primeiro veículo dela entrar na vitrine, você ganha ${PRIZE}.`,
           primary: { label: "Quero indicar", href: "/indica/cadastro" },
           signIn: {
             label: "Já indico: entrar",
             href: "/entrar?next=%2Findica",
           },
-          highlights: rules
-            ? [
-                {
-                  value: brl(rules.rewardCents),
-                  label: "por loja, a cada mensalidade paga",
-                },
-                {
-                  value: `${rules.months} meses`,
-                  label: "de ganho por loja indicada",
-                },
-                { value: "Pix", label: "para resgatar o saldo" },
-                { value: "Grátis", label: "para participar" },
-              ]
-            : [
-                { value: "Grátis", label: "para participar" },
-                { value: "Pix", label: "para resgatar o saldo" },
-              ],
+          highlights: [
+            { value: PRIZE, label: "por indicação que der certo" },
+            { value: "Pix", label: "para resgatar o saldo" },
+            { value: "Grátis", label: "para participar" },
+          ],
           audience: [
             {
               title: "Quem conhece lojistas",
               text: "Amigos, clientes e parceiros de lojas de veículos.",
             },
             {
-              title: "Vendedores e despachantes",
-              text: "Quem já circula pelas lojas da cidade no dia a dia.",
+              title: "Quem sabe de alguém vendendo",
+              text: "O vizinho que quer vender o carro, o parente que vai trocar de moto.",
             },
             {
-              title: "Lojistas da CajuGo",
-              text: "Indique outras lojas e use o crédito para abater a sua fatura.",
+              title: "Quem já anuncia na CajuGo",
+              text: "Indique outros anunciantes e ganhe igual.",
             },
           ],
           steps: [
             {
               title: "Crie a sua conta",
-              text: "Em um minuto, com nome, celular e e-mail. Você recebe o seu link e o seu código.",
+              text: "Em um minuto. Você recebe o seu link e o seu código.",
             },
             {
-              title: "Indique a loja",
-              text: "Mande o link pelo WhatsApp. A loja faz o cadastro com o seu código.",
+              title: "Mande o link",
+              text: "Pelo WhatsApp, para quem quer vender. A pessoa se cadastra com o seu código.",
             },
             {
-              title: "Ganhe e resgate",
-              text: "A cada mensalidade paga pela loja, o valor entra no seu saldo. Você resgata por Pix.",
+              title: "Ganhe quando der certo",
+              text: `Quando a CajuGo aprova o anunciante e o primeiro veículo dele entra na vitrine, os ${PRIZE} entram no seu saldo.`,
             },
           ],
           benefits: [
             {
-              title: "Ganho recorrente",
-              text: "Não é um prêmio único: você ganha a cada mensalidade paga, pelo prazo do programa.",
+              title: "Valor fixo",
+              text: `${PRIZE} por indicação que der certo, sem conta complicada.`,
             },
             {
-              title: "Sem precisar ter loja",
-              text: "Qualquer pessoa pode indicar: vendedor, cliente, amigo do lojista.",
+              title: "Qualquer pessoa pode indicar",
+              text: "Não precisa ter loja nem vender carro.",
             },
             {
-              title: "Acompanhe tudo no painel",
-              text: "Veja cada indicação, o status da loja e o seu saldo.",
+              title: "Acompanhe no painel",
+              text: "Veja cada indicação, em que pé está e o seu saldo.",
             },
             {
               title: "Resgate por Pix",
@@ -97,20 +84,20 @@ export default async function CajuIndicaLanding() {
           faq: [
             {
               q: "Quanto eu ganho?",
-              a: "Uma parte da mensalidade de cada loja indicada, pelo número de meses das regras do programa. O valor aparece no seu painel.",
+              a: `${PRIZE} por anunciante indicado, uma vez só.`,
             },
             {
-              q: "Quando a indicação vale?",
-              a: "Quando a loja indicada assina o Catálogo e o pagamento é confirmado. Indicar a própria loja não vale.",
+              q: "Quando a indicação dá certo?",
+              a: "Quando a CajuGo aprova o anunciante e o primeiro veículo dele entra na vitrine. Indicar a si mesmo não vale.",
             },
             {
               q: "Como recebo?",
-              a: "O saldo fica no painel e você pede o resgate por Pix a partir do valor mínimo.",
+              a: "O valor fica no seu saldo e você pede o resgate por Pix a partir do valor mínimo.",
             },
           ],
           closing: {
             title: "Comece a indicar hoje",
-            text: "Crie a conta, pegue o seu link e mande para a primeira loja.",
+            text: "Crie a conta, pegue o seu link e mande para a primeira pessoa.",
           },
         }}
       />
@@ -119,14 +106,8 @@ export default async function CajuIndicaLanding() {
   );
 }
 
-/** Exemplo de ganhos com as regras atuais do programa (nada inventado). */
-function EarningsExample({
-  rewardCents,
-  months,
-}: {
-  rewardCents: number;
-  months: number;
-}) {
+/** Exemplo de ganhos com o prêmio fixo. */
+function EarningsExample() {
   return (
     <section
       aria-labelledby="exemplo"
@@ -137,25 +118,22 @@ function EarningsExample({
           Quanto dá para ganhar
         </h2>
         <p className="text-sm text-text-2">
-          Com as regras de hoje: {brl(rewardCents)} por loja, a cada mensalidade
-          paga, por até {months} meses.
+          {PRIZE} por indicação que der certo, uma vez por anunciante.
         </p>
       </div>
       <table className="w-full text-left text-sm">
         <thead>
           <tr className="border-b border-line text-text-3">
-            <th className="py-2 font-semibold">Lojas assinando</th>
-            <th className="py-2 font-semibold">Por mês</th>
-            <th className="py-2 font-semibold">No total ({months} meses)</th>
+            <th className="py-2 font-semibold">Indicações que deram certo</th>
+            <th className="py-2 font-semibold">Você ganha</th>
           </tr>
         </thead>
         <tbody>
           {[1, 3, 5, 10].map((n) => (
             <tr key={n} className="border-b border-line-2 last:border-0">
               <td className="py-2.5 font-bold">{n}</td>
-              <td className="py-2.5">{brl(rewardCents * n)}</td>
               <td className="py-2.5 font-extrabold text-caju-deep">
-                {brl(rewardCents * n * months)}
+                {brlWhole(REFERRAL_FLAT_CENTS * n)}
               </td>
             </tr>
           ))}

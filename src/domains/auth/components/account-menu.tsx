@@ -2,7 +2,7 @@
 
 import { useId, useRef } from "react";
 import { LogOutIcon, XIcon } from "@/ui/icons";
-import { initialsOf } from "@/ui/initials";
+import { LogoMark } from "@/ui/logo";
 import { cn } from "@/ui/cn";
 import { signOutAction, switchPanelAction } from "../actions";
 
@@ -47,12 +47,7 @@ export function AccountMenu({
       >
         {variant === "sidebar" ? (
           <>
-            <span
-              aria-hidden
-              className="flex size-8 flex-none items-center justify-center rounded-full bg-ink-3 text-xs font-bold text-white"
-            >
-              {initialsOf(fullName)}
-            </span>
+            <LogoMark className="size-8 rounded-full" />
             <span className="min-w-0 flex-1 truncate">{fullName}</span>
             <span
               aria-hidden
@@ -63,19 +58,9 @@ export function AccountMenu({
             </span>
           </>
         ) : (
-          // Botão claro (pedido do dono, 2026-11-25): as iniciais e "Sair" com o ícone.
+          // Botão claro (pedido do dono, 2026-11-25): a marca CajuGo (2026-12-04) e "Sair" com o ícone.
           <>
-            <span
-              aria-hidden
-              className={cn(
-                "flex size-8 flex-none items-center justify-center rounded-full text-xs font-bold",
-                variant === "avatar-dark"
-                  ? "bg-ink-3 text-white"
-                  : "bg-bg text-ink",
-              )}
-            >
-              {initialsOf(fullName)}
-            </span>
+            <LogoMark className="size-8 rounded-full" />
             <span aria-hidden>Sair</span>
             <LogoutIcon />
           </>

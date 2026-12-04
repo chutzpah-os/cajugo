@@ -47,6 +47,8 @@ import { shareCaption, STATUS_LABEL, vehicleName } from "./captions";
 import { logActivity } from "@/platform/http/activity-log";
 import { PHOTO_REQUIRED, PUBLISH_REQUIRED } from "./publish-rules";
 import { draftSchema } from "./schemas";
+import { termsForVehicle } from "@/domains/commission/service";
+import { termsText } from "@/domains/commission/rules";
 
 /**
  * Veículos da loja (spec 005). `storeId` sempre da sessão; veículo de outra loja
@@ -617,6 +619,8 @@ export async function publish(
   deps: VehicleDeps,
   session: Session | null,
   vehicleId: string,
+  /** Aceite da comissão CajuGo marcado na tela (022, COM-FR-004). */
+  opts: { acceptCommission?: boolean } = {},
 ): Promise<void> {
   const { userId, storeId, vehicle } = await ownVehicle(
     deps.db,
@@ -646,11 +650,25 @@ export async function publish(
         code: "required",
         message: PHOTO_REQUIRED,
       });
+    // Comissão CajuGo (022, COM-FR-004): sem o aceite, não publica; o aceite guarda a
+    // regra daquele momento, e republicar não pede de novo.
+    const terms = v.commissionAcceptedAt ? null : await termsForVehicle(tx, v);
+    if (terms && !opts.acceptCommission)
+      errors.push({
+        field: "commission",
+        code: "required",
+        message: `Aceite a comissão CajuGo para publicar: ${termsText(terms)}.`,
+      });
     if (errors.length) throw AppError.validation(errors);
     await assertAdLimit(tx, storeId, v.id);
     await tx
       .update(vehicles)
-      .set({ status: onAirStatus(v), publishedAt: now, updatedAt: now })
+      .set({
+        status: onAirStatus(v),
+        publishedAt: now,
+        updatedAt: now,
+        ...(terms ? { commissionAcceptedAt: now, commissionTerms: terms } : {}),
+      })
       .where(eq(vehicles.id, v.id));
     await syncSearchFields(tx, v.id);
     await logActivity(tx, {

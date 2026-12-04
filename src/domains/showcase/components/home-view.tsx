@@ -13,7 +13,7 @@ const NONE = parseFilters({});
 const PRODUCTS = [
   {
     name: "Anuncie seus veículos",
-    text: "Pessoa física ou lojista: seus veículos online, com link próprio e os interessados no WhatsApp.",
+    text: "Sem mensalidade e com a meta de vender em 15 dias. A gente só ganha quando a venda sai.",
     href: "/lojistas",
   },
   {

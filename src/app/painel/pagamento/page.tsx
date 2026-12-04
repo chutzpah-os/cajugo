@@ -1,3 +1,4 @@
+import { BackLink } from "@/ui/back-link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AreaPage } from "@/domains/auth/components/area-layout";
@@ -30,6 +31,7 @@ async function Content() {
 
   return (
     <section className="flex flex-col gap-4 py-6">
+      <BackLink href="/painel/conta" label="Conta" />
       <h1 className="text-[22px] font-extrabold">Pagamento em análise</h1>
       <div
         role="status"

@@ -18,11 +18,17 @@ const SECTION_OF: Record<string, string> = {
   transmission: "ficha",
   fuel: "ficha",
   priceCents: "preco",
+  commission: "comissao",
 };
 
 /** Barra fixa com "Publicar" (rascunho) ou "Ver resumo" (publicado). */
-export function PublishBar() {
+export function PublishBar({
+  commission,
+}: {
+  commission: { text: string; accepted: boolean };
+}) {
   const ctx = useVehicleForm();
+  const [accept, setAccept] = useState(false);
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string>();
@@ -49,7 +55,7 @@ export function PublishBar() {
         .getElementById("fotos")
         ?.scrollIntoView({ behavior: "smooth" });
     }
-    const r = await publishAction(id);
+    const r = await publishAction(id, accept);
     if (r.ok) return router.push(`/painel/veiculos/${id}`);
     setBusy(false);
     ctx.showErrors(r.errors);
@@ -67,6 +73,23 @@ export function PublishBar() {
         <p role="alert" className="text-sm text-caju-deep">
           {message}
         </p>
+      )}
+      {status === "draft" && !commission.accepted && (
+        <label
+          id="comissao"
+          className="flex min-h-11 items-start gap-3 py-1 text-sm"
+        >
+          <input
+            type="checkbox"
+            checked={accept}
+            onChange={(e) => setAccept(e.target.checked)}
+            className="mt-0.5 size-5 flex-none accent-caju"
+          />
+          <span>
+            Concordo com a comissão da CajuGo quando ela vender este veículo:{" "}
+            <strong>{commission.text}</strong>.
+          </span>
+        </label>
       )}
       {status === "draft" ? (
         <div className="grid grid-cols-2 gap-2">

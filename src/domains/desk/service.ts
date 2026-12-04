@@ -12,6 +12,8 @@ import type { z } from "zod";
 import { authorizeTo, can } from "@/domains/auth/service";
 import { brandName } from "@/domains/fipe/service";
 import { reopenInTx } from "@/domains/vehicles/service";
+import { commissionCents, type Terms } from "@/domains/commission/rules";
+import { termsForVehicle } from "@/domains/commission/service";
 import { UNDO_SALE_DAYS } from "@/domains/vehicles/lists";
 import {
   leadEvents,
@@ -396,6 +398,7 @@ async function cajugoSale(db: Db, saleId: string) {
       createdAt: sales.createdAt,
       canceledAt: sales.canceledAt,
       attribution: sales.attribution,
+      cajugoStatus: sales.cajugoStatus,
     })
     .from(sales)
     .where(eq(sales.id, saleId));
@@ -666,6 +669,9 @@ export async function registerDeskSale(
       .for("update");
     if (!v || (v.status !== "published" && v.status !== "hidden"))
       throw AppError.conflict("Este veículo não está mais no ar.");
+    // Comissão CajuGo (022, COM-FR-003): a regra aceita ao publicar, ou a que vale.
+    const terms =
+      (v.commissionTerms as Terms | null) ?? (await termsForVehicle(tx, v));
     const [sale] = await tx
       .insert(sales)
       .values({
@@ -674,6 +680,10 @@ export async function registerDeskSale(
         finalPriceCents,
         attribution: "cajugo",
         confirmedBy: s.userId,
+        feeBps: terms.pctBps,
+        feeCents: commissionCents(terms, finalPriceCents),
+        cajugoStatus: "to_confirm",
+        cajugoTerms: terms,
         createdAt: now,
       })
       .returning({ id: sales.id });
@@ -734,6 +744,11 @@ export async function undoDeskSale(
         ? await cajugoSale(tx, v.saleId)
         : null;
     if (!sale) throw AppError.conflict("Não há venda da CajuGo para desfazer.");
+    // Comissão já paga não desfaz (COM-FR-007).
+    if (sale.cajugoStatus === "paid")
+      throw AppError.conflict(
+        "A comissão desta venda já foi paga. Fale com o admin.",
+      );
     await reopenInTx(
       tx,
       { storeId: v.storeId, vehicleId: lead.vehicleId, userId: s.userId },
@@ -741,7 +756,7 @@ export async function undoDeskSale(
     );
     await tx
       .update(sales)
-      .set({ canceledAt: now })
+      .set({ canceledAt: now, cajugoStatus: "canceled" })
       .where(eq(sales.id, sale.id));
     await tx
       .update(leads)

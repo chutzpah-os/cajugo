@@ -442,15 +442,18 @@ export async function submitReceipt(
 }
 
 /** Como a fatura aparece para o admin (GLOSSARY "Fatura"). */
-const REFERENCE: Record<"first" | "monthly", string> = {
+const REFERENCE: Record<InvoiceKind, string> = {
   first: "1ª mensalidade",
   monthly: "Mensalidade",
+  commission: "Comissão CajuGo",
 };
 /** A mesma referência no nome do arquivo baixado. */
-const REFERENCE_SLUG: Record<"first" | "monthly", string> = {
+const REFERENCE_SLUG: Record<InvoiceKind, string> = {
   first: "1a-mensalidade",
   monthly: "mensalidade",
+  commission: "comissao-cajugo",
 };
+type InvoiceKind = "first" | "monthly" | "commission";
 
 export type QueueItem = {
   paymentId: string;
@@ -559,7 +562,7 @@ const brDate = new Intl.DateTimeFormat("pt-BR", {
  */
 async function settleInvoice(
   tx: Db,
-  invoice: { id: string; storeId: string; kind: "first" | "monthly" },
+  invoice: { id: string; storeId: string; kind: InvoiceKind },
   at: Date,
 ): Promise<{ whatsappUrl: string }> {
   // Paga uma vez só: o segundo (outro admin, corrida) não acha a fatura aberta e a

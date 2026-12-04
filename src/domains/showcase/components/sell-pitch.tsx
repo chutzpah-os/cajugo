@@ -2,10 +2,10 @@ import Link from "next/link";
 import { ButtonLink } from "@/ui/button";
 
 const PERKS = [
-  "Catálogo com o seu nome ou o da sua loja",
-  "Seus veículos na vitrine CajuGo",
-  "Interessados direto no seu WhatsApp",
-  "R$ 100/mês, sem comissão na venda",
+  "Sem mensalidade",
+  "Especialista CajuGo pra você, 24 horas",
+  "Você acompanha tudo pelo painel",
+  "Comissão só quando a gente vende",
 ] as const;
 
 /** Aba **Vender** do topo da vitrine (TIP-FR-020): leva à página de quem anuncia. */
@@ -13,12 +13,10 @@ export function SellPitch() {
   return (
     <div className="flex flex-col gap-4" data-testid="sell-pitch">
       <div className="flex flex-col gap-1">
-        <h2 className="text-[19px] font-extrabold">
-          Venda seus veículos na CajuGo
-        </h2>
+        <h2 className="text-[19px] font-extrabold">Quer vender seu veículo?</h2>
         <p className="text-sm text-text-2">
-          Pessoa física ou lojista: anuncie seus veículos hoje e receba os
-          interessados no WhatsApp.
+          A CajuGo vende pra você, com a meta de vender em 15 dias (pode levar
+          até 30). Não tem mensalidade: a gente só ganha quando a venda sai.
         </p>
       </div>
       <ul className="grid gap-2 sm:grid-cols-2">

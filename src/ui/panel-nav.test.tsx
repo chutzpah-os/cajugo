@@ -128,7 +128,7 @@ describe("menu do painel", () => {
     expect(html).toContain('data-testid="sidebar"');
     expect(html).toContain("bg-ink");
     expect(html).toMatch(
-      /sidebar-identity[\s\S]*AS[\s\S]*Auto Center Silva[\s\S]*Plano Catálogo · em dia/,
+      /sidebar-identity[\s\S]*bg-castanha[\s\S]*Auto Center Silva[\s\S]*Plano Catálogo · em dia/,
     );
     expect(html).toContain(">Admin<");
     expect(html).toContain(">Sair<");

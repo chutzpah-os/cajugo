@@ -63,7 +63,7 @@ export const SITE_NAV: NavSection[] = [
     key: "assinar",
     label: "Assinar",
     items: [
-      { label: "Plano Catálogo para anunciantes", href: "/lojistas" },
+      { label: "Anunciar sem mensalidade", href: "/lojistas" },
       { label: "Carro por assinatura", href: null },
     ],
   },

@@ -27,8 +27,8 @@ const WHY = [
     text: "Carros, motos, picapes e outros veículos das lojas da região, num só lugar.",
   },
   {
-    title: "Contato direto",
-    text: "O comprador fala com a loja pelo WhatsApp, sem intermediário.",
+    title: "Venda com segurança",
+    text: "Quem negocia é gente da CajuGo, que tem um nome a zelar.",
   },
   {
     title: "Painel transparente",

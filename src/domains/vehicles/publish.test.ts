@@ -4,7 +4,13 @@ import { activityLog } from "@/platform/db/schema";
 import { FakeCloudinary } from "@/platform/cloudinary/fake-cloudinary";
 import { createTestDb } from "@/platform/db/testing/test-db";
 import { models } from "@/domains/fipe/service";
-import { addPhoto, photoUpload, publish, saveDraft } from "./service";
+import {
+  addPhoto,
+  photoUpload,
+  publish,
+  saveDraft,
+  unpublish,
+} from "./service";
 import { storeOwner, vehicleRow } from "./testing/fixtures";
 import { fakeFipe } from "./testing/fipe";
 
@@ -61,7 +67,9 @@ describe("publicar veículo", () => {
       priceCents: undefined,
     });
 
-    const error = await publish(deps(), a, vehicleId).catch((e) => e);
+    const error = await publish(deps(), a, vehicleId, {
+      acceptCommission: true,
+    }).catch((e) => e);
 
     expect(error).toMatchObject({ status: 422 });
     expect(error.errors.map((e: { field: string }) => e.field).sort()).toEqual([
@@ -78,8 +86,8 @@ describe("publicar veículo", () => {
     await withPhoto(a, vehicleId);
 
     // Act
-    await publish(deps(), a, vehicleId);
-    await publish(deps(), a, vehicleId);
+    await publish(deps(), a, vehicleId, { acceptCommission: true });
+    await publish(deps(), a, vehicleId, { acceptCommission: true });
 
     // Assert
     expect(await vehicleRow(t.db, vehicleId)).toMatchObject({
@@ -100,9 +108,40 @@ describe("publicar veículo", () => {
     const { vehicleId } = await saveDraft(deps(), a, COMPLETE);
     await withPhoto(a, vehicleId);
 
-    await expect(publish(deps(), b, vehicleId)).rejects.toMatchObject({
+    await expect(
+      publish(deps(), b, vehicleId, { acceptCommission: true }),
+    ).rejects.toMatchObject({
       status: 404,
     });
     expect((await vehicleRow(t.db, vehicleId)).status).toBe("draft");
+  });
+  it("[COM-FR-004] sem o aceite da comissão, não publica e diz a regra; aceito, guarda a regra e republicar não pede de novo", async () => {
+    const a = await storeOwner(t.db, "loja-a", "a@x.com");
+    const { vehicleId } = await saveDraft(deps(), a, COMPLETE);
+    await withPhoto(a, vehicleId);
+
+    const refused = await publish(deps(), a, vehicleId).catch((e) => e);
+
+    expect(refused).toMatchObject({ status: 422 });
+    expect(refused.errors).toEqual([
+      expect.objectContaining({
+        field: "commission",
+        message:
+          "Aceite a comissão CajuGo para publicar: 2% do valor da venda, mínimo R$ 300, sem teto.",
+      }),
+    ]);
+    expect((await vehicleRow(t.db, vehicleId)).status).toBe("draft");
+
+    await publish(deps(), a, vehicleId, { acceptCommission: true });
+    const v = await vehicleRow(t.db, vehicleId);
+    expect(v.commissionAcceptedAt).toEqual(now);
+    expect(v.commissionTerms).toEqual({
+      pctBps: 200,
+      minCents: 30_000,
+      maxCents: null,
+    });
+    await unpublish(deps(), a, vehicleId);
+    await publish(deps(), a, vehicleId);
+    expect((await vehicleRow(t.db, vehicleId)).status).toBe("published");
   });
 });

@@ -10,6 +10,8 @@ created: 2026-12-01
 # 023 · Anunciante pessoa física
 
 ## Contexto
+> Atualizado pela 025 (2026-12-03): ninguém paga mensalidade; todos anunciam com o contrato de exclusividade. Esta spec fica com a verificação do documento da pessoa física.
+
 Decisões do dono em 2026-12-01: o lojista (CNPJ) continua com o Plano Catálogo de R$ 100/mês mais a comissão (022); a pessoa física não paga mensalidade, só a comissão quando a CajuGo vende. Para evitar golpe, a pessoa física é verificada antes de o veículo aparecer (reaproveita a conferência de documento da Rede Caju). Continua o limite de 1 veículo no ar (020).
 
 ## Requisitos funcionais

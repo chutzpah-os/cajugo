@@ -67,6 +67,8 @@ export const PERMISSIONS = {
   "leads.assign": ["admin"],
   /** Cadastrar anunciante em nome dele (021, ATD-FR-007). */
   "advertisers.register": ["sales", "admin"],
+  /** Regras da comissão da CajuGo (022, COM-SEC-001). */
+  "commission.rules": ["admin"],
   /** Marcar Recebi e Enviei nos pedidos do LaudoCaju (016). */
   "laudos.manage": ["admin"],
 } as const satisfies Record<string, readonly Role[]>;

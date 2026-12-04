@@ -1,3 +1,4 @@
+import { BackLink } from "@/ui/back-link";
 import type { Metadata } from "next";
 import { AreaPage } from "@/domains/auth/components/area-layout";
 import { NoPermission } from "@/domains/auth/components/no-permission";
@@ -38,6 +39,12 @@ async function Content({ searchParams }: { searchParams: SearchParams }) {
 
   return (
     <section className="flex flex-col gap-3 pt-6 pb-6 lg:max-w-3xl lg:pt-2">
+      {activity.store && (
+        <BackLink
+          href={`/admin/lojas/${activity.store.id}`}
+          label={activity.store.name}
+        />
+      )}
       <header className="flex flex-col gap-1 pr-12 pb-2 lg:pr-0">
         <h1 className="text-[26px] font-extrabold tracking-[-0.02em]">Log</h1>
         <p className="text-sm text-text-2">

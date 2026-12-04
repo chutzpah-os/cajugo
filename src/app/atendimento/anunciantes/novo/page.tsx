@@ -1,3 +1,4 @@
+import { BackLink } from "@/ui/back-link";
 import type { Metadata } from "next";
 import { AreaPage } from "@/domains/auth/components/area-layout";
 import { NoPermission } from "@/domains/auth/components/no-permission";
@@ -17,6 +18,7 @@ async function Content() {
     return <NoPermission home={home} />;
   return (
     <section className="flex flex-col gap-4 py-6 lg:max-w-2xl">
+      <BackLink href="/atendimento" label="a fila" />
       <header className="flex flex-col gap-1">
         <h1 className="text-[26px] font-extrabold tracking-[-0.02em]">
           Novo anunciante

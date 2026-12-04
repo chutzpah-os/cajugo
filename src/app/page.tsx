@@ -8,7 +8,7 @@ import { websiteJsonLd } from "@/platform/seo/catalog";
 export const metadata: Metadata = pageMetadata({
   title: "CajuGo: plataforma de anúncios de veículos",
   description:
-    "Plataforma de anúncios de veículos novos e usados da sua região. Pessoa física ou lojista anuncia, e o contato é direto pelo WhatsApp.",
+    "Plataforma de anúncios de veículos novos e usados da sua região. Você anuncia e a CajuGo vende, sem mensalidade.",
   path: "/",
 });
 

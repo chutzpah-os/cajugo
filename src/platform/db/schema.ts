@@ -297,7 +297,12 @@ export const referrals = pgTable(
 export const rewardTarget = pgEnum("reward_target", ["credit", "balance"]);
 
 /** Fatura (GLOSSARY): a 1ª mensalidade (`first`, spec 004) e as mensais (`monthly`, spec 011). */
-export const invoiceKind = pgEnum("invoice_kind", ["first", "monthly"]);
+export const invoiceKind = pgEnum("invoice_kind", [
+  "first",
+  "monthly",
+  /** Comissão da CajuGo numa venda fechada pela equipe (022). */
+  "commission",
+]);
 export const invoiceStatus = pgEnum("invoice_status", [
   "open",
   "paid",
@@ -567,6 +572,11 @@ export const vehicles = pgTable(
     commissionOverrideValue: integer("commission_override_value"),
     /** Venda ativa da Rede Caju (009, D3): com ela, o desfazer simples é recusado. */
     saleId: uuid("sale_id"),
+    /** Aceite da comissão CajuGo ao publicar (022, COM-FR-004) e a regra aceita. */
+    commissionAcceptedAt: timestamp("commission_accepted_at", {
+      withTimezone: true,
+    }),
+    commissionTerms: jsonb("commission_terms"),
     publishedAt: timestamp("published_at", { withTimezone: true }),
     soldAt: timestamp("sold_at", { withTimezone: true }),
     /** Excluído: guardado 90 dias para o admin (VEH-FR-014). */
@@ -1043,6 +1053,65 @@ export const sellerVehicleClicks = pgTable(
   (t) => [primaryKey({ columns: [t.sellerId, t.vehicleId, t.day] })],
 ).enableRLS();
 
+/** Situação da comissão da CajuGo (022, COM-FR-008). */
+export const cajugoCommissionStatus = pgEnum("cajugo_commission_status", [
+  "to_confirm",
+  "contested",
+  "to_pay",
+  "paid",
+  "canceled",
+]);
+
+export const commissionRuleScope = pgEnum("commission_rule_scope", [
+  "default",
+  "price_band",
+  "store",
+  "vehicle",
+]);
+
+/**
+ * Regras da comissão da CajuGo (022, COM-FR-001/002): percentual em pontos-base,
+ * mínimo e máximo (nulo = sem teto). A mais específica vence: veículo > anunciante >
+ * faixa de preço > padrão.
+ */
+export const commissionRules = pgTable(
+  "commission_rules",
+  {
+    id: uuid("id").primaryKey().$defaultFn(uuidv7),
+    scope: commissionRuleScope("scope").notNull(),
+    storeId: uuid("store_id").references((): AnyPgColumn => stores.id, {
+      onDelete: "cascade",
+    }),
+    vehicleId: uuid("vehicle_id").references((): AnyPgColumn => vehicles.id, {
+      onDelete: "cascade",
+    }),
+    /** Faixa de preço do veículo: de (inclusive) até (exclusive; nulo = sem fim). */
+    fromPriceCents: integer("from_price_cents"),
+    toPriceCents: integer("to_price_cents"),
+    pctBps: integer("pct_bps").notNull(),
+    minCents: integer("min_cents").notNull().default(0),
+    maxCents: integer("max_cents"),
+    updatedBy: uuid("updated_by").references(() => profiles.id),
+    ...timestamps,
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [
+    uniqueIndex("commission_rules_default")
+      .on(t.scope)
+      .where(sql`${t.scope} = 'default'`),
+    uniqueIndex("commission_rules_store")
+      .on(t.storeId)
+      .where(sql`${t.scope} = 'store'`),
+    uniqueIndex("commission_rules_vehicle")
+      .on(t.vehicleId)
+      .where(sql`${t.scope} = 'vehicle'`),
+    check("commission_rules_pct", sql`${t.pctBps} between 0 and 10000`),
+  ],
+).enableRLS();
+
 /** Quem vendeu na Confirmar venda [7g] (009). */
 export const saleAttribution = pgEnum("sale_attribution", [
   "link",
@@ -1089,8 +1158,14 @@ export const sales = pgTable(
       .references(() => profiles.id),
     ...timestamps,
     canceledAt: timestamp("canceled_at", { withTimezone: true }),
+    /** Comissão da CajuGo na venda da equipe (022): valor em `feeCents`, regra aqui. */
+    cajugoStatus: cajugoCommissionStatus("cajugo_status"),
+    cajugoTerms: jsonb("cajugo_terms"),
+    cajugoConfirmedAt: timestamp("cajugo_confirmed_at", { withTimezone: true }),
+    cajugoContestNote: text("cajugo_contest_note"),
   },
   (t) => [
+    index("sales_cajugo_status").on(t.cajugoStatus, t.createdAt),
     uniqueIndex("sales_vehicle_active")
       .on(t.vehicleId)
       .where(sql`${t.canceledAt} is null`),

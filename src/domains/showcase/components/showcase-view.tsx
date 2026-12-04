@@ -66,7 +66,7 @@ export function showcaseMetadata(
   const type = filters?.type ? vehicleType(filters.type) : null;
   const meta = pageMetadata({
     title: type ? type.title : TITLE,
-    description: `Encontre ${type ? type.label.toLowerCase() : "veículos"} novos e usados das melhores lojas, com preço, fotos e contato direto pelo WhatsApp.`,
+    description: `Encontre ${type ? type.label.toLowerCase() : "veículos"} novos e usados das melhores lojas, com preço, fotos e atendimento da equipe CajuGo.`,
     path: type ? type.path : SHOWCASE_PATH,
     image: cover
       ? imageUrlFor(cloudName(), cover, IMAGE_WIDTHS.full)

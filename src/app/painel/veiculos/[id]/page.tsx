@@ -22,6 +22,7 @@ import { vehicleSummary } from "@/domains/vehicles/service";
 import { brl } from "@/platform/br/money";
 import { cloudName } from "@/platform/cloudinary/cloudinary";
 import { IMAGE_WIDTHS, imageUrlFor } from "@/platform/cloudinary/urls";
+import { vehicleCommission } from "@/domains/commission/service";
 import { getDb } from "@/platform/db/client";
 import { AppError } from "@/platform/http/errors";
 import { Badge } from "@/ui/badge";
@@ -72,6 +73,12 @@ async function Content({
           sellerId: null,
         })
       : null;
+  // Comissão CajuGo do veículo (022, COM-FR-004): a aceita ou a que vale agora.
+  const commission = await vehicleCommission(
+    { db: getDb() },
+    session,
+    v.vehicleId,
+  );
   const editable = ["draft", "pending_approval", "published"].includes(
     v.status,
   );
@@ -117,7 +124,15 @@ async function Content({
               .join(" · ")}
           </p>
           {v.priceCents !== null && (
-            <p className="font-extrabold">{brl(v.priceCents)}</p>
+            <p className="font-extrabold">
+              {brl(v.priceCents)}
+              <p
+                className="text-xs text-text-3"
+                data-testid="vehicle-commission"
+              >
+                Comissão CajuGo, só se a CajuGo vender: {commission.text}
+              </p>
+            </p>
           )}
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone={STATUS_TONE[v.status]}>{v.statusLabel}</Badge>

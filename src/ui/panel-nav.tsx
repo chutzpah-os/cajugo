@@ -4,8 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, type ReactNode } from "react";
 import { cn } from "./cn";
-import { initialsOf } from "./initials";
-import { Logo } from "./logo";
+import { Logo, LogoMark } from "./logo";
 
 export type NavItem = {
   href: string;
@@ -196,12 +195,7 @@ export function PanelNavView({
             data-testid="sidebar-identity"
             className="flex items-center gap-2.5 rounded-xl bg-ink-2 p-2.5"
           >
-            <span
-              aria-hidden
-              className="flex size-[30px] flex-none items-center justify-center rounded-lg bg-caju text-xs font-extrabold text-white"
-            >
-              {initialsOf(identity.name)}
-            </span>
+            <LogoMark />
             <span className="flex min-w-0 flex-col">
               <span className="truncate text-[13px] font-bold text-white">
                 {identity.name}

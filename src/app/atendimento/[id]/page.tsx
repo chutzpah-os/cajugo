@@ -1,5 +1,5 @@
+import { BackLink } from "@/ui/back-link";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AreaPage } from "@/domains/auth/components/area-layout";
 import { NoPermission } from "@/domains/auth/components/no-permission";
@@ -21,12 +21,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   if (!lead) notFound();
   return (
     <section className="flex flex-col gap-4 py-6">
-      <Link
-        href="/atendimento"
-        className="flex min-h-11 items-center self-start text-sm font-semibold text-text-2"
-      >
-        ← Fila
-      </Link>
+      <BackLink href="/atendimento" label="a fila" />
       <LeadDetail lead={lead} now={new Date()} />
     </section>
   );

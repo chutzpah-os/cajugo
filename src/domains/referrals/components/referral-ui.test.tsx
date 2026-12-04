@@ -8,11 +8,10 @@ const text = (html: string) =>
 const BANNER = { pctBps: 3000, months: 3, rewardCents: 3_000 };
 
 describe("faixa do Caju Indica na vitrine [9a]", () => {
-  it("[IND-FR-014] recompensa e meses das regras, levando ao cadastro do indicador", () => {
+  it("[IND-FR-014] [REF-FR-103] prêmio fixo por indicação, levando ao cadastro do indicador", () => {
     const html = renderToStaticMarkup(<ReferralBanner banner={BANNER} />);
 
-    expect(text(html)).toContain("Ganhe R$ 30 por mês");
-    expect(text(html)).toContain("por até 3 meses");
+    expect(text(html)).toContain("Ganhe R$ 50 por indicação que der certo");
     expect(html).toContain('href="/indica/cadastro"');
   });
 
@@ -36,8 +35,8 @@ describe("telas do Caju Indica", () => {
     );
 
     const t = text(html);
-    expect(t).toContain("Ganhe 30% da mensalidade de cada loja indicada");
-    expect(t).toContain("Por até 3 meses");
+    expect(t).toContain("Ganhe R$ 50 por indicação que der certo");
+    expect(t).toContain("Uma vez por anunciante");
     expect(t).toContain("RICARDO10");
     expect(t).toContain("https://cajugo.test/i/ricardo10");
     expect(html).toContain("https://wa.me/?text=");

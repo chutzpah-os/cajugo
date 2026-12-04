@@ -7,23 +7,22 @@ import { SiteFooter } from "@/ui/site-footer";
 import { ProgramLanding } from "@/ui/program-landing";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Anuncie seus veículos: pessoa física ou lojista",
+  title: "Venda seu veículo com a CajuGo, sem mensalidade",
   description:
-    "Pessoa física ou lojista: catálogo com o seu nome, vitrine CajuGo e interessados no WhatsApp. R$ 100/mês, sem comissão na venda e sem fidelidade.",
+    "Você anuncia e a CajuGo vende: atende quem tem interesse, mostra o veículo, negocia e fecha. Não tem mensalidade. A gente só ganha quando vende.",
   path: "/conheca/lojistas",
 });
 
 const PLAN = [
-  "Lojista (CNPJ): veículos ilimitados",
-  "Pessoa física: 1 veículo por vez",
-  "Até 20 fotos por veículo",
-  "Catálogo com o seu nome, link e QR code",
-  "Vitrine CajuGo",
-  "Interessados direto no WhatsApp",
-  "Painel de leads",
+  "Sem mensalidade",
+  "Comissão só quando a gente vende",
+  "Ninguém liga no seu número",
+  "Meta de venda: 15 dias (até 30)",
+  "Tudo o que acontece, no seu painel",
+  "CPF: 1 veículo por vez · CNPJ: quantos quiser",
 ] as const;
 
-/** Página de vendas para quem anuncia (Descobrir, 017). */
+/** Página de vendas para quem anuncia (Descobrir, 017; modelo da 025). */
 export default function MerchantDiscoverLanding() {
   return (
     <>
@@ -31,11 +30,11 @@ export default function MerchantDiscoverLanding() {
       <ProgramLanding
         example={<PlanCard />}
         c={{
-          eyebrow: "Pessoa física ou lojista",
-          title: "Anuncie seus veículos hoje, na vitrine da CajuGo",
-          lead: "Vai vender o seu carro ou tem uma revenda? Coloque seus veículos na internet com um catálogo só seu, apareça para quem procura na CajuGo e receba os interessados direto no WhatsApp.",
+          eyebrow: "Para quem quer vender",
+          title: "Quer vender seu veículo? A gente vende pra você.",
+          lead: "Você anuncia e a CajuGo cuida do resto: atende quem tem interesse, mostra o veículo, negocia e fecha. A meta é vender em 15 dias, e pode levar até 30. Não tem mensalidade: a gente só ganha quando vende.",
           primary: {
-            label: "Anunciar meus veículos",
+            label: "Quero anunciar",
             href: "/lojistas/cadastro",
           },
           signIn: {
@@ -43,70 +42,74 @@ export default function MerchantDiscoverLanding() {
             href: "/entrar?next=%2Fpainel",
           },
           highlights: [
-            { value: "R$ 100", label: "por mês, com tudo incluído" },
-            { value: "Ilimitado", label: "veículos com CNPJ" },
-            { value: "0%", label: "de comissão na venda" },
-            { value: "Sem fidelidade", label: "cancele quando quiser" },
+            { value: "R$ 0", label: "de mensalidade" },
+            { value: "Comissão", label: "só quando a venda sai" },
+            { value: "24 horas", label: "de Especialista CajuGo pra você" },
+            { value: "15 dias", label: "é a meta de venda (até 30)" },
           ],
           audience: [
             {
-              title: "Pessoa física",
-              text: "Vai vender o seu carro, moto ou outro veículo? Anuncie com o seu CPF.",
+              title: "Quem vai vender o próprio carro",
+              text: "Anuncie com o seu CPF e esqueça as ligações de curioso.",
             },
             {
-              title: "Lojistas e revendas",
-              text: "Revendas, garagens, locadoras e frotas de qualquer tamanho, com CNPJ e sem limite.",
+              title: "Lojas e revendas",
+              text: "Com CNPJ, anuncie quantos veículos quiser e deixe o atendimento com a gente.",
             },
             {
-              title: "Quem vende pelo WhatsApp",
-              text: "Troque a lista de fotos no celular por um catálogo organizado.",
+              title: "Quem tem medo de golpe",
+              text: "O comprador fala com um Especialista CajuGo, não com você. Seu número fica guardado.",
             },
           ],
           steps: [
             {
-              title: "Crie a sua conta",
-              text: "Nome, cidade, WhatsApp e o endereço do catálogo, em poucos minutos.",
+              title: "Crie sua conta",
+              text: "Leva poucos minutos.",
             },
             {
-              title: "Pague o primeiro mês por Pix",
-              text: "Envie o comprovante no painel: a equipe confere e o catálogo entra no ar.",
+              title: "Assine o contrato de exclusividade",
+              text: "Por 30 dias desde que o veículo entra na vitrine, quem vende é a CajuGo. Não vendeu? A exclusividade acaba.",
             },
             {
-              title: "Cadastre os veículos",
-              text: "Com fotos, ficha e referência FIPE. Os interessados chegam no seu WhatsApp.",
+              title: "Cadastre o veículo",
+              text: "A gente avalia, diz até quando espera vender e começa a atender os interessados.",
             },
           ],
           benefits: [
             {
-              title: "Catálogo com o seu nome",
-              text: "Um endereço só seu, com link e QR code para divulgar.",
+              title: "Venda com segurança",
+              text: "Quem negocia é gente contratada pela CajuGo. A gente tem um nome a zelar, e cuida dele em cada venda.",
             },
             {
-              title: "Vitrine CajuGo",
-              text: "Seus veículos também aparecem para quem procura na CajuGo.",
+              title: "Meta de 15 dias",
+              text: "A gente busca vender em 15 dias, e pode levar até 30, contados de quando o veículo entra na vitrine. É meta, não promessa: não vendeu em 30 dias, a exclusividade acaba.",
             },
             {
-              title: "Painel de leads",
-              text: "Veja quem se interessou, por qual veículo e de onde veio.",
+              title: "Especialista CajuGo, 24 horas",
+              text: "Você tem um especialista só seu e cada comprador tem o dele, a qualquer hora do dia.",
+            },
+            {
+              title: "Você vê tudo",
+              text: "Quantas pessoas se interessaram, quem foi ver o carro, as propostas que chegaram. Tudo no painel.",
             },
           ],
           faq: [
             {
+              q: "Quanto custa?",
+              a: "Para anunciar, nada. Quando a gente vende, cobra uma comissão sobre o valor da venda. Você vê quanto é antes de publicar.",
+            },
+            {
+              q: "Por que exclusividade?",
+              a: "Porque a gente vai trabalhar pela sua venda: anúncio, atendimento, visita e negociação. A exclusividade vale por 30 dias desde que o veículo entra na vitrine. Se a gente não vender nesse prazo, ela acaba e você fica livre.",
+            },
+            {
               q: "Preciso ter CNPJ?",
-              a: "Não. Pessoa física anuncia com CPF, 1 veículo por vez. Com CNPJ, os anúncios são ilimitados. O documento é pedido no pagamento, para a nota.",
-            },
-            {
-              q: "Posso cancelar quando quiser?",
-              a: "Sim, sem multa e sem fidelidade. O catálogo fica no ar até o fim do mês já pago.",
-            },
-            {
-              q: "Quantos veículos posso anunciar?",
-              a: "Com CNPJ, quantos quiser. Pessoa física anuncia 1 veículo por vez: vendeu, anuncia o próximo.",
+              a: "Não. Com CPF você anuncia um veículo por vez. Com CNPJ, quantos quiser.",
             },
           ],
           closing: {
-            title: "Anuncie seus veículos hoje",
-            text: "Crie a conta, pague o primeiro mês por Pix e cadastre os veículos.",
+            title: "Nome é a coisa mais valiosa que alguém pode ter.",
+            text: "Por isso a gente acompanha cada venda de perto. Crie sua conta e deixe a venda com a gente.",
           },
         }}
       />
@@ -115,7 +118,7 @@ export default function MerchantDiscoverLanding() {
   );
 }
 
-/** O plano, com o que vem incluído. */
+/** Quanto custa: sem mensalidade, comissão só na venda (025). */
 function PlanCard() {
   return (
     <section
@@ -124,19 +127,19 @@ function PlanCard() {
     >
       <div className="flex flex-col items-start gap-2">
         <h2 id="plano" className="text-[24px] font-extrabold">
-          Plano Catálogo
+          Quanto custa
         </h2>
         <p>
           <strong className="text-[40px] font-extrabold tracking-[-0.02em]">
-            R$ 100
+            R$ 0
           </strong>
-          <span className="text-text-2">/mês</span>
+          <span className="text-text-2"> de mensalidade</span>
         </p>
         <p className="text-sm text-text-2">
-          Sem fidelidade. Cancele quando quiser.
+          A gente só ganha quando vende o seu veículo.
         </p>
         <ButtonLink href="/lojistas/cadastro" className="mt-2">
-          Anunciar meus veículos
+          Quero anunciar
         </ButtonLink>
       </div>
       <ul className="grid gap-3 sm:grid-cols-2">

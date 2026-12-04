@@ -39,14 +39,13 @@ async function Form({ searchParams }: PageProps<"/lojistas/cadastro">) {
 
 /** Cadastro do lojista [5c] (1/2): conta + loja (STO-FR-003…007, 015). */
 const PANEL = {
-  eyebrow: "Pessoa física ou lojista",
-  title: "Anuncie seus veículos hoje, na vitrine da CajuGo",
+  eyebrow: "Para quem quer vender",
+  title: "Anuncie e deixe a venda com a gente",
   perks: [
-    "Catálogo com o seu nome ou o da sua loja, com link e QR code",
-    "Pessoa física: 1 veículo por vez. Lojista (CNPJ): sem limite",
-    "Seus veículos também na vitrine CajuGo",
-    "Interessados direto no seu WhatsApp",
-    "R$ 100/mês, sem comissão na venda e sem fidelidade",
+    "Sem mensalidade: a gente só ganha quando vende",
+    "Um Especialista CajuGo pra você e outro pra cada comprador, 24 horas",
+    "Meta de vender em 15 dias (pode levar até 30), com tudo no painel",
+    "CPF: 1 veículo por vez. CNPJ: quantos quiser",
   ],
 } as const;
 
@@ -59,32 +58,28 @@ export default function StoreSignupPage(
       <AuthLayout
         title="Criar conta de anunciante"
         progress={{
-          label: "1 de 2 · depois, o pagamento por Pix",
+          label: "1 de 2 · depois, o contrato de exclusividade",
           step: 1,
           total: 2,
         }}
         panel={PANEL}
         steps={[
-          "Crie a conta e escolha o endereço do catálogo",
-          "Pague o primeiro mês por Pix",
-          "Cadastre os veículos e receba os interessados no WhatsApp",
+          "Crie sua conta",
+          "Assine o contrato de exclusividade",
+          "Cadastre o veículo e deixe a venda com a gente",
         ]}
         faq={[
           {
-            q: "Tem fidelidade?",
-            a: "Não. Você cancela quando quiser, pelo painel.",
+            q: "Quanto custa?",
+            a: "Para anunciar, nada. Quando a gente vende, cobra uma comissão sobre o valor da venda. Você vê quanto é antes de publicar.",
+          },
+          {
+            q: "Por que exclusividade?",
+            a: "Porque a gente vai trabalhar pela sua venda. A exclusividade vale por 30 dias desde que o veículo entra na vitrine; se a gente não vender, ela acaba.",
           },
           {
             q: "Quantos veículos posso anunciar?",
-            a: "Quantos quiser: o Catálogo não limita o estoque.",
-          },
-          {
-            q: "Como eu pago?",
-            a: "Por Pix, com o comprovante enviado no painel. A equipe confere e o catálogo entra no ar.",
-          },
-          {
-            q: "A CajuGo cobra comissão na venda?",
-            a: "Não. A mensalidade é o único valor.",
+            a: "Com CPF, um por vez. Com CNPJ, quantos quiser.",
           },
         ]}
       >

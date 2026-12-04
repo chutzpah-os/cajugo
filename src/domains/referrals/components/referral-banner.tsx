@@ -1,3 +1,4 @@
+import { REFERRAL_FLAT_CENTS } from "../flat";
 import Link from "next/link";
 import { brl } from "@/platform/br/money";
 
@@ -25,10 +26,11 @@ export function ReferralBanner({ banner }: { banner: Banner | null }) {
           Caju Indica
         </span>
         <span className="text-sm font-bold">
-          Conhece uma loja de veículos? Ganhe {brlShort(banner.rewardCents)} por
-          mês
+          Conhece alguém que quer vender um veículo? Ganhe{" "}
+          {brlShort(REFERRAL_FLAT_CENTS)}
           <span className="font-normal text-on-dark-2">
-            , por até {banner.months} meses.
+            {" "}
+            por indicação que der certo.
           </span>
         </span>
       </span>

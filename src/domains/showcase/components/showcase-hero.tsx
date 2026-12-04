@@ -14,8 +14,8 @@ export function ShowcaseHero() {
           </span>
         </p>
         <p className="text-[15px] text-text-2 lg:text-[17px]">
-          Plataforma de anúncios de veículos das lojas da sua região, com
-          contato direto pelo WhatsApp.
+          Aqui quem negocia é a CajuGo: mais segurança pra quem compra, menos
+          trabalho pra quem vende.
         </p>
       </div>
       {/* eslint-disable-next-line @next/next/no-img-element -- ilustração estática (WebP de 62 KB), só no desktop */}

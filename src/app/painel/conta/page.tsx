@@ -98,9 +98,7 @@ async function Content({
               <div className="divide-y divide-line-2 border-t border-line-2">
                 <Disclosure title="Meu link" testId="referral-link">
                   <ReferralShare panel={referral[0]} />
-                  {referral[0].enabled && (
-                    <HowItWorks months={referral[0].months} />
-                  )}
+                  {referral[0].enabled && <HowItWorks />}
                 </Disclosure>
                 <Disclosure
                   title="Indicações"

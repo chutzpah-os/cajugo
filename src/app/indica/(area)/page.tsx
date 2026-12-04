@@ -74,7 +74,7 @@ async function Content({
           }))}
         />
       </section>
-      {panel.enabled && <HowItWorks months={panel.months} />}
+      {panel.enabled && <HowItWorks />}
     </section>
   );
 }

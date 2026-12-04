@@ -1,12 +1,12 @@
+import { REFERRAL_FLAT_CENTS } from "../flat";
 import Link from "next/link";
-import { brl } from "@/platform/br/money";
+import { brl, brlWhole } from "@/platform/br/money";
 import { Badge, type BadgeTone } from "@/ui/badge";
 import { ButtonLink } from "@/ui/button";
 import { CopyLine } from "@/ui/copy-line";
 import { EmptyState } from "@/ui/empty-state";
 import type { ReferralItem, ReferralPanel, ReferralStatus } from "../service";
 
-const pct = (bps: number) => `${(bps / 100).toLocaleString("pt-BR")}%`;
 const brDate = new Intl.DateTimeFormat("pt-BR", {
   timeZone: "America/Sao_Paulo",
 });
@@ -28,15 +28,15 @@ export function ReferralShare({ panel }: { panel: ReferralPanel }) {
         continuam valendo.
       </p>
     );
-  const message = `Coloque o estoque da sua loja online com o Catálogo CajuGo: ${panel.url}`;
+  const message = `Quer vender seu veículo? A CajuGo vende pra você, sem mensalidade: ${panel.url}`;
   return (
     <section className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4">
       <h2 className="text-[19px] leading-tight font-extrabold">
-        Ganhe {pct(panel.pctBps)} da mensalidade de cada loja indicada
+        Ganhe {brlWhole(REFERRAL_FLAT_CENTS)} por indicação que der certo
       </h2>
       <p className="text-sm text-text-2">
-        Por até {panel.months} meses, enquanto a loja continuar assinando.
-        Começa a contar no 1º pagamento dela.
+        Quando a CajuGo aprova o anunciante e o primeiro veículo dele entra na
+        vitrine. Uma vez por anunciante.
       </p>
       <CopyLine label="Seu código" value={panel.code} />
       <CopyLine label="Seu link" value={panel.url} />
@@ -52,18 +52,17 @@ export function ReferralShare({ panel }: { panel: ReferralPanel }) {
 }
 
 /** "Como funciona" do Caju Indica. */
-export function HowItWorks({ months }: { months: number }) {
+export function HowItWorks() {
   return (
     <section className="flex flex-col gap-2">
       <h2 className="text-[17px] font-extrabold">Como funciona</h2>
       <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm text-text-2">
-        <li>Envie o seu link para uma loja de veículos.</li>
-        <li>A loja cria o catálogo com o seu código.</li>
+        <li>Mande o seu link para quem quer vender um veículo.</li>
+        <li>A pessoa anuncia com o seu código.</li>
         <li>
-          A cada mensalidade paga por ela, nas {months} primeiras, você ganha a
-          recompensa.
+          Quando a CajuGo aprova e o primeiro veículo entra na vitrine, você
+          ganha {brlWhole(REFERRAL_FLAT_CENTS)}.
         </li>
-        <li>Indicamos só lojas; não existe indicação de vendedor.</li>
       </ol>
     </section>
   );

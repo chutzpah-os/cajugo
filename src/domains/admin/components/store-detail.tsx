@@ -1,3 +1,4 @@
+import { BackLink } from "@/ui/back-link";
 import { AccountManagerSelect } from "@/domains/desk/components/account-manager-select";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -71,12 +72,7 @@ export function StoreDetailView({
 
   return (
     <div className="flex flex-col gap-4 py-6 lg:pt-2">
-      <Link
-        href="/admin/lojas"
-        className="flex min-h-11 items-center text-sm font-semibold text-text-2"
-      >
-        ← Lojas
-      </Link>
+      <BackLink href="/admin/lojas" label="Lojas" />
       <header data-header className="flex items-center gap-3">
         <Initials name={store.name} />
         <div className="flex min-w-0 flex-col gap-1">

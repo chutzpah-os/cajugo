@@ -2,7 +2,6 @@ import { SiteFooter } from "@/ui/site-footer";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/domains/auth/components/site-header";
 import { cachedLanding } from "@/domains/referrals/current";
-import { brl } from "@/platform/br/money";
 import { ButtonLink } from "@/ui/button";
 
 /** Rota bloqueante: o código não gerado no build é lido sem `<Suspense>`. */
@@ -15,17 +14,17 @@ export function generateStaticParams() {
 
 /** Página pessoal de quem indica: fora da busca (IND-FR-003). */
 export const metadata: Metadata = {
-  title: "Indicação para o Catálogo CajuGo",
+  title: "Indicação para anunciar na CajuGo",
   description:
-    "Coloque o estoque da sua loja online com o Catálogo CajuGo: catálogo próprio, vitrine CajuGo e leads no WhatsApp.",
+    "Você anuncia e a CajuGo vende, sem mensalidade. A gente só ganha quando a venda sai.",
   robots: { index: false, follow: true },
 };
 
 const PLAN = [
-  "Catálogo com o nome da sua loja",
-  "Vitrine CajuGo para quem procura carro",
-  "Leads direto no seu WhatsApp",
-  "Sem fidelidade",
+  "Sem mensalidade",
+  "Quem atende os interessados é a nossa equipe",
+  "Comissão só quando a gente vende",
+  "Meta de vender em 15 dias (até 30)",
 ];
 
 /** Landing do link de indicação [8c] (IND-FR-003). */
@@ -47,13 +46,16 @@ export default async function ReferralLanding({
           </p>
         )}
         <h1 className="text-[26px] leading-tight font-extrabold tracking-[-0.02em]">
-          Seu estoque online hoje, com o nome da sua loja
+          Quer vender seu veículo? A gente vende pra você.
         </h1>
         <section className="flex flex-col gap-3 rounded-card border border-line bg-surface p-5">
-          <p className="text-sm font-bold text-text-2">Plano Catálogo</p>
+          <p className="text-sm font-bold text-text-2">Como funciona</p>
           <p className="text-[30px] font-extrabold">
-            {brl(view.membershipCents)}
-            <span className="text-base font-semibold text-text-2">/mês</span>
+            R$ 0
+            <span className="text-base font-semibold text-text-2">
+              {" "}
+              de mensalidade
+            </span>
           </p>
           <ul className="flex flex-col gap-1 text-sm text-text-2">
             {PLAN.map((item) => (

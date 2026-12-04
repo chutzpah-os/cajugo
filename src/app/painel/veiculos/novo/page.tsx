@@ -5,6 +5,7 @@ import { requireStorePage } from "@/domains/auth/guards";
 import { cloudName } from "@/platform/cloudinary/cloudinary";
 import { vehicleDefaults } from "@/domains/stores/service";
 import { VehicleEditor } from "@/domains/vehicles/components/vehicle-editor";
+import { draftCommission } from "@/domains/commission/service";
 import { getDb } from "@/platform/db/client";
 
 export const metadata: Metadata = { title: "Novo veículo | CajuGo" };
@@ -18,9 +19,11 @@ async function Content() {
   const defaults = session.storeId
     ? await vehicleDefaults(getDb(), session.storeId)
     : undefined;
+  const commission = await draftCommission({ db: getDb() }, session, null);
   return (
     <VehicleEditor
       title="Novo veículo"
+      commission={commission}
       initial={null}
       defaults={defaults}
       cloudName={cloudName()}

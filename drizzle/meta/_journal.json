@@ -218,6 +218,13 @@
       "when": 1796102689394,
       "tag": "0030_cajugo_sales",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796352066657,
+      "tag": "0031_cajugo_commission",
+      "breakpoints": true
     }
   ]
 }

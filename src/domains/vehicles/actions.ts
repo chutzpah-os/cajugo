@@ -144,9 +144,12 @@ async function run(
   }
 }
 
-export async function publishAction(vehicleId: string): Promise<Done> {
+export async function publishAction(
+  vehicleId: string,
+  acceptCommission = false,
+): Promise<Done> {
   return run(vehicleId, async () =>
-    publish(deps(), await currentSession(), vehicleId),
+    publish(deps(), await currentSession(), vehicleId, { acceptCommission }),
   );
 }
 export async function setShareAction(
