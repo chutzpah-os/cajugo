@@ -4,7 +4,8 @@ import { personWith, storeOwner } from "@/domains/billing/testing/fixtures";
 import { car, liveStore } from "@/domains/showcase/testing/fixtures";
 import { searchShowcase } from "@/domains/showcase/service";
 import { parseFilters } from "@/domains/showcase/filters";
-import { activityLog, stores, vehicles } from "@/platform/db/schema";
+import { activityLog, leads, stores, vehicles } from "@/platform/db/schema";
+import { addDeskNote } from "@/domains/desk/service";
 import { createTestDb } from "@/platform/db/testing/test-db";
 import {
   acceptContract,
@@ -14,6 +15,7 @@ import {
   contractStatus,
   rejectStore,
   listingAlerts,
+  saleProgress,
   rejectVehicle,
   setForecast,
   vehicleForecast,
@@ -223,5 +225,55 @@ describe("anúncio com exclusividade (025)", () => {
     });
     const f = await vehicleForecast(t.db, none.id);
     expect(f.history.map((h) => h.reason)).toEqual(["Avaliado"]);
+  });
+
+  it("[EXC-FR-008] [EXC-SEC-003] o anunciante vê a previsão, os interessados numerados e só as atualizações para ele, sem dados do interessado", async () => {
+    const vera = await personWith(t.db, "sales");
+    const a = await liveStore(t.db, "loja-a", {
+      accountManagerId: vera.userId,
+    });
+    const b = await liveStore(t.db, "loja-b");
+    const v = await car(t.db, a.storeId, {
+      saleForecastAt: new Date(NOW.getTime() + 15 * DAY),
+      exclusiveUntil: new Date(NOW.getTime() + 30 * DAY),
+    });
+    const [lead] = await t.db
+      .insert(leads)
+      .values({
+        storeId: a.storeId,
+        vehicleId: v.id,
+        channel: "form",
+        origin: "cajugo",
+        status: "negotiating",
+        name: "Carla Souza",
+        phone: "5579998765432",
+        assignedTo: vera.userId,
+      })
+      .returning();
+    await addDeskNote(deps(), vera, {
+      leadId: lead.id,
+      body: "Visita marcada sábado às 10h",
+      forAdvertiser: true,
+    });
+    await addDeskNote(deps(), vera, {
+      leadId: lead.id,
+      body: "Carla quer financiar",
+    });
+
+    const p = await saleProgress(deps(), a, v.id);
+
+    expect(p.interested).toEqual([
+      expect.objectContaining({
+        number: 1,
+        stageLabel: "Visita ou proposta",
+        updates: [
+          expect.objectContaining({ body: "Visita marcada sábado às 10h" }),
+        ],
+      }),
+    ]);
+    expect(JSON.stringify(p)).not.toMatch(/Carla|5579998765432|financiar/);
+    await expect(saleProgress(deps(), b, v.id)).rejects.toMatchObject({
+      status: 404,
+    });
   });
 });

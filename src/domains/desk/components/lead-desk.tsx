@@ -51,6 +51,7 @@ export function LeadDesk({ lead }: { lead: DeskLead }) {
   const [note, setNote] = useState("");
   const [price, setPrice] = useState("");
   const [body, setBody] = useState("");
+  const [forAdvertiser, setForAdvertiser] = useState(false);
   const errors = result?.errors ?? {};
 
   const transfer = lead.can.transfer ? (
@@ -108,8 +109,13 @@ export function LeadDesk({ lead }: { lead: DeskLead }) {
 
   async function addNote(e: FormEvent) {
     e.preventDefault();
-    const r = await submit(() => addDeskNoteAction({ leadId: lead.id, body }));
-    if (r.ok) setBody("");
+    const r = await submit(() =>
+      addDeskNoteAction({ leadId: lead.id, body, forAdvertiser }),
+    );
+    if (r.ok) {
+      setBody("");
+      setForAdvertiser(false);
+    }
   }
 
   return (
@@ -207,6 +213,15 @@ export function LeadDesk({ lead }: { lead: DeskLead }) {
             onChange={(e) => setBody(e.target.value)}
             error={errors.body}
           />
+          <label className="flex min-h-11 items-start gap-3 text-sm">
+            <input
+              type="checkbox"
+              checked={forAdvertiser}
+              onChange={(e) => setForAdvertiser(e.target.checked)}
+              className="mt-0.5 size-5 flex-none accent-caju"
+            />
+            Mostrar ao anunciante (sem nome nem contato do interessado)
+          </label>
           <Button type="submit" variant="ghost" disabled={busy || !body.trim()}>
             Salvar anotação
           </Button>

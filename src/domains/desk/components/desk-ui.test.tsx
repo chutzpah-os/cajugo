@@ -54,6 +54,8 @@ const lead = (over: Partial<DeskLead> = {}): DeskLead => ({
     title: "Fiat ARGO",
     priceCents: 7_000_000,
     status: "published",
+    forecastAt: new Date("2026-12-19T12:00:00Z"),
+    exclusiveUntil: new Date("2027-01-03T12:00:00Z"),
   },
   assigned: { id: "u1", name: "Vera" },
   events: [],

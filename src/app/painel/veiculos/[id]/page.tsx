@@ -23,6 +23,8 @@ import { brl } from "@/platform/br/money";
 import { cloudName } from "@/platform/cloudinary/cloudinary";
 import { IMAGE_WIDTHS, imageUrlFor } from "@/platform/cloudinary/urls";
 import { vehicleCommission } from "@/domains/commission/service";
+import { SaleProgressView } from "@/domains/listing/components/sale-progress";
+import { saleProgress } from "@/domains/listing/service";
 import { getDb } from "@/platform/db/client";
 import { AppError } from "@/platform/http/errors";
 import { Badge } from "@/ui/badge";
@@ -73,6 +75,8 @@ async function Content({
           sellerId: null,
         })
       : null;
+  // Andamento da venda (025, EXC-FR-008): previsão, exclusividade e interessados.
+  const progress = await saleProgress({ db: getDb() }, session, v.vehicleId);
   // Comissão CajuGo do veículo (022, COM-FR-004): a aceita ou a que vale agora.
   const commission = await vehicleCommission(
     { db: getDb() },
@@ -156,6 +160,7 @@ async function Content({
         </section>
       )}
 
+      <SaleProgressView progress={progress} />
       <PerformanceBlock {...performance} daysOnAir={v.daysOnAir} />
 
       {editable && (

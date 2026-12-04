@@ -37,6 +37,8 @@ export const noteSchema = z
       .trim()
       .min(1, "Escreva a anotação.")
       .max(1000, "Use até 1.000 caracteres."),
+    /** Atualização para o anunciante (025, EXC-FR-009); o padrão é interna. */
+    forAdvertiser: z.boolean().optional(),
   })
   .strict();
 

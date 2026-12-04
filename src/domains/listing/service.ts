@@ -5,11 +5,14 @@ import { brandName } from "@/domains/fipe/service";
 import { getSettings } from "@/domains/settings/service";
 import { LIVE_STATUSES } from "@/domains/stores/service";
 import {
+  leadEvents,
+  leads,
   profiles,
   stores,
   vehicleForecasts,
   vehicles,
 } from "@/platform/db/schema";
+import { STATUS_LABEL } from "@/domains/leads/status";
 import type { Db } from "@/platform/db/types";
 import { logActivity } from "@/platform/http/activity-log";
 import { AppError, fieldErrorsFromZod } from "@/platform/http/errors";
@@ -505,5 +508,87 @@ export async function vehicleForecast(
     forecastAt: v?.forecastAt ?? null,
     exclusiveUntil: v?.exclusiveUntil ?? null,
     history,
+  };
+}
+
+export type SaleProgress = {
+  forecastAt: Date | null;
+  exclusiveUntil: Date | null;
+  approved: boolean;
+  forecastHistory: {
+    forecastAt: Date;
+    reason: string | null;
+    createdAt: Date;
+  }[];
+  interested: {
+    number: number;
+    stageLabel: string;
+    updatedAt: Date;
+    updates: { body: string; createdAt: Date }[];
+  }[];
+};
+
+/**
+ * Andamento da venda para o anunciante (025, EXC-FR-008, EXC-SEC-003): previsão,
+ * exclusividade, os interessados numerados com a etapa e as atualizações que a equipe
+ * escolheu mostrar. Nunca o nome nem o contato do interessado. Veículo de outra loja: 404.
+ */
+export async function saleProgress(
+  deps: ListingDeps,
+  session: Session | null,
+  vehicleId: string,
+): Promise<SaleProgress> {
+  const s = authorizeTo(session, "vehicles.manage");
+  if (!s.storeId) throw AppError.forbidden();
+  const [v] = await deps.db
+    .select({
+      id: vehicles.id,
+      approvedAt: vehicles.approvedAt,
+    })
+    .from(vehicles)
+    .where(and(eq(vehicles.id, vehicleId), eq(vehicles.storeId, s.storeId)));
+  if (!v) throw AppError.notFound();
+  const forecast = await vehicleForecast(deps.db, v.id);
+  const rows = await deps.db
+    .select({
+      id: leads.id,
+      status: leads.status,
+      updatedAt: leads.updatedAt,
+    })
+    .from(leads)
+    .where(and(eq(leads.vehicleId, v.id), eq(leads.storeId, s.storeId)))
+    .orderBy(asc(leads.createdAt));
+  const updates = rows.length
+    ? await deps.db
+        .select({
+          leadId: leadEvents.leadId,
+          body: leadEvents.body,
+          createdAt: leadEvents.createdAt,
+        })
+        .from(leadEvents)
+        .where(
+          and(
+            inArray(
+              leadEvents.leadId,
+              rows.map((r) => r.id),
+            ),
+            eq(leadEvents.forAdvertiser, true),
+          ),
+        )
+        .orderBy(asc(leadEvents.createdAt))
+    : [];
+  return {
+    forecastAt: forecast.forecastAt,
+    exclusiveUntil: forecast.exclusiveUntil,
+    approved: !!v.approvedAt,
+    forecastHistory: forecast.history,
+    interested: rows.map((r, i) => ({
+      number: i + 1,
+      stageLabel: STATUS_LABEL[r.status],
+      updatedAt: r.updatedAt,
+      updates: updates
+        .filter((u) => u.leadId === r.id && u.body)
+        .map((u) => ({ body: u.body!, createdAt: u.createdAt })),
+    })),
   };
 }

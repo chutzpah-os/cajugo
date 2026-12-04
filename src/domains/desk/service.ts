@@ -244,12 +244,17 @@ export type DeskLead = {
     title: string;
     priceCents: number | null;
     status: string;
+    /** Previsão de venda e fim da exclusividade (025, EXC-FR-010). */
+    forecastAt: Date | null;
+    exclusiveUntil: Date | null;
   };
   assigned: { id: string; name: string } | null;
   events: {
     id: string;
     kind: "stage" | "note" | "assign";
     text: string;
+    /** Mostrada ao anunciante no andamento da venda (025). */
+    forAdvertiser: boolean;
     authorName: string | null;
     createdAt: Date;
   }[];
@@ -284,6 +289,8 @@ export async function deskLead(
       priceCents: vehicles.priceCents,
       vehicleStatus: vehicles.status,
       saleId: vehicles.saleId,
+      forecastAt: vehicles.saleForecastAt,
+      exclusiveUntil: vehicles.exclusiveUntil,
       storeName: stores.name,
       storeWhatsapp: stores.whatsapp,
       ownerName: profiles.name,
@@ -300,6 +307,7 @@ export async function deskLead(
       kind: leadEvents.kind,
       stage: leadEvents.stage,
       body: leadEvents.body,
+      forAdvertiser: leadEvents.forAdvertiser,
       authorName: author.name,
       createdAt: leadEvents.createdAt,
     })
@@ -355,6 +363,8 @@ export async function deskLead(
       title,
       priceCents: ctx.priceCents,
       status: ctx.vehicleStatus,
+      forecastAt: ctx.forecastAt,
+      exclusiveUntil: ctx.exclusiveUntil,
     },
     assigned: assignee ?? null,
     events: events.map((e) => ({
@@ -365,6 +375,7 @@ export async function deskLead(
           ? `${STAGE_LABEL[e.stage]}${e.body ? `: ${e.body}` : ""}`
           : (e.body ?? ""),
       authorName: e.authorName,
+      forAdvertiser: e.forAdvertiser,
       createdAt: e.createdAt,
     })),
     sale: sale
@@ -426,6 +437,7 @@ async function addEvent(
     kind: "stage" | "note" | "assign";
     stage?: LeadStatus;
     body?: string | null;
+    forAdvertiser?: boolean;
   },
   now: Date,
 ) {
@@ -435,6 +447,7 @@ async function addEvent(
     kind: e.kind,
     stage: e.stage ?? null,
     body: e.body ?? null,
+    forAdvertiser: e.forAdvertiser ?? false,
     createdAt: now,
   });
 }
@@ -550,12 +563,16 @@ export async function addDeskNote(
   input: unknown,
 ): Promise<void> {
   const s = authorizeTo(session, "leads.handle");
-  const { leadId, body } = parse(noteSchema, input);
+  const { leadId, body, forAdvertiser } = parse(noteSchema, input);
   const now = clock(deps);
   await deps.db.transaction(async (tx) => {
     const lead = await visibleLead(tx, s, leadId);
     assertHandler(s, lead);
-    await addEvent(tx, { leadId, authorId: s.userId, kind: "note", body }, now);
+    await addEvent(
+      tx,
+      { leadId, authorId: s.userId, kind: "note", body, forAdvertiser },
+      now,
+    );
   });
 }
 

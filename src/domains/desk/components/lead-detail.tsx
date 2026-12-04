@@ -4,6 +4,7 @@ import { Badge } from "@/ui/badge";
 import { ButtonLink } from "@/ui/button";
 import { SectionCard } from "@/ui/section-card";
 import type { DeskLead } from "../service";
+import { ForecastForm } from "@/domains/listing/components/forecast-form";
 import { LeadDesk } from "./lead-desk";
 import { STAGE_TONE } from "./queue-view";
 
@@ -80,6 +81,13 @@ export function LeadDetail({ lead, now }: { lead: DeskLead; now: Date }) {
             <p className="text-sm text-text-2">
               {lead.advertiser.name} · {lead.advertiser.ownerName}
             </p>
+            {lead.can.note && lead.vehicle.status === "published" && (
+              <ForecastForm
+                vehicleId={lead.vehicle.id}
+                forecastAt={lead.vehicle.forecastAt}
+                exclusiveUntil={lead.vehicle.exclusiveUntil}
+              />
+            )}
             {lead.sale && (
               <p className="text-sm font-semibold text-ok">
                 Vendido por {brlWhole(lead.sale.finalPriceCents)}
@@ -103,7 +111,14 @@ export function LeadDetail({ lead, now }: { lead: DeskLead; now: Date }) {
             <ol className="flex flex-col gap-3" data-testid="desk-history">
               {lead.events.map((e) => (
                 <li key={e.id} className="flex flex-col gap-0.5">
-                  <span className="text-[15px]">{e.text}</span>
+                  <span className="text-[15px]">
+                    {e.text}
+                    {e.forAdvertiser && (
+                      <span className="ml-2 text-xs font-bold text-caju-ink">
+                        · o anunciante vê
+                      </span>
+                    )}
+                  </span>
                   <span className="text-xs text-text-3">
                     {e.authorName ?? "CajuGo"} · {dateTime.format(e.createdAt)}
                   </span>

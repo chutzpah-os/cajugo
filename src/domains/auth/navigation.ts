@@ -74,6 +74,7 @@ export const AREA_NAV: Partial<Record<Area, AreaNavItem[]>> = {
       permission: "approvals.manage",
     },
     { href: "/admin/lojas", label: "Lojas", mobile: true },
+    { href: "/admin/comissao", label: "Comissão" },
     {
       href: "/admin/assinaturas",
       label: "Assinaturas",
