@@ -22,7 +22,8 @@ const SHEETS: Record<
 > = {
   sold: {
     title: "Marcar como vendido?",
-    text: "Sai do seu catálogo e da vitrine CajuGo na hora. Dá para desfazer em até 7 dias.",
+    // Exclusividade (025, D3, EXC-FR-005): vender por conta própria no prazo gera comissão.
+    text: "Sai do seu catálogo e da vitrine CajuGo na hora. Se o veículo ainda está no prazo de exclusividade com a CajuGo, a comissão é devida mesmo vendendo por conta própria. Dá para desfazer em até 7 dias.",
     confirm: "Marcar como vendido",
     kind: "sold",
   },

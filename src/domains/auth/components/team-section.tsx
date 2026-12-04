@@ -1,5 +1,7 @@
 "use client";
 
+import { SelectField } from "@/ui/select-field";
+
 import { useRouter } from "next/navigation";
 import { useActionState, useState } from "react";
 import { Badge } from "@/ui/badge";
@@ -140,6 +142,19 @@ function InviteForm() {
         </div>
         {errors.role && <p className="text-sm text-caju-deep">{errors.role}</p>}
       </fieldset>
+      <SelectField
+        id="team-employment"
+        name="employment"
+        label="Vínculo (só para vendedor interno)"
+        placeholder="Escolha"
+        options={[
+          ["clt", "CLT"],
+          ["cpf", "Autônomo (CPF)"],
+          ["pj", "PJ"],
+        ]}
+        defaultValue=""
+        error={errors.employment}
+      />
       {state?.message && (
         <p role="alert" className="text-sm text-caju-deep">
           {state.message}
@@ -184,7 +199,10 @@ export function TeamSection({
                 {m.name}
                 {m.isSelf && " (você)"}
               </span>
-              <span className="truncate text-xs text-text-2">{m.email}</span>
+              <span className="truncate text-xs text-text-2">
+                {m.email}
+                {m.employmentLabel && ` · ${m.employmentLabel}`}
+              </span>
             </div>
             <Badge tone={m.role === "admin" ? "caju" : "neutral"} size="sm">
               {m.roleLabel}

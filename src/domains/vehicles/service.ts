@@ -7,6 +7,7 @@ import {
   ilike,
   inArray,
   isNotNull,
+  isNull,
   lt,
   ne,
   or,
@@ -48,7 +49,11 @@ import { logActivity } from "@/platform/http/activity-log";
 import { PHOTO_REQUIRED, PUBLISH_REQUIRED } from "./publish-rules";
 import { draftSchema } from "./schemas";
 import { termsForVehicle } from "@/domains/commission/service";
-import { termsText } from "@/domains/commission/rules";
+import {
+  commissionCents,
+  termsText,
+  type Terms,
+} from "@/domains/commission/rules";
 
 /**
  * Veículos da loja (spec 005). `storeId` sempre da sessão; veículo de outra loja
@@ -793,6 +798,13 @@ async function transition(
     blocked?: (v: typeof vehicles.$inferSelect) => string | null;
     /** Volta o veículo ao ar: confere o limite da pessoa física (ADV-FR-001). */
     backOnAir?: boolean;
+    /** Passo extra na mesma transação, depois da troca (ex.: comissão, 025). */
+    after?: (
+      tx: Db,
+      v: typeof vehicles.$inferSelect,
+      now: Date,
+      userId: string,
+    ) => Promise<void>;
   },
 ): Promise<void> {
   const { userId, storeId, vehicle } = await ownVehicle(
@@ -819,6 +831,7 @@ async function transition(
       .update(vehicles)
       .set({ ...rule.set(v, now), updatedAt: now })
       .where(eq(vehicles.id, v.id));
+    if (rule.after) await rule.after(tx, v, now, userId);
     await logActivity(tx, {
       userId,
       action: rule.action,
@@ -846,6 +859,27 @@ export async function markSold(
       shareBeforeSale: v.shareOnCajugo,
       shareOnCajugo: false,
     }),
+    // Vendido pelo anunciante durante a exclusividade (025, D3, EXC-FR-005): a
+    // comissão da CajuGo é devida, sobre o preço anunciado e na regra aceita.
+    after: async (tx, v, now, userId) => {
+      if (!v.approvedAt || !v.exclusiveUntil || v.exclusiveUntil <= now) return;
+      const terms =
+        (v.commissionTerms as Terms | null) ?? (await termsForVehicle(tx, v));
+      const price = v.priceCents ?? 0;
+      await tx.insert(sales).values({
+        vehicleId: v.id,
+        storeId: v.storeId,
+        finalPriceCents: price,
+        attribution: "store",
+        confirmedBy: userId,
+        feeBps: terms.pctBps,
+        feeCents: commissionCents(terms, price),
+        cajugoStatus: "to_pay",
+        cajugoTerms: terms,
+        cajugoConfirmedAt: now,
+        createdAt: now,
+      });
+    },
     action: "vehicle.sold",
     conflict: "Só um veículo publicado pode ser marcado como vendido.",
   });
@@ -864,6 +898,28 @@ export const undoSold = (
     blocked: (v) => (v.saleId ? "Desfaça pela venda da Rede Caju." : null),
     set: reopened,
     backOnAir: true,
+    // Desfazer cancela a comissão da venda por conta própria, se ainda não foi paga.
+    after: async (tx, v, now) => {
+      const [own] = await tx
+        .select({ id: sales.id, status: sales.cajugoStatus })
+        .from(sales)
+        .where(
+          and(
+            eq(sales.vehicleId, v.id),
+            eq(sales.attribution, "store"),
+            isNull(sales.canceledAt),
+          ),
+        );
+      if (!own) return;
+      if (own.status === "paid")
+        throw AppError.conflict(
+          "A comissão desta venda já foi paga. Fale com a CajuGo.",
+        );
+      await tx
+        .update(sales)
+        .set({ canceledAt: now, cajugoStatus: "canceled" })
+        .where(eq(sales.id, own.id));
+    },
     action: "vehicle.sale_undone",
     conflict: UNDO_TOO_LATE,
   });

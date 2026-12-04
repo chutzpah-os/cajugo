@@ -128,13 +128,14 @@ describe("Equipe CajuGo [4c] (012b)", () => {
       removeTeamMember(deps(), support, { profileId: support.userId }),
     ).rejects.toMatchObject({ status: 403 });
   });
-  it("[ATD-FR-002] convidar vendedor interno; desligado, os atendimentos abertos e a carteira voltam para a fila geral", async () => {
+  it("[ATD-FR-002] [EXC-FR-007] convidar vendedor interno com o vínculo; desligado, os atendimentos abertos e a carteira voltam para a fila geral", async () => {
     // Arrange
     const admin = await personWith(t.db, "admin");
     const { profileId } = await inviteTeamMember(deps(), admin, {
       name: "Vera",
       email: "vera@cajugo.com",
       role: "sales",
+      employment: "clt",
     });
     const store = await liveStore(t.db, "loja-a", {
       accountManagerId: profileId,
@@ -154,7 +155,11 @@ describe("Equipe CajuGo [4c] (012b)", () => {
       .returning();
     const [sold] = await t.db.insert(leads).values(lead("sold")).returning();
     expect((await teamView(deps(), admin)).members).toContainEqual(
-      expect.objectContaining({ name: "Vera", roleLabel: "Vendedor interno" }),
+      expect.objectContaining({
+        name: "Vera",
+        roleLabel: "Vendedor interno",
+        employmentLabel: "CLT",
+      }),
     );
 
     // Act
@@ -176,5 +181,18 @@ describe("Equipe CajuGo [4c] (012b)", () => {
       .from(profiles)
       .where(eq(profiles.id, profileId));
     expect(p.roles).toEqual([]);
+  });
+
+  it("[EXC-FR-007] vendedor interno sem vínculo é recusado no campo", async () => {
+    const admin = await personWith(t.db, "admin");
+
+    const error = await inviteTeamMember(deps(), admin, {
+      name: "Sem Vínculo",
+      email: "sv@cajugo.com",
+      role: "sales",
+    }).catch((e) => e);
+
+    expect(error).toMatchObject({ status: 422 });
+    expect(error.errors[0].field).toBe("employment");
   });
 });

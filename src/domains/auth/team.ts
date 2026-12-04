@@ -17,6 +17,8 @@ export type TeamMember = {
   email: string;
   role: TeamRole;
   roleLabel: string;
+  /** Vínculo do vendedor interno: CLT, autônomo (CPF) ou PJ (025, EXC-FR-007). */
+  employmentLabel: string | null;
   isSelf: boolean;
   canRemove: boolean;
 };
@@ -43,6 +45,7 @@ export async function teamView(
       name: profiles.name,
       email: profiles.email,
       roles: profiles.roles,
+      employment: profiles.employment,
     })
     .from(profiles)
     .where(arrayOverlaps(profiles.roles, [...TEAM_ROLES]))
@@ -59,12 +62,19 @@ export async function teamView(
         email: r.email,
         role,
         roleLabel: ROLE_BADGE[role],
+        employmentLabel: r.employment ? EMPLOYMENT_LABEL[r.employment] : null,
         isSelf,
         canRemove: canManage && !isSelf && !(role === "admin" && admins <= 1),
       };
     }),
   };
 }
+
+export const EMPLOYMENT_LABEL = {
+  clt: "CLT",
+  cpf: "Autônomo (CPF)",
+  pj: "PJ",
+} as const;
 
 const inviteSchema = z
   .object({
@@ -78,8 +88,13 @@ const inviteSchema = z
     role: z.enum(["admin", "support", "sales"], {
       error: "Escolha Admin, Suporte ou Vendedor interno.",
     }),
+    employment: z.enum(["clt", "cpf", "pj"]).optional(),
   })
-  .strict();
+  .strict()
+  .refine((v) => v.role !== "sales" || !!v.employment, {
+    path: ["employment"],
+    message: "Informe o vínculo do vendedor interno.",
+  });
 
 const emailError = (message: string) =>
   AppError.validation([{ field: "email", code: "account_exists", message }]);
@@ -99,7 +114,7 @@ export async function inviteTeamMember(
   const parsed = inviteSchema.safeParse(input);
   if (!parsed.success)
     throw AppError.validation(fieldErrorsFromZod(parsed.error));
-  const { name, email, role } = parsed.data;
+  const { name, email, role, employment } = parsed.data;
   const now = deps.now?.() ?? new Date();
 
   const [existing] = await deps.db
@@ -130,6 +145,7 @@ export async function inviteTeamMember(
         email,
         mustChangePassword: true,
         tempPasswordExpiresAt: new Date(now.getTime() + DAY_MS),
+        employment: role === "sales" ? employment : null,
       });
       await grantRole(tx, user.id, role, "admin");
       await logInvite(tx, admin.userId, user.id, role);

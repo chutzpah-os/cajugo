@@ -9,6 +9,6 @@ spec: 025
 - [x] **T004** Textos novos. · _EXC-FR-006_
 - [x] **T005** Previsão de venda e itens da fila. · _EXC-FR-010, 011_
 - [x] **T006** Andamento da venda para o anunciante e anotação para o anunciante. · _EXC-FR-008, 009, EXC-SEC-003, 004_
-- [ ] **T007** Vendido pelo anunciante com o veículo no ar gera comissão; vínculo do vendedor interno. · _EXC-FR-005, 007_
+- [x] **T007** Vendido pelo anunciante com o veículo no ar gera comissão; vínculo do vendedor interno. · _EXC-FR-005, 007_
 - [ ] **T009** Aprovação da loja e dos veículos (um a um ou em lote) e o status no painel. · _EXC-FR-012, 013, 014_
 - [ ] **T008** e2e e verificação. · _—_

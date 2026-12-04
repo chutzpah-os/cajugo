@@ -250,6 +250,9 @@ export async function inviteTeamMemberAction(
         name: String(form.get("name") ?? ""),
         email,
         role: String(form.get("role") ?? ""),
+        ...(form.get("employment")
+          ? { employment: String(form.get("employment")) }
+          : {}),
       },
     );
     return { ok: true, password: temporaryPassword, email, errors: {} };
