@@ -8,8 +8,8 @@ Já no ar antes deste plano: faixa de tipos, páginas `/motos` etc., Buscar · V
 
 ## Fundação
 - [x] **T001** Migration `0034`: enum `vehicle_type`, `vehicles.type` e colunas da ficha, índice `vehicles_status_type_rank`; teste de migration (lojas e veículos existentes viram Carro). · _TIP-FR-001, TIP-FR-002_
-- [ ] **T002** `type-specs.ts`: campos, campo principal, fonte da marca, uso de horas e filtros por tipo; testes unitários. · _TIP-FR-004, TIP-FR-005, TIP-FR-015_
-- [ ] **T003** `catalog-brands.ts`: marcas e modelos sem FIPE e `POPULAR_BRANDS` por tipo, na ordem dos anexos; testes. · _TIP-FR-005, TIP-FR-019_
+- [x] **T002** `type-specs.ts`: campos, campo principal, fonte da marca, uso de horas e filtros por tipo; testes unitários. · _TIP-FR-004, TIP-FR-005, TIP-FR-015_
+- [x] **T003** `catalog-brands.ts`: marcas e modelos sem FIPE e `POPULAR_BRANDS` por tipo, na ordem dos anexos; testes. · _TIP-FR-005, TIP-FR-019_
 
 ## Loja
 - [x] **T004** ~~(removida por D-ANUNCIANTE, 2026-12-04)~~ "O que você vende" em Minha loja [3b]: `updateStoreTypes` (`store.edit`, mínimo 1), caixas na tela; loja B e usuário da loja recusados. · _TIP-FR-002, TIP-SEC-001, TIP-SEC-002_
@@ -32,7 +32,7 @@ Já no ar antes deste plano: faixa de tipos, páginas `/motos` etc., Buscar · V
 ## Tipos novos (2026-11-29)
 - [x] **T018** Ilustrações novas dos 12 tipos atuais (SVG de `imgs/new` → `public/tipos/*.webp`). · _TIP-FR-023_
 - [x] **T019** Faixa, filtros e páginas com SUV e utilitário, Minivan, Triciclo e ciclomotor, Bicicleta elétrica e Carretas e reboques (ordem nova, títulos, ilustrações, `/implementos` → 308 `/carretas`). · _TIP-FR-022_
-- [ ] **T021** Os tipos novos no banco e no cadastro: enum, `TYPE_SPECS` e a ficha da bicicleta elétrica (com a T001/T002). · _TIP-FR-022_
+- [x] **T021** Os tipos novos no banco e no cadastro: enum, `TYPE_SPECS` e a ficha da bicicleta elétrica (com a T001/T002). · _TIP-FR-022_
 
 ## Fechamento
 - [ ] **T016** e2e (Minha loja com Moto, cadastrar e publicar moto, filtrar Moto) em 390 e 1280 px; comparação com o design. · _TIP-NFR-001_
