@@ -46,7 +46,7 @@ async function signUpStore(page: Page, stamp: string) {
   await expect(page.locator("#slug-status")).toHaveText("Disponível");
   await page.getByRole("combobox", { name: "Cidade" }).fill("Aracaj");
   await page.getByRole("option", { name: /Aracaju\/SE/ }).click();
-  await page.getByLabel("WhatsApp da loja").fill("(79) 99876-5432");
+  await page.getByLabel("Seu WhatsApp").fill("(79) 99876-5432");
   await page.getByLabel("Seu nome").fill("Pix E2E");
   await page.getByLabel("E-mail").fill(`e2e-cadastro-${stamp}@cajugo.test`);
   await page

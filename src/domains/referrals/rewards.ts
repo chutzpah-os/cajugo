@@ -141,3 +141,66 @@ export async function rewardPaidInvoices(
   }
   return credits;
 }
+
+/**
+ * Indicação que deu certo (spec 026, REF-FR-101): o anunciante indicado foi aprovado e
+ * o primeiro veículo dele entrou na vitrine. Quem indicou ganha o prêmio fixo uma vez,
+ * no saldo (resgate por Pix). Dentro da transação de quem aprovou; repetir não paga
+ * de novo (índice único).
+ */
+export async function rewardSuccessfulReferral(
+  tx: Db,
+  storeId: string,
+  now: Date,
+): Promise<void> {
+  const [ref] = await tx
+    .select({
+      id: referrals.id,
+      referrerId: referrals.referrerId,
+      status: referrals.status,
+      storeName: stores.name,
+    })
+    .from(referrals)
+    .innerJoin(stores, eq(stores.id, referrals.referredStoreId))
+    .where(eq(referrals.referredStoreId, storeId))
+    .for("update", { of: referrals });
+  if (!ref?.referrerId || ref.status === "rejected") return;
+  const settings = await getSettings(tx, now);
+  if (!settings.referral_enabled) return;
+  const amountCents = settings.referral_flat_cents;
+  const [reward] = await tx
+    .insert(referralRewards)
+    .values({
+      referralId: ref.id,
+      invoiceId: null,
+      beneficiaryId: ref.referrerId,
+      target: "balance",
+      amountCents,
+      createdAt: now,
+    })
+    .onConflictDoNothing()
+    .returning({ id: referralRewards.id });
+  if (!reward) return;
+  await tx
+    .update(referrals)
+    .set({ status: "ended" })
+    .where(eq(referrals.id, ref.id));
+  await notify(
+    tx,
+    ref.referrerId,
+    {
+      kind: "referral_reward",
+      store: ref.storeName,
+      amountCents,
+      target: "balance",
+    },
+    now,
+  );
+  await logActivity(tx, {
+    userId: null,
+    action: "referral.rewarded",
+    entity: "referral",
+    entityId: ref.id,
+    data: { flat: true, amountCents },
+  });
+}

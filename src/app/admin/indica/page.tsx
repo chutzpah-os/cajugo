@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { AreaPage } from "@/domains/auth/components/area-layout";
 import { NoPermission } from "@/domains/auth/components/no-permission";
-import { ProvisionalPage } from "@/domains/auth/components/provisional-page";
 import { requireArea } from "@/domains/auth/guards";
 import { can } from "@/domains/auth/permissions";
 import { SettingsGroupForm } from "@/domains/settings/components/settings-group-form";
@@ -22,9 +21,15 @@ async function Content() {
 
   return (
     <div className="flex flex-col gap-4 pb-6">
-      <ProvisionalPage title="Caju Indica" screen="8g">
-        Indicações e pagamentos do programa (spec 010).
-      </ProvisionalPage>
+      <header className="flex flex-col gap-1 pt-6">
+        <h1 className="text-[26px] font-extrabold tracking-[-0.02em]">
+          Caju Indica
+        </h1>
+        <p className="text-sm text-text-2">
+          Quem indica ganha o prêmio uma vez, quando o anunciante indicado é
+          aprovado e o primeiro veículo dele entra na vitrine.
+        </p>
+      </header>
       {/* Regras do programa [8f] na própria tela, sem outra página (012). */}
       {!canEdit && (
         <ReadOnlyNotice>

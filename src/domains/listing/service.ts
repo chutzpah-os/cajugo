@@ -14,6 +14,7 @@ import type { Db } from "@/platform/db/types";
 import { logActivity } from "@/platform/http/activity-log";
 import { AppError, fieldErrorsFromZod } from "@/platform/http/errors";
 import type { Session } from "@/platform/http/session";
+import { rewardSuccessfulReferral } from "@/domains/referrals/rewards";
 import { CONTRACT_VERSION, EXCLUSIVE_DAYS, FORECAST_DAYS } from "./contract";
 import {
   acceptSchema,
@@ -328,6 +329,13 @@ export async function approveVehicles(
         entity: "vehicle",
         entityId: id,
       });
+    // Caju Indica (026): o 1º veículo aprovado da loja indicada paga o prêmio, uma vez.
+    const storeIds = await tx
+      .selectDistinct({ storeId: vehicles.storeId })
+      .from(vehicles)
+      .where(inArray(vehicles.id, ids));
+    for (const { storeId } of storeIds)
+      await rewardSuccessfulReferral(tx, storeId, now);
     return { approved: ids.length };
   });
 }

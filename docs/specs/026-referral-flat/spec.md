@@ -2,7 +2,7 @@
 id: 026
 slug: referral-flat
 title: Caju Indica com prêmio fixo por indicação
-status: clarified
+status: implemented
 owner: dono do produto
 created: 2026-12-04
 ---

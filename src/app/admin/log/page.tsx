@@ -27,6 +27,7 @@ const GROUP_TITLE: Record<SettingGroup, string> = {
   data: "Dados",
   referral: "Caju Indica",
   laudo: "LaudoCaju",
+  legacy: "Regras antigas",
 };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;

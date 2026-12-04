@@ -19,6 +19,8 @@ export const SETTING_GROUPS = [
   "data",
   "referral",
   "laudo",
+  /** Regras que não valem mais (mensalidade do Caju Indica, 010 → 026): fora das telas. */
+  "legacy",
 ] as const;
 export type SettingGroup = (typeof SETTING_GROUPS)[number];
 
@@ -232,14 +234,14 @@ export const SETTINGS = {
     initial: { store_owner: true, seller: true, referrer: true },
   }),
   referral_pct_bps: define({
-    group: "referral",
+    group: "legacy",
     input: "percent",
     label: "Recompensa (% da mensalidade)",
     schema: percent(100, 10000),
     initial: 3000,
   }),
   referral_months: define({
-    group: "referral",
+    group: "legacy",
     input: "int",
     label: "Duração da recompensa (meses)",
     schema: integer(1, 24, " meses"),

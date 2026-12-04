@@ -97,7 +97,6 @@ async function Content() {
           />
         </div>
       </SettingsGroupForm>
-      {form("network", "Rede Caju")}
 
       <PixKeyEditor
         canEdit={canEdit}

@@ -99,7 +99,7 @@ test("[ADM-FR-005] [ADM-SEC-003] Nova loja: cadastrada, com a senha temporária 
   await expect(page.locator("#new-slug-status")).toHaveText("Disponível");
   await page.getByRole("combobox", { name: "Cidade" }).fill("Aracaj");
   await page.getByRole("option", { name: /Aracaju\/SE/ }).click();
-  await page.getByLabel("WhatsApp da loja").fill("(79) 99876-5432");
+  await page.getByLabel("Seu WhatsApp").fill("(79) 99876-5432");
   await page.getByLabel("Nome do dono").fill("Dono E2E");
   await page
     .getByLabel("E-mail do dono")
@@ -133,7 +133,7 @@ for (const width of [390, 1280]) {
       .click();
     await expect(page).toHaveURL(/\/admin\/lojas\/[0-9a-f-]{36}$/);
     await expect(heading(page)).toContainText("Vitrine E2E");
-    for (const card of ["Dono", "Assinatura", "Rede Caju", "Veículos"])
+    for (const card of ["Dono", "Contrato", "Veículos"])
       await expect(page.getByRole("region", { name: card })).toBeVisible();
 
     const actions = page.getByRole("region", { name: "Ações da loja" });

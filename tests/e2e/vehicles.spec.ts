@@ -221,7 +221,7 @@ test.describe("veículos do lojista", () => {
     await expect(other.locator("#slug-status")).toHaveText("Disponível");
     await other.getByRole("combobox", { name: "Cidade" }).fill("Aracaj");
     await other.getByRole("option", { name: /Aracaju\/SE/ }).click();
-    await other.getByLabel("WhatsApp da loja").fill("(79) 99876-5432");
+    await other.getByLabel("Seu WhatsApp").fill("(79) 99876-5432");
     await other.getByLabel("Seu nome").fill("Carros E2E");
     await other.getByLabel("E-mail").fill(`e2e-cadastro-${stamp}@cajugo.test`);
     await other

@@ -6,41 +6,49 @@ import { pageMetadata } from "@/platform/seo/seo";
 export const metadata: Metadata = pageMetadata({
   title: "Termos de uso e privacidade",
   description:
-    "Termos de uso e política de privacidade da CajuGo: assinatura, anúncios, Rede Caju, Caju Indica e seus dados (LGPD).",
+    "Termos de uso e política de privacidade da CajuGo: anúncio com exclusividade, comissão, Caju Indica e seus dados (LGPD).",
   path: "/termos",
 });
 
+/**
+ * Termos (rascunho até a revisão jurídica, item do lançamento 013): o modelo da 025,
+ * sem mensalidade, com exclusividade e comissão só quando a CajuGo vende.
+ */
 const TERMS = [
   [
     "O que é a CajuGo",
-    "Plataforma de veículos com catálogo para lojas, vitrine para compradores, a Rede Caju (vendedores independentes) e o programa Caju Indica (indicação de lojas).",
+    "Plataforma de anúncios de veículos. Pessoa física ou lojista anuncia, e a equipe da CajuGo atende os interessados, negocia e fecha a venda. A CajuGo não é dona dos veículos anunciados.",
   ],
   [
-    "Assinatura e atraso",
-    "O Plano Catálogo é mensal, sem fidelidade, pago por Pix com envio do comprovante. A loja fica no ar depois da confirmação do 1º pagamento. Em atraso, há uma tolerância; depois dela, o catálogo fica oculto até o pagamento ser confirmado. O cancelamento não tem multa e o catálogo fica no ar até o fim do período pago.",
+    "Contrato de exclusividade",
+    "Para anunciar, o anunciante aceita o contrato de anúncio com exclusividade. Cada veículo fica com a CajuGo por 30 dias a contar de quando entra na vitrine; nesse prazo, só a CajuGo vende. Se não vender, a exclusividade daquele veículo acaba. A meta é vender em 15 dias, e pode levar até 30: é meta, não promessa.",
+  ],
+  [
+    "Aprovação",
+    "O anunciante e cada veículo passam pela aprovação da CajuGo antes de aparecer na vitrine. A CajuGo pode recusar, informando o motivo.",
+  ],
+  [
+    "Sem mensalidade, com comissão",
+    "Anunciar não tem mensalidade. A CajuGo ganha uma comissão quando a equipe dela vende o veículo, na regra que o anunciante aceita ao publicar cada um. Se o anunciante vender o veículo por conta própria enquanto ele está com a CajuGo, ou depois para alguém que a CajuGo atendeu (até 90 dias), a comissão é devida.",
   ],
   [
     "Responsabilidade pelos anúncios",
-    "Cada loja é responsável pelas informações, fotos e preços dos seus veículos e pelo atendimento a quem a procura. A CajuGo pode ocultar anúncios denunciados ou fora das regras.",
-  ],
-  [
-    "Rede Caju",
-    "Vendedores aprovados pela CajuGo divulgam veículos de lojas parceiras e recebem da loja a comissão que ela definir, só por vendas confirmadas. Nessas vendas, a loja paga uma taxa à CajuGo, informada no painel.",
+    "Cada anunciante é responsável pelas informações, fotos, preço e situação dos seus veículos. A CajuGo pode ocultar anúncios denunciados ou fora das regras.",
   ],
   [
     "Caju Indica",
-    "Quem indica uma loja que assina o Catálogo recebe parte da mensalidade dela por tempo limitado, a partir do 1º pagamento confirmado. Usar o próprio código não vale.",
+    "Quem indica ganha um prêmio fixo, uma vez por anunciante indicado, quando ele é aprovado e o primeiro veículo dele entra na vitrine. Usar o próprio código não vale.",
   ],
 ] as const;
 
 const PRIVACY = [
   [
     "Dados que coletamos",
-    "Nome, e-mail, celular e senha para a conta; dados públicos da loja (nome, endereço, WhatsApp, horário, fotos); CPF ou CNPJ e chave Pix só quando necessários (pagamento, comissão ou resgate).",
+    "Nome, e-mail, celular e senha para a conta; dados públicos do anunciante (nome, cidade, horário, fotos); o WhatsApp do anunciante, que só a equipe CajuGo vê; CPF ou CNPJ e chave Pix só quando necessários (comissão ou resgate).",
   ],
   [
     "Como usamos",
-    "Para manter a conta, mostrar os veículos, encaminhar interessados à loja, processar pagamentos e comissões e evitar fraudes. Endereços de rede são guardados de forma irreversível, só para limitar abusos.",
+    "Para manter a conta, mostrar os veículos, atender os interessados, intermediar a venda, cobrar a comissão e evitar fraudes. Endereços de rede são guardados de forma irreversível, só para limitar abusos.",
   ],
   [
     "Compartilhamento",
@@ -48,7 +56,7 @@ const PRIVACY = [
   ],
   [
     "Avisar quando chegar",
-    "Quem pede para ser avisado de uma busca informa nome e celular com WhatsApp. Só a equipe da CajuGo vê esses dados, nunca a loja, e eles são apagados quando o aviso é enviado, quando você cancela pelo link ou quando o pedido vence (prazo definido nas regras da CajuGo). Favoritos ficam só no seu aparelho.",
+    "Quem pede para ser avisado de uma busca informa nome e celular com WhatsApp. Só a equipe da CajuGo vê esses dados, nunca o anunciante, e eles são apagados quando o aviso é enviado, quando você cancela pelo link ou quando o pedido vence (prazo definido nas regras da CajuGo). Favoritos ficam só no seu aparelho.",
   ],
   [
     "Cookies",
@@ -56,7 +64,7 @@ const PRIVACY = [
   ],
   [
     "Seus direitos (LGPD)",
-    "Você pode pedir acesso, correção ou exclusão dos seus dados. Dados de lojas canceladas são apagados 90 dias depois do cancelamento.",
+    "Você pode pedir acesso, correção ou exclusão dos seus dados. Dados de anunciantes que saem da CajuGo são apagados 90 dias depois da saída.",
   ],
   ["Contato do encarregado", "privacidade@cajugo.com.br"],
 ] as const;

@@ -80,7 +80,11 @@ export const AREA_NAV: Partial<Record<Area, AreaNavItem[]>> = {
       mobile: true,
       membershipOnly: true,
     },
-    { href: "/admin/pagamentos", label: "Pagamentos Pix" },
+    {
+      href: "/admin/pagamentos",
+      label: "Pagamentos Pix",
+      membershipOnly: true,
+    },
     { href: "/admin/veiculos", label: "Veículos" },
     {
       href: "/admin/denuncias",
@@ -93,7 +97,8 @@ export const AREA_NAV: Partial<Record<Area, AreaNavItem[]>> = {
       label: "Contatos",
       permission: "contacts.handle",
     },
-    { href: "/admin/vendedores", label: "Rede Caju" },
+    // Rede Caju encerrando (024): fica até 31/12/2026 para pagar o que foi confirmado.
+    { href: "/admin/vendedores", label: "Rede Caju (encerrando)" },
     { href: "/admin/indica", label: "Caju Indica" },
     { href: "/admin/conta", label: "Conta", mobile: true },
     { href: "/admin/log", label: "Log" },

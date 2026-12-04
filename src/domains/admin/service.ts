@@ -16,10 +16,7 @@ import {
 import { subscriptionsView } from "@/domains/billing/subscriptions";
 import { leadsSnapshot, storeLeadsThisMonth } from "@/domains/leads/service";
 import { openReportsCount } from "@/domains/moderation/service";
-import {
-  sellersInReview,
-  storeNetworkForAdmin,
-} from "@/domains/sellers/service";
+import { storeNetworkForAdmin } from "@/domains/sellers/service";
 import { getSettings } from "@/domains/settings/service";
 import { storeStock, vehiclesSnapshot } from "@/domains/showcase/service";
 import { storeForAdmin, storesSnapshot } from "@/domains/stores/service";
@@ -107,14 +104,13 @@ export async function adminDashboard(
   const s = authorizeTo(session, "admin.read");
   const now = deps.now?.() ?? new Date();
   const db = deps.db;
-  const [subs, stores, vehicles, leads, pays, sellers, reports, alerts] =
+  const [subs, stores, vehicles, leads, pays, reports, alerts] =
     await Promise.all([
       subscriptionsView({ db, now: () => now }, s, { filtro: "atrasadas" }),
       storesSnapshot(db, now),
       vehiclesSnapshot(db, now),
       leadsSnapshot(db, now),
       paymentsSnapshot(db, now),
-      sellersInReview(db),
       openReportsCount(db, s),
       can(s, "alerts.notify") && deps.pendingAlerts
         ? deps.pendingAlerts()
@@ -172,14 +168,6 @@ export async function adminDashboard(
       detail: namesLine(lateNames),
       href: "/admin/assinaturas?filtro=atrasadas",
       tone: "warn",
-    },
-    {
-      key: "sellers",
-      count: sellers,
-      title: "Vendedores em análise",
-      detail: "Documentos para conferir",
-      href: "/admin/vendedores",
-      tone: "info",
     },
     {
       key: "approvals",

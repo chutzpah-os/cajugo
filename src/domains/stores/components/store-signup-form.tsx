@@ -166,7 +166,8 @@ export function StoreSignupForm({
         <TextField
           id="whatsapp"
           name="whatsapp"
-          label="WhatsApp da loja"
+          label="Seu WhatsApp"
+          help="Só a equipe CajuGo vê. Os interessados falam com a gente."
           type="tel"
           inputMode="tel"
           autoComplete="tel"

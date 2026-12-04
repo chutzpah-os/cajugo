@@ -7,7 +7,6 @@ import {
   ReactivateButton,
   SuspendButton,
 } from "@/domains/billing/components/subscription-decisions";
-import { commissionToText } from "@/domains/sellers/commission";
 import { brDate } from "@/platform/br/date";
 import { brl } from "@/platform/br/money";
 import { formatBrPhone } from "@/platform/br/phone";
@@ -61,14 +60,8 @@ export function StoreDetailView({
   view: AdminStoreDetail;
   catalogUrl: string;
 }) {
-  const { store, kpis, owner, subscription, network, vehicles } = view;
+  const { store, kpis, owner, subscription, vehicles } = view;
   const [label, tone] = STORE_BADGE[store.status];
-  const c = network.commission;
-  const commission = c
-    ? c.type === "pct"
-      ? `${commissionToText(c.type, c.value)}%`
-      : `R$ ${commissionToText(c.type, c.value)}`
-    : "—";
 
   return (
     <div className="flex flex-col gap-4 py-6 lg:pt-2">
@@ -181,16 +174,6 @@ export function StoreDetailView({
             )}
           </Card>
         )}
-
-        <Card title="Rede Caju">
-          <Row
-            label="Aceita vendedores"
-            value={network.acceptsSellers ? "Sim" : "Não"}
-          />
-          <Row label="Comissão padrão" value={commission} />
-          <Row label="Parceiros" value={network.partners} />
-          <Row label="Vendas no mês" value={network.salesThisMonth} />
-        </Card>
 
         <Card title="Veículos">
           {vehicles.length === 0 ? (

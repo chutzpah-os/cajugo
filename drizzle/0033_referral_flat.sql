@@ -1,0 +1,2 @@
+ALTER TABLE "referral_rewards" ALTER COLUMN "invoice_id" DROP NOT NULL;--> statement-breakpoint
+CREATE UNIQUE INDEX "referral_rewards_flat_once" ON "referral_rewards" USING btree ("referral_id") WHERE "referral_rewards"."invoice_id" is null;

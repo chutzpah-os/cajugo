@@ -101,7 +101,7 @@ test.describe("cadastro do lojista e Minha loja", () => {
     );
     await expect(page.locator("#slug-status")).toHaveText("Disponível");
     await pickCity(page, "Aracaj", /Aracaju\/SE/);
-    await page.getByLabel("WhatsApp da loja").fill("(79) 99876-5432");
+    await page.getByLabel("Seu WhatsApp").fill("(79) 99876-5432");
     await page.getByLabel("Seu nome").fill("Cadastro E2E");
     await page.getByLabel("E-mail").fill(`e2e-cadastro-${stamp}@cajugo.test`);
     await page.getByLabel("Celular").fill("(79) 98765-4321");
@@ -129,7 +129,7 @@ test.describe("cadastro do lojista e Minha loja", () => {
     await page.goto("/lojistas/cadastro");
     await page.getByLabel("Nome da loja").fill("Indicador E2E Veículos");
     await pickCity(page, "Aracaj", /Aracaju\/SE/);
-    await page.getByLabel("WhatsApp da loja").fill("(79) 99876-5432");
+    await page.getByLabel("Seu WhatsApp").fill("(79) 99876-5432");
     await page.getByLabel("Seu nome").fill("Indicador E2E");
     await page.getByLabel("E-mail").fill(accounts.referrer.email);
     await page.getByLabel("Celular").fill("(79) 98765-4321");

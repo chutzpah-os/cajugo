@@ -22,7 +22,7 @@ const SHEETS: Record<
 > = {
   sold: {
     title: "Marcar como vendido?",
-    text: "Sai do seu catálogo, da vitrine CajuGo e dos links de vendedor na hora. Dá para desfazer em até 7 dias.",
+    text: "Sai do seu catálogo e da vitrine CajuGo na hora. Dá para desfazer em até 7 dias.",
     confirm: "Marcar como vendido",
     kind: "sold",
   },

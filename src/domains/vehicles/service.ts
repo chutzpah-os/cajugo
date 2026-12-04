@@ -43,12 +43,7 @@ import {
 } from "@/platform/http/errors";
 import type { Session } from "@/platform/http/session";
 import { MAX_PHOTOS, UNDO_SALE_DAYS } from "./lists";
-import {
-  shareCaption,
-  STATUS_LABEL,
-  statusLabelOf,
-  vehicleName,
-} from "./captions";
+import { shareCaption, statusLabelOf, vehicleName } from "./captions";
 import { logActivity } from "@/platform/http/activity-log";
 import { PHOTO_REQUIRED, PUBLISH_REQUIRED } from "./publish-rules";
 import { draftSchema } from "./schemas";

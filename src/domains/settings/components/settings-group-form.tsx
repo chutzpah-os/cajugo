@@ -15,9 +15,9 @@ export type SettingFieldView = {
   value: string | boolean | Record<string, boolean>;
 };
 
+/** Sem a Rede Caju (024), vendedor não aparece mais entre quem pode indicar. */
 const WHO_LABELS = {
-  store_owner: "Lojistas",
-  seller: "Vendedores",
+  store_owner: "Anunciantes",
   referrer: "Indicadores",
 } as const;
 

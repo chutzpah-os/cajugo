@@ -396,8 +396,8 @@ export const referralRewards = pgTable(
     referralId: uuid("referral_id")
       .notNull()
       .references(() => referrals.id),
+    /** Fatura que rendeu (010); nula no prêmio fixo por indicação (026). */
     invoiceId: uuid("invoice_id")
-      .notNull()
       .references(() => invoices.id)
       .unique(),
     beneficiaryId: uuid("beneficiary_id")
@@ -410,6 +410,10 @@ export const referralRewards = pgTable(
   (t) => [
     index("referral_rewards_beneficiary").on(t.beneficiaryId, t.createdAt),
     index("referral_rewards_referral").on(t.referralId),
+    // Prêmio fixo uma vez por indicação (026, REF-SEC-101).
+    uniqueIndex("referral_rewards_flat_once")
+      .on(t.referralId)
+      .where(sql`${t.invoiceId} is null`),
   ],
 ).enableRLS();
 
