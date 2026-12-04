@@ -150,6 +150,20 @@ export const SETTINGS = {
     schema: money(1000, 100000),
     initial: 10000,
   }),
+  membership_required: define({
+    group: "payment",
+    input: "bool",
+    label: "Cobrar mensalidade dos anunciantes",
+    schema: z.boolean(),
+    initial: false,
+  }),
+  referral_flat_cents: define({
+    group: "referral",
+    input: "money",
+    label: "Prêmio por indicação que der certo (Caju Indica)",
+    schema: money(0, 100000),
+    initial: 5000,
+  }),
   review_business_days: define({
     group: "payment",
     input: "int",

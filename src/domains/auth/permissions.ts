@@ -67,6 +67,10 @@ export const PERMISSIONS = {
   "leads.assign": ["admin"],
   /** Cadastrar anunciante em nome dele (021, ATD-FR-007). */
   "advertisers.register": ["sales", "admin"],
+  /** Aprovar e recusar veículos e mudar a previsão de venda (025): admin e o vendedor da carteira. */
+  "approvals.manage": ["admin", "sales"],
+  /** Aprovar e recusar lojas (025, EXC-FR-012). */
+  "stores.approve": ["admin"],
   /** Regras da comissão da CajuGo (022, COM-SEC-001). */
   "commission.rules": ["admin"],
   /** Marcar Recebi e Enviei nos pedidos do LaudoCaju (016). */

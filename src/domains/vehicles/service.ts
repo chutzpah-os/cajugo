@@ -43,7 +43,12 @@ import {
 } from "@/platform/http/errors";
 import type { Session } from "@/platform/http/session";
 import { MAX_PHOTOS, UNDO_SALE_DAYS } from "./lists";
-import { shareCaption, STATUS_LABEL, vehicleName } from "./captions";
+import {
+  shareCaption,
+  STATUS_LABEL,
+  statusLabelOf,
+  vehicleName,
+} from "./captions";
 import { logActivity } from "@/platform/http/activity-log";
 import { PHOTO_REQUIRED, PUBLISH_REQUIRED } from "./publish-rules";
 import { draftSchema } from "./schemas";
@@ -746,7 +751,7 @@ export async function vehicleSummary(
     // A versão da FIPE já traz o modelo ("ONIX HATCH LT 1.0…").
     name: vehicleName(v),
     status: v.status,
-    statusLabel: STATUS_LABEL[v.status],
+    statusLabel: statusLabelOf(v),
     yearModel: v.yearModel,
     mileageKm: v.mileageKm,
     priceCents: v.priceCents,
@@ -756,6 +761,8 @@ export async function vehicleSummary(
       status: v.status,
       share: v.shareOnCajugo,
       storeLive: await storeIsLive(deps.db, storeId),
+      approved: !!v.approvedAt,
+      rejectedReason: v.rejectedReason,
     }),
     daysOnAir:
       v.status === "published" && v.publishedAt
@@ -1052,7 +1059,7 @@ export async function listVehicles(
       vehicleId: v.id,
       name: vehicleName(v),
       status: v.status,
-      statusLabel: STATUS_LABEL[v.status],
+      statusLabel: statusLabelOf(v),
       yearModel: v.yearModel,
       yearManufacture: v.yearManufacture,
       mileageKm: v.mileageKm,
@@ -1063,6 +1070,8 @@ export async function listVehicles(
         status: v.status,
         share: v.shareOnCajugo,
         storeLive: live,
+        approved: !!v.approvedAt,
+        rejectedReason: v.rejectedReason,
       }),
       canShare: v.status === "published",
       canSell: ON_AIR.includes(v.status),

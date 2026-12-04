@@ -34,6 +34,8 @@ describe("settings", () => {
         support_whatsapp: "557981360206",
         pix: null,
         membership_cents: 10000,
+        membership_required: false,
+        referral_flat_cents: 5000,
         review_business_days: 1,
         past_due_tolerance_days: 5,
         cajugo_fee_bps: 100,

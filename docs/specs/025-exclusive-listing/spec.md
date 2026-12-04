@@ -2,7 +2,7 @@
 id: 025
 slug: exclusive-listing
 title: Anúncio com exclusividade de venda, sem mensalidade
-status: clarified
+status: in-progress
 owner: dono do produto
 created: 2026-12-03
 ---

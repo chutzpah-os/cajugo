@@ -1,0 +1,400 @@
+import { and, asc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
+import type { z } from "zod";
+import { authorizeTo, can } from "@/domains/auth/service";
+import { brandName } from "@/domains/fipe/service";
+import { getSettings } from "@/domains/settings/service";
+import { LIVE_STATUSES } from "@/domains/stores/service";
+import {
+  profiles,
+  stores,
+  vehicleForecasts,
+  vehicles,
+} from "@/platform/db/schema";
+import type { Db } from "@/platform/db/types";
+import { logActivity } from "@/platform/http/activity-log";
+import { AppError, fieldErrorsFromZod } from "@/platform/http/errors";
+import type { Session } from "@/platform/http/session";
+import { CONTRACT_VERSION, EXCLUSIVE_DAYS, FORECAST_DAYS } from "./contract";
+import {
+  acceptSchema,
+  approveVehiclesSchema,
+  forecastSchema,
+  rejectSchema,
+  storeIdSchema,
+} from "./schemas";
+
+/**
+ * Anúncio com exclusividade (spec 025): o contrato, a aprovação da loja e dos veículos
+ * pela CajuGo e a previsão de venda. Aprovado é o que aparece na vitrine.
+ */
+export type ListingDeps = { db: Db; now?: () => Date };
+
+const clock = (deps: ListingDeps) => deps.now?.() ?? new Date();
+const DAY_MS = 86_400_000;
+
+function parse<T>(schema: z.ZodType<T>, input: unknown): T {
+  const r = schema.safeParse(input);
+  if (!r.success) throw AppError.validation(fieldErrorsFromZod(r.error));
+  return r.data;
+}
+
+/** Situação do contrato da loja da sessão (para o cadastro e o painel). */
+export async function contractStatus(
+  deps: ListingDeps,
+  session: Session | null,
+): Promise<{
+  accepted: boolean;
+  approved: boolean;
+  rejectedReason: string | null;
+  membershipRequired: boolean;
+}> {
+  const s = authorizeTo(session, "billing.manage");
+  if (!s.storeId) throw AppError.forbidden();
+  const [store] = await deps.db
+    .select({
+      acceptedAt: stores.contractAcceptedAt,
+      approvedAt: stores.approvedAt,
+      rejectedReason: stores.rejectedReason,
+    })
+    .from(stores)
+    .where(eq(stores.id, s.storeId));
+  if (!store) throw AppError.notFound();
+  const settings = await getSettings(deps.db, clock(deps));
+  return {
+    accepted: !!store.acceptedAt,
+    approved: !!store.approvedAt,
+    rejectedReason: store.rejectedReason,
+    membershipRequired: settings.membership_required,
+  };
+}
+
+/**
+ * **Aceitar o contrato** (EXC-FR-001, 003, EXC-SEC-001): guarda versão, data e conta.
+ * Sem mensalidade, a loja cadastrada vai para **em análise** e espera a aprovação.
+ */
+export async function acceptContract(
+  deps: ListingDeps,
+  session: Session | null,
+  input: unknown,
+): Promise<void> {
+  const s = authorizeTo(session, "billing.manage");
+  if (!s.storeId) throw AppError.forbidden();
+  parse(acceptSchema, input);
+  const now = clock(deps);
+  const settings = await getSettings(deps.db, now);
+  const storeId = s.storeId;
+  await deps.db.transaction(async (tx) => {
+    const [store] = await tx
+      .select({ status: stores.status, acceptedAt: stores.contractAcceptedAt })
+      .from(stores)
+      .where(eq(stores.id, storeId))
+      .for("update");
+    if (!store) throw AppError.notFound();
+    if (store.acceptedAt) return;
+    await tx
+      .update(stores)
+      .set({
+        contractVersion: CONTRACT_VERSION,
+        contractAcceptedAt: now,
+        contractAcceptedBy: s.userId,
+        ...(store.status === "registered" && !settings.membership_required
+          ? { status: "payment_review" as const }
+          : {}),
+      })
+      .where(eq(stores.id, storeId));
+    await logActivity(tx, {
+      userId: s.userId,
+      action: "store.contract_accepted",
+      entity: "store",
+      entityId: storeId,
+      data: { version: CONTRACT_VERSION },
+    });
+  });
+}
+
+export type ApprovalQueue = {
+  stores: {
+    storeId: string;
+    name: string;
+    city: string;
+    ownerName: string;
+    acceptedAt: Date;
+  }[];
+  vehicles: {
+    vehicleId: string;
+    title: string;
+    priceCents: number | null;
+    storeName: string;
+    publishedAt: Date | null;
+  }[];
+  canApproveStores: boolean;
+};
+
+const titleOf = (v: { make: string | null; model: string | null }) =>
+  [v.make && brandName(v.make), v.model].filter(Boolean).join(" ") || "Veículo";
+
+/**
+ * Fila **Aprovações** (EXC-FR-012, 013): lojas com contrato aceito esperando a CajuGo
+ * e veículos publicados de lojas no ar que ainda não foram aprovados. O vendedor
+ * interno vê só os veículos da carteira dele.
+ */
+export async function approvalQueue(
+  deps: ListingDeps,
+  session: Session | null,
+): Promise<ApprovalQueue> {
+  const s = authorizeTo(session, "approvals.manage");
+  const admin = can(s, "stores.approve");
+  const pendingStores = admin
+    ? await deps.db
+        .select({
+          storeId: stores.id,
+          name: stores.name,
+          city: stores.city,
+          ownerName: profiles.name,
+          acceptedAt: stores.contractAcceptedAt,
+        })
+        .from(stores)
+        .innerJoin(profiles, eq(profiles.id, stores.ownerId))
+        .where(
+          and(
+            isNotNull(stores.contractAcceptedAt),
+            isNull(stores.approvedAt),
+            inArray(stores.status, ["registered", "payment_review", "active"]),
+          ),
+        )
+        .orderBy(asc(stores.contractAcceptedAt))
+    : [];
+  const pendingVehicles = await deps.db
+    .select({
+      vehicleId: vehicles.id,
+      make: vehicles.make,
+      model: vehicles.model,
+      priceCents: vehicles.priceCents,
+      storeName: stores.name,
+      publishedAt: vehicles.publishedAt,
+    })
+    .from(vehicles)
+    .innerJoin(stores, eq(stores.id, vehicles.storeId))
+    .where(
+      and(
+        eq(vehicles.status, "published"),
+        isNull(vehicles.approvedAt),
+        isNotNull(stores.approvedAt),
+        inArray(stores.status, [...LIVE_STATUSES]),
+        admin ? undefined : eq(stores.accountManagerId, s.userId),
+      ),
+    )
+    .orderBy(asc(vehicles.publishedAt));
+  return {
+    canApproveStores: admin,
+    stores: pendingStores.map((r) => ({ ...r, acceptedAt: r.acceptedAt! })),
+    vehicles: pendingVehicles.map((r) => ({
+      vehicleId: r.vehicleId,
+      title: titleOf(r),
+      priceCents: r.priceCents,
+      storeName: r.storeName,
+      publishedAt: r.publishedAt,
+    })),
+  };
+}
+
+/** Aprovar a loja (EXC-FR-012): só o admin, com o contrato aceito. A loja entra no ar. */
+export async function approveStore(
+  deps: ListingDeps,
+  session: Session | null,
+  input: unknown,
+): Promise<void> {
+  const s = authorizeTo(session, "stores.approve");
+  const { storeId } = parse(storeIdSchema, input);
+  const now = clock(deps);
+  await deps.db.transaction(async (tx) => {
+    const [store] = await tx
+      .select({
+        acceptedAt: stores.contractAcceptedAt,
+        activatedAt: stores.activatedAt,
+      })
+      .from(stores)
+      .where(eq(stores.id, storeId))
+      .for("update");
+    if (!store) throw AppError.notFound();
+    if (!store.acceptedAt)
+      throw AppError.conflict("O anunciante ainda não aceitou o contrato.");
+    await tx
+      .update(stores)
+      .set({
+        status: "active",
+        approvedAt: now,
+        approvedBy: s.userId,
+        rejectedReason: null,
+        activatedAt: store.activatedAt ?? now,
+      })
+      .where(eq(stores.id, storeId));
+    await logActivity(tx, {
+      userId: s.userId,
+      action: "store.approved",
+      entity: "store",
+      entityId: storeId,
+    });
+  });
+}
+
+/** Recusar a loja com o motivo (EXC-FR-012): o anunciante vê e pode pedir de novo. */
+export async function rejectStore(
+  deps: ListingDeps,
+  session: Session | null,
+  input: unknown,
+): Promise<void> {
+  const s = authorizeTo(session, "stores.approve");
+  const { id, reason } = parse(rejectSchema, input);
+  await deps.db.transaction(async (tx) => {
+    const [store] = await tx
+      .update(stores)
+      .set({ rejectedReason: reason, contractAcceptedAt: null })
+      .where(and(eq(stores.id, id), isNull(stores.approvedAt)))
+      .returning({ id: stores.id });
+    if (!store) throw AppError.notFound();
+    await logActivity(tx, {
+      userId: s.userId,
+      action: "store.rejected",
+      entity: "store",
+      entityId: id,
+      data: { reason },
+    });
+  });
+}
+
+/** Os veículos que a sessão pode aprovar (admin: todos; vendedor: a carteira). */
+async function approvable(tx: Db, s: Session, ids: string[]) {
+  const rows = await tx
+    .select({ id: vehicles.id })
+    .from(vehicles)
+    .innerJoin(stores, eq(stores.id, vehicles.storeId))
+    .where(
+      and(
+        inArray(vehicles.id, ids),
+        eq(vehicles.status, "published"),
+        isNull(vehicles.approvedAt),
+        isNotNull(stores.approvedAt),
+        can(s, "stores.approve")
+          ? undefined
+          : eq(stores.accountManagerId, s.userId),
+      ),
+    )
+    .for("update");
+  return rows.map((r) => r.id);
+}
+
+/**
+ * **Aprovar** um ou vários veículos (EXC-FR-013): entram na vitrine; a exclusividade
+ * conta 30 dias a partir de agora e a previsão de venda começa na meta de 15 dias.
+ * Os que não podem ser aprovados (de outra carteira, já aprovados) ficam de fora.
+ */
+export async function approveVehicles(
+  deps: ListingDeps,
+  session: Session | null,
+  input: unknown,
+): Promise<{ approved: number }> {
+  const s = authorizeTo(session, "approvals.manage");
+  const { vehicleIds } = parse(approveVehiclesSchema, input);
+  const now = clock(deps);
+  return deps.db.transaction(async (tx) => {
+    const ids = await approvable(tx, s, vehicleIds);
+    if (!ids.length) return { approved: 0 };
+    const forecast = new Date(now.getTime() + FORECAST_DAYS * DAY_MS);
+    await tx
+      .update(vehicles)
+      .set({
+        approvedAt: now,
+        approvedBy: s.userId,
+        rejectedReason: null,
+        exclusiveUntil: new Date(now.getTime() + EXCLUSIVE_DAYS * DAY_MS),
+        saleForecastAt: forecast,
+        updatedAt: now,
+      })
+      .where(inArray(vehicles.id, ids));
+    await tx.insert(vehicleForecasts).values(
+      ids.map((vehicleId) => ({
+        vehicleId,
+        forecastAt: forecast,
+        reason: "Meta inicial de 15 dias",
+        authorId: s.userId,
+        createdAt: now,
+      })),
+    );
+    for (const id of ids)
+      await logActivity(tx, {
+        userId: s.userId,
+        action: "vehicle.approved",
+        entity: "vehicle",
+        entityId: id,
+      });
+    return { approved: ids.length };
+  });
+}
+
+/** **Recusar** o veículo com o motivo (EXC-FR-013): volta a rascunho, com o motivo. */
+export async function rejectVehicle(
+  deps: ListingDeps,
+  session: Session | null,
+  input: unknown,
+): Promise<void> {
+  const s = authorizeTo(session, "approvals.manage");
+  const { id, reason } = parse(rejectSchema, input);
+  const now = clock(deps);
+  await deps.db.transaction(async (tx) => {
+    const [ok] = await approvable(tx, s, [id]);
+    if (!ok) throw AppError.notFound();
+    await tx
+      .update(vehicles)
+      .set({ status: "draft", rejectedReason: reason, updatedAt: now })
+      .where(eq(vehicles.id, id));
+    await logActivity(tx, {
+      userId: s.userId,
+      action: "vehicle.rejected",
+      entity: "vehicle",
+      entityId: id,
+      data: { reason },
+    });
+  });
+}
+
+/**
+ * Mudar a previsão de venda (EXC-FR-010): o responsável pelo anunciante ou o admin,
+ * com o motivo; o histórico guarda cada mudança.
+ */
+export async function setForecast(
+  deps: ListingDeps,
+  session: Session | null,
+  input: unknown,
+): Promise<void> {
+  const s = authorizeTo(session, "approvals.manage");
+  const { vehicleId, forecastAt, reason } = parse(forecastSchema, input);
+  const now = clock(deps);
+  await deps.db.transaction(async (tx) => {
+    const [v] = await tx
+      .select({ id: vehicles.id, manager: stores.accountManagerId })
+      .from(vehicles)
+      .innerJoin(stores, eq(stores.id, vehicles.storeId))
+      .where(and(eq(vehicles.id, vehicleId), isNotNull(vehicles.approvedAt)));
+    if (!v || (!can(s, "stores.approve") && v.manager !== s.userId))
+      throw AppError.notFound();
+    await tx
+      .update(vehicles)
+      .set({ saleForecastAt: forecastAt, updatedAt: now })
+      .where(eq(vehicles.id, vehicleId));
+    await tx.insert(vehicleForecasts).values({
+      vehicleId,
+      forecastAt,
+      reason,
+      authorId: s.userId,
+      createdAt: now,
+    });
+    await logActivity(tx, {
+      userId: s.userId,
+      action: "vehicle.forecast",
+      entity: "vehicle",
+      entityId: vehicleId,
+      data: { forecastAt: forecastAt.toISOString(), reason },
+    });
+  });
+}

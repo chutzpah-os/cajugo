@@ -66,6 +66,7 @@ export function row(storeId: string, i: number, now: Date) {
     contactWhatsapp: "5579999990000",
     shareOnCajugo: true,
     publishedAt: new Date(now.getTime() - i * 60_000),
+    approvedAt: new Date(now.getTime() - i * 60_000),
     rankScore: 30_000 - i,
     plate: E2E_SHOWCASE.plate,
     plateEnd: "3",
@@ -83,6 +84,10 @@ export async function ownStore(
     city: "Aracaju",
     state: "SE",
     whatsapp: "557932110000",
+    // Contrato aceito e loja aprovada (025): as lojas do e2e estão no ar.
+    contractVersion: "2026-12-04",
+    contractAcceptedAt: new Date(),
+    approvedAt: new Date(),
   };
   let [store] = await db
     .select({ id: stores.id })

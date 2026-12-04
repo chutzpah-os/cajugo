@@ -98,6 +98,9 @@ export async function payingStore(
     .update(stores)
     .set({
       status: input.status ?? "active",
+      // Contrato aceito e loja aprovada (025): a loja que paga está no ar.
+      contractAcceptedAt: new Date("2026-01-01T12:00:00Z"),
+      approvedAt: new Date("2026-01-01T12:00:00Z"),
       billingDay: input.billingDay,
       nextDueAt: input.nextDueAt,
       pastDueSince: input.pastDueSince ?? null,

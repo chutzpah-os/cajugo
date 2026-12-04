@@ -51,6 +51,9 @@ export const storeStatus = pgEnum("store_status", [
 ]);
 
 /** 1:1 com auth.users do Supabase Auth (mesmo id). */
+/** Vínculo do vendedor interno (025, EXC-FR-007): CLT, autônomo com CPF ou PJ. */
+export const employmentType = pgEnum("employment_type", ["clt", "cpf", "pj"]);
+
 export const profiles = pgTable(
   "profiles",
   {
@@ -82,6 +85,8 @@ export const profiles = pgTable(
     /** Chave Pix para receber (vendedor, indicador); tipo de `pixKeySchema`. */
     pixKey: text("pix_key"),
     pixKeyType: text("pix_key_type"),
+    /** Vínculo do vendedor interno com a CajuGo (025, EXC-FR-007). */
+    employment: employmentType("employment"),
   },
   (t) => [
     uniqueIndex("profiles_cpf")
@@ -173,6 +178,18 @@ export const stores = pgTable(
     activeUntil: timestamp("active_until", { withTimezone: true }),
     /** Loja cancelada (fim do período ou na hora); a retenção conta daqui (011b). */
     canceledAt: timestamp("canceled_at", { withTimezone: true }),
+    /** Contrato de anúncio com exclusividade (025, EXC-FR-001/003, EXC-SEC-001). */
+    contractVersion: text("contract_version"),
+    contractAcceptedAt: timestamp("contract_accepted_at", {
+      withTimezone: true,
+    }),
+    contractAcceptedBy: uuid("contract_accepted_by").references(
+      (): AnyPgColumn => profiles.id,
+    ),
+    /** Aprovação da CajuGo (025, EXC-FR-012): sem ela, a loja não aparece na vitrine. */
+    approvedAt: timestamp("approved_at", { withTimezone: true }),
+    approvedBy: uuid("approved_by").references((): AnyPgColumn => profiles.id),
+    rejectedReason: text("rejected_reason"),
     /** Vendedor interno responsável pelo anunciante: a **carteira** (021, ATD-FR-003). */
     accountManagerId: uuid("account_manager_id").references(
       (): AnyPgColumn => profiles.id,
@@ -572,6 +589,14 @@ export const vehicles = pgTable(
     commissionOverrideValue: integer("commission_override_value"),
     /** Venda ativa da Rede Caju (009, D3): com ela, o desfazer simples é recusado. */
     saleId: uuid("sale_id"),
+    /** Aprovação do veículo (025, EXC-FR-013): só aprovado entra na vitrine e no catálogo. */
+    approvedAt: timestamp("approved_at", { withTimezone: true }),
+    approvedBy: uuid("approved_by").references((): AnyPgColumn => profiles.id),
+    rejectedReason: text("rejected_reason"),
+    /** Fim da exclusividade: 30 dias depois de entrar na vitrine (025, D2). */
+    exclusiveUntil: timestamp("exclusive_until", { withTimezone: true }),
+    /** Previsão de venda informada ao anunciante (025, EXC-FR-010). */
+    saleForecastAt: timestamp("sale_forecast_at", { withTimezone: true }),
     /** Aceite da comissão CajuGo ao publicar (022, COM-FR-004) e a regra aceita. */
     commissionAcceptedAt: timestamp("commission_accepted_at", {
       withTimezone: true,
@@ -907,6 +932,8 @@ export const leadEvents = pgTable(
       .references(() => leads.id, { onDelete: "cascade" }),
     authorId: uuid("author_id").references(() => profiles.id),
     kind: leadEventKind("kind").notNull(),
+    /** Anotação mostrada ao anunciante no andamento da venda (025, EXC-FR-009). */
+    forAdvertiser: boolean("for_advertiser").notNull().default(false),
     stage: leadStatus("stage"),
     body: text("body"),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -914,6 +941,24 @@ export const leadEvents = pgTable(
       .defaultNow(),
   },
   (t) => [index("lead_events_lead_created").on(t.leadId, t.createdAt)],
+).enableRLS();
+
+/** Histórico da previsão de venda (025, EXC-FR-010): cada mudança com o motivo. */
+export const vehicleForecasts = pgTable(
+  "vehicle_forecasts",
+  {
+    id: uuid("id").primaryKey().$defaultFn(uuidv7),
+    vehicleId: uuid("vehicle_id")
+      .notNull()
+      .references(() => vehicles.id, { onDelete: "cascade" }),
+    forecastAt: timestamp("forecast_at", { withTimezone: true }).notNull(),
+    reason: text("reason"),
+    authorId: uuid("author_id").references(() => profiles.id),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [index("vehicle_forecasts_vehicle").on(t.vehicleId, t.createdAt)],
 ).enableRLS();
 
 /** Visualizações por veículo e dia (São Paulo): 1 por aparelho por dia (LED-FR-015). */

@@ -6,6 +6,8 @@ import { CheckoutForm } from "@/domains/billing/components/checkout-form";
 import { checkoutView } from "@/domains/billing/service";
 import { brl } from "@/platform/br/money";
 import { getDb } from "@/platform/db/client";
+import { ContractStep } from "@/domains/listing/components/contract-step";
+import { contractStatus } from "@/domains/listing/service";
 
 export const metadata: Metadata = {
   title: "Pagamento | CajuGo",
@@ -18,6 +20,29 @@ async function Content() {
     "billing.manage",
   );
   if (!allowed) return <NoPermission home={home} />;
+  // Sem mensalidade (025, D4): o passo 2 do cadastro é o contrato de exclusividade.
+  const contract = await contractStatus({ db: getDb() }, session);
+  if (!contract.membershipRequired)
+    return (
+      <section className="flex flex-col gap-5 py-6">
+        <div className="flex flex-col gap-2">
+          <h1 className="text-[24px] font-extrabold tracking-[-0.02em]">
+            Contrato
+          </h1>
+          <p className="text-sm text-text-3">
+            2 de 2 · contrato de exclusividade
+          </p>
+          <div aria-hidden className="grid grid-cols-2 gap-1">
+            <span className="h-1 rounded-full bg-caju" />
+            <span className="h-1 rounded-full bg-caju" />
+          </div>
+        </div>
+        <ContractStep
+          rejectedReason={contract.rejectedReason}
+          next="/painel/pagamento"
+        />
+      </section>
+    );
   const view = await checkoutView({ db: getDb() }, session);
   const amount = brl(view.membershipCents);
   const rejection = view.lastRejection;

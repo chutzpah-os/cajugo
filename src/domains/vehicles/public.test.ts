@@ -42,6 +42,8 @@ describe("veículos no catálogo público", () => {
         .update(vehicles)
         .set({
           status,
+          // Aprovado pela CajuGo (025): o teste é sobre o status.
+          approvedAt: new Date(),
           version: `V ${status}`,
           plate: "ABC1D23",
           plateEnd: "3",

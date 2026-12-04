@@ -16,7 +16,15 @@ export async function liveStore(
   const owner = await storeOwner(db, slug, `${slug}@x.com`);
   await db
     .update(stores)
-    .set({ status: "active", name: `Loja ${slug}`, ...set })
+    .set({
+      status: "active",
+      name: `Loja ${slug}`,
+      // Contrato aceito e loja aprovada (025): o padrão dos testes é a loja no ar.
+      contractVersion: "2026-12-04",
+      contractAcceptedAt: new Date("2026-11-01T12:00:00Z"),
+      approvedAt: new Date("2026-11-01T12:00:00Z"),
+      ...set,
+    })
     .where(eq(stores.id, owner.storeId));
   return owner;
 }
@@ -54,6 +62,8 @@ export async function car(
       contactWhatsapp: "5579999990000",
       shareOnCajugo: true,
       publishedAt: NOW,
+      // Aprovado pela CajuGo (025): o padrão dos testes é o veículo na vitrine.
+      approvedAt: NOW,
       rankScore: 20000 + seq,
       plate: "ABC1D23",
       plateEnd: "3",

@@ -25,7 +25,14 @@ describe("Meus veículos [1c]", () => {
     await goLive(t.db, a.storeId);
     const make = async (set: Partial<typeof vehicles.$inferInsert>) => {
       const { vehicleId } = await saveDraft(deps(), a, {});
-      await t.db.update(vehicles).set(set).where(eq(vehicles.id, vehicleId));
+      // Publicado aqui conta como aprovado pela CajuGo (025).
+      await t.db
+        .update(vehicles)
+        .set({
+          ...(set.status === "published" ? { approvedAt: new Date() } : {}),
+          ...set,
+        })
+        .where(eq(vehicles.id, vehicleId));
       return vehicleId;
     };
     await make({

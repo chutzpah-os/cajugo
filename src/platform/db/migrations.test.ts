@@ -131,10 +131,13 @@ describe("migrations", () => {
         laudo_price_cents: 7000,
         min_photos: 6,
         membership_cents: 10000,
+        // 0032 (025, 026): sem mensalidade e prêmio fixo do Caju Indica.
+        membership_required: false,
         past_due_tolerance_days: 5,
         payout_min_cents: 5000,
         pix: null,
         referral_enabled: true,
+        referral_flat_cents: 5000,
         referral_months: 3,
         referral_pct_bps: 3000,
         referral_who: { store_owner: true, seller: true, referrer: true },

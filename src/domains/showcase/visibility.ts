@@ -1,4 +1,4 @@
-import { and, eq, inArray, type SQL } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, type SQL } from "drizzle-orm";
 import { LIVE_STATUSES } from "@/domains/stores/service";
 import { stores, vehicles } from "@/platform/db/schema";
 import type { DiscoveryKey } from "./discovery-urls";
@@ -16,7 +16,14 @@ export type Scope =
 
 /** O que o público pode ver (SHW-SEC-002, SHW-SEC-003). Regra única de todas as listas. */
 export function publicVisible(scope: Scope): SQL {
-  return and(inArray(stores.status, [...LIVE_STATUSES]), scopeWhere(scope))!;
+  return and(
+    inArray(stores.status, [...LIVE_STATUSES]),
+    // Contrato de exclusividade aceito e veículo aprovado pela CajuGo (025,
+    // EXC-SEC-002, EXC-FR-013).
+    isNotNull(stores.contractAcceptedAt),
+    isNotNull(vehicles.approvedAt),
+    scopeWhere(scope),
+  )!;
 }
 
 /**

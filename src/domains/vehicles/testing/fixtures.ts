@@ -8,7 +8,12 @@ export { personWith, storeOwner } from "@/domains/billing/testing/fixtures";
 export async function goLive(db: Db, storeId: string) {
   await db
     .update(stores)
-    .set({ status: "active" })
+    // No ar com contrato aceito e aprovada (025).
+    .set({
+      status: "active",
+      contractAcceptedAt: new Date("2026-11-01T12:00:00Z"),
+      approvedAt: new Date("2026-11-01T12:00:00Z"),
+    })
     .where(eq(stores.id, storeId));
 }
 

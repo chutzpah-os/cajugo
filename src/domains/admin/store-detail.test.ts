@@ -35,6 +35,8 @@ describe("detalhe da loja no admin [6g] (012b)", () => {
         taxId: "12345678000190",
         taxIdType: "cnpj",
         activatedAt: new Date("2026-03-10T12:00:00Z"),
+        contractAcceptedAt: new Date("2026-03-10T12:00:00Z"),
+        approvedAt: new Date("2026-03-10T12:00:00Z"),
       })
       .where(eq(stores.id, o.storeId));
     await car(t.db, o.storeId);

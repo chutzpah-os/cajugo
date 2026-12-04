@@ -43,6 +43,8 @@ describe("editar veículo publicado [6e]", () => {
     await t.db.update(vehicles).set({
       status: "published",
       publishedAt: new Date(now.getTime() - 5 * DAY),
+      // Aprovado pela CajuGo (025).
+      approvedAt: new Date(now.getTime() - 5 * DAY),
     });
     return { a, vehicleId };
   }
@@ -78,7 +80,7 @@ describe("editar veículo publicado [6e]", () => {
     expect(await t.db.select().from(vehicleHistory)).toHaveLength(1);
   });
 
-  it("[VEH-FR-011] resumo com dias no ar, selo, legenda e o dado novo na hora", async () => {
+  it("[VEH-FR-011] [EXC-FR-014] resumo com dias no ar, selo, legenda e o dado novo na hora; sem aprovação, aguardando", async () => {
     const { a, vehicleId } = await published();
     await saveDraft(deps(), a, { vehicleId, mileageKm: 41000 });
 
@@ -88,6 +90,12 @@ describe("editar veículo publicado [6e]", () => {
       mileageKm: 41000,
       daysOnAir: 5,
       shareCaption: "Visível na vitrine CajuGo",
+    });
+    // Sem a aprovação da CajuGo (025, EXC-FR-014): aguardando, fora da vitrine.
+    await t.db.update(vehicles).set({ approvedAt: null });
+    expect(await vehicleSummary(deps(), a, vehicleId)).toMatchObject({
+      statusLabel: "Aguardando aprovação",
+      shareCaption: "Entra na vitrine quando a CajuGo aprovar",
     });
   });
 

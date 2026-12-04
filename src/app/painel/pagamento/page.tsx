@@ -7,6 +7,7 @@ import { requireStorePage } from "@/domains/auth/guards";
 import { paymentInReview } from "@/domains/billing/service";
 import { brl } from "@/platform/br/money";
 import { getDb } from "@/platform/db/client";
+import { contractStatus } from "@/domains/listing/service";
 
 export const metadata: Metadata = {
   title: "Pagamento em análise | CajuGo",
@@ -25,6 +26,29 @@ async function Content() {
     "billing.manage",
   );
   if (!allowed) return <NoPermission home={home} />;
+  // Sem mensalidade (025): em análise é a aprovação da CajuGo, não um pagamento.
+  const contract = await contractStatus({ db: getDb() }, session);
+  if (!contract.membershipRequired)
+    return (
+      <section className="flex flex-col gap-4 py-6">
+        <h1 className="text-[22px] font-extrabold">Cadastro em análise</h1>
+        <div
+          role="status"
+          data-testid="store-in-review"
+          className="flex flex-col gap-2 rounded-card bg-info-soft p-4 text-info"
+        >
+          <p className="font-bold">Recebemos o seu cadastro e o contrato.</p>
+          <p className="text-sm">
+            A CajuGo confere os dados e aprova a sua conta. Você fica sabendo
+            aqui no painel.
+          </p>
+        </div>
+        <p className="text-sm text-text-2">
+          Enquanto isso, já pode cadastrar os seus veículos. Eles entram na
+          vitrine quando a CajuGo aprovar a conta e cada veículo.
+        </p>
+      </section>
+    );
   const review = await paymentInReview({ db: getDb() }, session);
   if (!review) redirect("/painel");
   const days = review.reviewBusinessDays;

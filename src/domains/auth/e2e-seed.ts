@@ -138,7 +138,13 @@ export async function seedE2E(
   }
   await deps.db
     .update(stores)
-    .set({ status: "active", whatsapp: "557932110000" })
+    .set({
+      status: "active",
+      whatsapp: "557932110000",
+      contractVersion: "2026-12-04",
+      contractAcceptedAt: new Date(),
+      approvedAt: new Date(),
+    })
     .where(eq(stores.id, store.id));
   for (const key of ["owner", "staff"] as const)
     await deps.db

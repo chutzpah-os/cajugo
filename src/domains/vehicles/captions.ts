@@ -9,14 +9,33 @@ export const STATUS_LABEL: Record<string, string> = {
   deleted: "Excluído",
 };
 
+/**
+ * Status como o anunciante vê (025, EXC-FR-014): publicado sem a aprovação da CajuGo é
+ * **Aguardando aprovação**; recusado volta a rascunho com o selo **Recusado**.
+ */
+export function statusLabelOf(v: {
+  status: string;
+  approvedAt: Date | null;
+  rejectedReason: string | null;
+}): string {
+  if (v.status === "published" && !v.approvedAt) return "Aguardando aprovação";
+  if (v.status === "draft" && v.rejectedReason) return "Recusado";
+  return STATUS_LABEL[v.status];
+}
+
 export function shareCaption(v: {
   status: string;
   share: boolean;
   storeLive: boolean;
+  approved?: boolean;
+  rejectedReason?: string | null;
 }): string {
   if (v.status === "sold") return "Removido de todos os catálogos";
   if (v.status === "hidden") return "Oculto da vitrine pela CajuGo";
+  if (v.status === "draft" && v.rejectedReason)
+    return `Recusado: ${v.rejectedReason}`;
   if (v.status !== "published") return "Publique para liberar";
+  if (v.approved === false) return "Entra na vitrine quando a CajuGo aprovar";
   if (!v.storeLive) return "Aparece quando a loja for ativada";
   return v.share ? "Visível na vitrine CajuGo" : "Só no seu catálogo";
 }
