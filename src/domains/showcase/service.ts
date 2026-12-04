@@ -1,4 +1,10 @@
 import {
+  isAuction,
+  notices,
+  provenanceSummary,
+  type Provenance,
+} from "@/domains/vehicles/provenance";
+import {
   and,
   count,
   isNotNull,
@@ -130,9 +136,13 @@ export function pickBadges(v: {
   priceCents: number | null;
   fipePriceCents: number | null;
   conditions: unknown;
+  /** Origem da procedência (019): leilão vira o selo **Leilão**, primeiro (PRO-FR-005). */
+  origin?: string | null;
 }): string[] {
   const c = (v.conditions ?? {}) as Record<string, boolean>;
   return [
+    isAuction({ origin: (v.origin ?? null) as Provenance["origin"] }) &&
+      "Leilão",
     v.priceCents !== null &&
       v.fipePriceCents !== null &&
       v.priceCents < v.fipePriceCents &&
@@ -156,6 +166,7 @@ const cardColumns = {
   priceCents: vehicles.priceCents,
   fipePriceCents: vehicles.fipePriceCents,
   conditions: vehicles.conditions,
+  origin: vehicles.origin,
   city: stores.city,
   state: stores.state,
   storeName: stores.name,
@@ -179,6 +190,7 @@ type CardRow = {
   priceCents: number | null;
   fipePriceCents: number | null;
   conditions: unknown;
+  origin: string | null;
   city: string;
   state: string;
   storeName: string;
@@ -641,6 +653,8 @@ export type VehiclePage =
       description: string | null;
       photos: string[];
       badges: string[];
+      /** Procedência declarada (019, PRO-FR-003, 009): resumo e avisos obrigatórios. */
+      provenance: { summary: string; notices: string[] };
       conditions: string[];
       features: string[];
       /** Compare os preços (015, PRC-FR-001): média só com 3 ou mais iguais na vitrine. */
@@ -773,6 +787,13 @@ export async function vehiclePage(
       description: vehicles.description,
       conditions: vehicles.conditions,
       features: vehicles.features,
+      origin: vehicles.origin,
+      damage: vehicles.damage,
+      gnv: vehicles.gnv,
+      remarked: vehicles.remarked,
+      lien: vehicles.lien,
+      judicialRestriction: vehicles.judicialRestriction,
+      theft: vehicles.theft,
       storeStatus: stores.status,
       storeName: stores.name,
       storeSlug: stores.slug,
@@ -852,6 +873,10 @@ export async function vehiclePage(
     description: v.description,
     photos: photos.map((p) => p.publicId),
     badges: pickBadges(v),
+    provenance: {
+      summary: provenanceSummary(v as Provenance),
+      notices: notices(v as Provenance),
+    },
     // Na ordem do PRD: o banco reordena as chaves do JSON.
     conditions: Object.entries(CONDITIONS)
       .filter(([key]) => conditions[key])

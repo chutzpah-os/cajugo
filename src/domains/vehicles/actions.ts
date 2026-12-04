@@ -15,6 +15,7 @@ import {
   markSold,
   photoUpload,
   publish,
+  saveProvenance,
   remove,
   removePhoto,
   reorderPhotos,
@@ -220,4 +221,37 @@ export async function reorderPhotosAction(
   return run(vehicleId, async () =>
     reorderPhotos(photoDeps(), await currentSession(), vehicleId, photoIds),
   );
+}
+
+/** Procedência e situação (019, PRO-FR-001, 008). */
+export async function saveProvenanceAction(
+  vehicleId: string,
+  input: unknown,
+): Promise<{
+  ok: boolean;
+  kind?: string;
+  message?: string;
+  errors?: Record<string, string>;
+}> {
+  try {
+    const r = await saveProvenance(
+      deps(),
+      await currentSession(),
+      vehicleId,
+      input,
+    );
+    return { ok: true, kind: r.kind };
+  } catch (error) {
+    if (error instanceof AppError)
+      return {
+        ok: false,
+        message: error.errors.length
+          ? undefined
+          : (error.detail ?? error.title),
+        errors: Object.fromEntries(
+          error.errors.map((e) => [e.field, e.message]),
+        ),
+      };
+    throw error;
+  }
 }

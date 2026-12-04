@@ -1,5 +1,7 @@
 "use client";
 
+import { ProvenanceSection } from "./provenance-section";
+
 import {
   createContext,
   useContext,
@@ -691,6 +693,7 @@ export function VehicleForm({
             error={errors.contactWhatsapp}
           />
         </Section>
+        <ProvenanceSection initial={initial?.provenance} />
         {bottom}
       </div>
     </Ctx>

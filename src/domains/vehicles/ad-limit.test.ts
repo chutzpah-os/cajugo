@@ -10,11 +10,12 @@ import {
   markSold,
   photoUpload,
   publish,
+  saveProvenance,
   saveDraft,
   undoSold,
   unpublish,
 } from "./service";
-import { storeOwner, vehicleRow } from "./testing/fixtures";
+import { storeOwner, vehicleRow, CLEAN_PROVENANCE } from "./testing/fixtures";
 import { fakeFipe } from "./testing/fipe";
 
 describe("limite de anúncios da pessoa física", () => {
@@ -61,6 +62,7 @@ describe("limite de anúncios da pessoa física", () => {
       vehicleId,
       `${signed.fields.folder}/${signed.fields.public_id}`,
     );
+    await saveProvenance(deps(), s, vehicleId, CLEAN_PROVENANCE);
     return vehicleId;
   }
 
@@ -80,6 +82,7 @@ describe("limite de anúncios da pessoa física", () => {
     await publish(deps(), a, await ready(a), { acceptCommission: true });
     const second = await ready(a);
 
+    await saveProvenance(deps(), a, second, CLEAN_PROVENANCE);
     const error = await publish(deps(), a, second, {
       acceptCommission: true,
     }).catch((e) => e);
@@ -95,13 +98,16 @@ describe("limite de anúncios da pessoa física", () => {
     const a = await storeOwner(t.db, "loja-a", "a@x.com");
     await asDocument(a, "cpf");
     const first = await ready(a);
+    await saveProvenance(deps(), a, first, CLEAN_PROVENANCE);
     await publish(deps(), a, first, { acceptCommission: true });
     await unpublish(deps(), a, first);
     const second = await ready(a);
+    await saveProvenance(deps(), a, second, CLEAN_PROVENANCE);
     await publish(deps(), a, second, { acceptCommission: true });
     await markSold(deps(), a, second);
     const third = await ready(a);
 
+    await saveProvenance(deps(), a, third, CLEAN_PROVENANCE);
     await publish(deps(), a, third, { acceptCommission: true });
 
     expect((await vehicleRow(t.db, third)).status).toBe("published");
@@ -111,6 +117,7 @@ describe("limite de anúncios da pessoa física", () => {
     const a = await storeOwner(t.db, "loja-a", "a@x.com");
     await asDocument(a, "cpf");
     const first = await ready(a);
+    await saveProvenance(deps(), a, first, CLEAN_PROVENANCE);
     await publish(deps(), a, first, { acceptCommission: true });
     await markSold(deps(), a, first);
     await publish(deps(), a, await ready(a), { acceptCommission: true });
@@ -128,6 +135,7 @@ describe("limite de anúncios da pessoa física", () => {
       await publish(deps(), a, await ready(a), { acceptCommission: true });
     const third = await ready(a);
 
+    await saveProvenance(deps(), a, third, CLEAN_PROVENANCE);
     await publish(deps(), a, third, { acceptCommission: true });
 
     expect((await vehicleRow(t.db, third)).status).toBe("published");
@@ -141,6 +149,7 @@ describe("limite de anúncios da pessoa física", () => {
     await publish(deps(), b, await ready(b), { acceptCommission: true });
     const mine = await ready(a);
 
+    await saveProvenance(deps(), a, mine, CLEAN_PROVENANCE);
     await publish(deps(), a, mine, { acceptCommission: true });
 
     expect((await vehicleRow(t.db, mine)).status).toBe("published");

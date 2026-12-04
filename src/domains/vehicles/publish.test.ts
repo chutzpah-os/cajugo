@@ -8,10 +8,11 @@ import {
   addPhoto,
   photoUpload,
   publish,
+  saveProvenance,
   saveDraft,
   unpublish,
 } from "./service";
-import { storeOwner, vehicleRow } from "./testing/fixtures";
+import { storeOwner, vehicleRow, CLEAN_PROVENANCE } from "./testing/fixtures";
 import { fakeFipe } from "./testing/fipe";
 
 describe("publicar veículo", () => {
@@ -67,6 +68,7 @@ describe("publicar veículo", () => {
       priceCents: undefined,
     });
 
+    await saveProvenance(deps(), a, vehicleId, CLEAN_PROVENANCE);
     const error = await publish(deps(), a, vehicleId, {
       acceptCommission: true,
     }).catch((e) => e);
@@ -86,7 +88,9 @@ describe("publicar veículo", () => {
     await withPhoto(a, vehicleId);
 
     // Act
+    await saveProvenance(deps(), a, vehicleId, CLEAN_PROVENANCE);
     await publish(deps(), a, vehicleId, { acceptCommission: true });
+    await saveProvenance(deps(), a, vehicleId, CLEAN_PROVENANCE);
     await publish(deps(), a, vehicleId, { acceptCommission: true });
 
     // Assert
@@ -120,6 +124,7 @@ describe("publicar veículo", () => {
     const { vehicleId } = await saveDraft(deps(), a, COMPLETE);
     await withPhoto(a, vehicleId);
 
+    await saveProvenance(deps(), a, vehicleId, CLEAN_PROVENANCE);
     const refused = await publish(deps(), a, vehicleId).catch((e) => e);
 
     expect(refused).toMatchObject({ status: 422 });
@@ -132,6 +137,7 @@ describe("publicar veículo", () => {
     ]);
     expect((await vehicleRow(t.db, vehicleId)).status).toBe("draft");
 
+    await saveProvenance(deps(), a, vehicleId, CLEAN_PROVENANCE);
     await publish(deps(), a, vehicleId, { acceptCommission: true });
     const v = await vehicleRow(t.db, vehicleId);
     expect(v.commissionAcceptedAt).toEqual(now);
@@ -141,7 +147,67 @@ describe("publicar veículo", () => {
       maxCents: null,
     });
     await unpublish(deps(), a, vehicleId);
+    await saveProvenance(deps(), a, vehicleId, CLEAN_PROVENANCE);
     await publish(deps(), a, vehicleId);
     expect((await vehicleRow(t.db, vehicleId)).status).toBe("published");
+  });
+
+  it("[PRO-FR-001] [PRO-FR-008] [PRO-SEC-002] procedência só salva com a declaração; fica no registro; loja B recebe 404", async () => {
+    const a = await storeOwner(t.db, "loja-a", "a@x.com");
+    const b = await storeOwner(t.db, "loja-b", "b@x.com");
+    const { vehicleId } = await saveDraft(deps(), a, COMPLETE);
+
+    const noDeclaration = await saveProvenance(deps(), a, vehicleId, {
+      ...CLEAN_PROVENANCE,
+      declared: false,
+    }).catch((e) => e);
+    await saveProvenance(deps(), a, vehicleId, CLEAN_PROVENANCE);
+
+    expect(noDeclaration).toMatchObject({ status: 422 });
+    const v = await vehicleRow(t.db, vehicleId);
+    expect(v).toMatchObject({
+      origin: "private",
+      damage: "none",
+      provenanceDeclaredAt: now,
+      provenanceDeclaredBy: a.userId,
+    });
+    const log = await t.db.select().from(activityLog);
+    expect(log.map((l) => l.action)).toContain("vehicle.provenance_declared");
+    await expect(
+      saveProvenance(deps(), b, vehicleId, CLEAN_PROVENANCE),
+    ).rejects.toMatchObject({ status: 404 });
+  });
+
+  it("[PRO-FR-004] [PRO-FR-007] [PRO-SEC-001] sem responder ou com item bloqueado, não publica; publicado não aceita bloqueado", async () => {
+    const a = await storeOwner(t.db, "loja-a", "a@x.com");
+    const { vehicleId } = await saveDraft(deps(), a, COMPLETE);
+    await withPhoto(a, vehicleId);
+
+    const unanswered = await publish(deps(), a, vehicleId, {
+      acceptCommission: true,
+    }).catch((e) => e);
+    await saveProvenance(deps(), a, vehicleId, {
+      ...CLEAN_PROVENANCE,
+      damage: "total",
+    });
+    const blocked = await publish(deps(), a, vehicleId, {
+      acceptCommission: true,
+    }).catch((e) => e);
+
+    expect(unanswered.errors.map((e: { field: string }) => e.field)).toEqual([
+      "provenance",
+    ]);
+    expect(blocked.errors[0].message).toContain("grande monta ou sucata");
+    expect((await vehicleRow(t.db, vehicleId)).status).toBe("draft");
+
+    await saveProvenance(deps(), a, vehicleId, CLEAN_PROVENANCE);
+    await publish(deps(), a, vehicleId, { acceptCommission: true });
+    await expect(
+      saveProvenance(deps(), a, vehicleId, {
+        ...CLEAN_PROVENANCE,
+        theft: true,
+      }),
+    ).rejects.toMatchObject({ status: 409 });
+    expect((await vehicleRow(t.db, vehicleId)).theft).toBe(false);
   });
 });

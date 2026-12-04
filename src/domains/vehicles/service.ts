@@ -47,7 +47,8 @@ import { MAX_PHOTOS, UNDO_SALE_DAYS } from "./lists";
 import { shareCaption, statusLabelOf, vehicleName } from "./captions";
 import { logActivity } from "@/platform/http/activity-log";
 import { PHOTO_REQUIRED, PUBLISH_REQUIRED } from "./publish-rules";
-import { draftSchema } from "./schemas";
+import { draftSchema, provenanceSchema } from "./schemas";
+import { classify, type Classification, type Provenance } from "./provenance";
 import { termsForVehicle } from "@/domains/commission/service";
 import {
   commissionCents,
@@ -325,6 +326,8 @@ export type VehicleFormView = {
   shareOnCajugo: boolean;
   photos: PhotoView[];
   updatedAt: Date;
+  /** Procedência e situação (019): as respostas e se já foi declarada. */
+  provenance: Provenance & { declared: boolean };
 };
 
 export type PhotoView = {
@@ -378,6 +381,16 @@ export async function vehicleForm(
     contactWhatsapp: v.contactWhatsapp,
     shareOnCajugo: v.shareOnCajugo,
     updatedAt: v.updatedAt,
+    provenance: {
+      origin: v.origin as Provenance["origin"],
+      damage: v.damage as Provenance["damage"],
+      gnv: v.gnv as Provenance["gnv"],
+      remarked: v.remarked,
+      lien: v.lien,
+      judicialRestriction: v.judicialRestriction,
+      theft: v.theft,
+      declared: !!v.provenanceDeclaredAt,
+    },
   };
 }
 
@@ -654,6 +667,21 @@ export async function publish(
         field: "photos",
         code: "required",
         message: PHOTO_REQUIRED,
+      });
+    // Procedência (019, PRO-FR-004, 007, PRO-SEC-001): sem responder ou com item
+    // bloqueado, não publica — vale no servidor, mesmo com a tela burlada.
+    const provenance = classify(v as Provenance);
+    if (provenance.kind === "unanswered" || !v.provenanceDeclaredAt)
+      errors.push({
+        field: "provenance",
+        code: "required",
+        message: "Responda a Procedência e situação e marque a declaração.",
+      });
+    else if (provenance.kind === "blocked")
+      errors.push({
+        field: "provenance",
+        code: "blocked",
+        message: `Não pode ser anunciado: ${provenance.reasons.map((r) => r.message).join(" ")}`,
       });
     // Comissão CajuGo (022, COM-FR-004): sem o aceite, não publica; o aceite guarda a
     // regra daquele momento, e republicar não pede de novo.
@@ -1481,5 +1509,57 @@ export async function reopenInTx(
     action: "vehicle.sale_undone",
     entity: "vehicle",
     entityId: v.id,
+  });
+}
+
+/**
+ * Salvar a **Procedência e situação** (019, PRO-FR-001, 008, PRO-SEC-001, 002): só a
+ * loja dona, com a declaração marcada (vai para o registro de atividade com data e
+ * conta). Rascunho guarda até item bloqueado, para a tela mostrar o motivo; publicado
+ * com item bloqueado é recusado (409), e não sai do ar por isso.
+ */
+export async function saveProvenance(
+  deps: VehicleDeps,
+  session: Session | null,
+  vehicleId: string,
+  input: unknown,
+): Promise<{ kind: Classification["kind"] }> {
+  const { userId, storeId } = await editableVehicle(
+    deps.db,
+    session,
+    vehicleId,
+  );
+  const { declared: _declared, ...answers } = parse(provenanceSchema, input);
+  void _declared;
+  const now = clock(deps);
+  const result = classify(answers);
+  return deps.db.transaction(async (tx) => {
+    const [v] = await tx
+      .select({ status: vehicles.status })
+      .from(vehicles)
+      .where(and(eq(vehicles.id, vehicleId), eq(vehicles.storeId, storeId)))
+      .for("update");
+    if (!v || !isEditable(v.status)) throw AppError.conflict(NOT_EDITABLE);
+    if (v.status !== "draft" && result.kind === "blocked")
+      throw AppError.conflict(
+        `Este veículo não pode ficar no ar: ${result.reasons.map((r) => r.message).join(" ")}`,
+      );
+    await tx
+      .update(vehicles)
+      .set({
+        ...answers,
+        provenanceDeclaredAt: now,
+        provenanceDeclaredBy: userId,
+        updatedAt: now,
+      })
+      .where(eq(vehicles.id, vehicleId));
+    await logActivity(tx, {
+      userId,
+      action: "vehicle.provenance_declared",
+      entity: "vehicle",
+      entityId: vehicleId,
+      data: { ...answers, kind: result.kind },
+    });
+    return { kind: result.kind };
   });
 }

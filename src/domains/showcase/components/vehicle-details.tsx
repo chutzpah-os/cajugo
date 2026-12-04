@@ -166,7 +166,27 @@ export function VehicleDetails({
             {page.conditions.map((c) => (
               <Spec key={c} label={c} value="Sim" />
             ))}
+            <Spec wide label="Procedência" value={page.provenance.summary} />
           </dl>
+          <p className="-mt-2 text-xs text-text-3">
+            Procedência: informações declaradas pelo anunciante.
+          </p>
+          {page.provenance.notices.length > 0 && (
+            <section
+              aria-labelledby="avisos-procedencia"
+              data-testid="provenance-notices"
+              className="flex flex-col gap-1.5 rounded-card bg-warn-soft p-4 text-sm text-warn"
+            >
+              <h2 id="avisos-procedencia" className="font-bold">
+                Avisos sobre este veículo
+              </h2>
+              <ul className="list-disc pl-5">
+                {page.provenance.notices.map((n) => (
+                  <li key={n}>{n}</li>
+                ))}
+              </ul>
+            </section>
+          )}
           {page.description && (
             <section className="flex flex-col gap-1.5 border-t border-line pt-5">
               <h2 className="text-[13px] text-text-3">Sobre este veículo</h2>

@@ -81,6 +81,13 @@ describe("vitrine [1a]", () => {
         conditions: { singleOwner: true, acceptsTrade: true },
       }),
     ).toEqual(["Único dono", "Aceita troca"]);
+    // Leilão (019, PRO-FR-005): selo primeiro, de montadora ou de financiadora.
+    expect(
+      pickBadges({ ...base, conditions: {}, origin: "auction_bank" })[0],
+    ).toBe("Leilão");
+    expect(pickBadges({ ...base, conditions: {}, origin: "fleet" })).toEqual(
+      [],
+    );
     expect(
       pickBadges({
         priceCents: 1,

@@ -29,6 +29,12 @@ const PAGE: Live = {
   description: "Carro de garagem.",
   photos: ["a", "b"],
   badges: ["Abaixo da FIPE", "Único dono"],
+  provenance: {
+    summary: "Leilão de financiadora (banco)",
+    notices: [
+      "Leilão de financiadora: o veículo foi retomado por banco e vendido em leilão.",
+    ],
+  },
   conditions: ["Único dono", "IPVA pago"],
   features: ["Ar-condicionado"],
   priceCompare: {
@@ -158,5 +164,15 @@ describe("página do veículo [1b]", () => {
 
     // Assert
     expect(html).toContain("Este veículo já foi vendido");
+  });
+
+  it("[PRO-FR-003] [PRO-FR-009] ficha com a Procedência declarada e o quadro de avisos", () => {
+    const html = render();
+
+    expect(html).toContain("Procedência");
+    expect(html).toContain("Leilão de financiadora (banco)");
+    expect(html).toContain("informações declaradas pelo anunciante");
+    expect(html).toContain('data-testid="provenance-notices"');
+    expect(html).toContain("retomado por banco");
   });
 });

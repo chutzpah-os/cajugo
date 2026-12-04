@@ -74,3 +74,36 @@ export const draftSchema = z
   })
   .partial()
   .strict();
+
+/**
+ * Seção **Procedência e situação** (019, PRO-FR-001, 008): todas as respostas juntas e
+ * a declaração de veracidade marcada.
+ */
+export const provenanceSchema = z
+  .object({
+    origin: z.enum(["private", "fleet", "auction_maker", "auction_bank"], {
+      error: "Escolha a origem.",
+    }),
+    damage: z.enum(
+      [
+        "none",
+        "small",
+        "medium_recovered",
+        "flood_recovered",
+        "medium_unregularized",
+        "total",
+      ],
+      { error: "Escolha o histórico de sinistro." },
+    ),
+    gnv: z.enum(["none", "regularized", "unregistered"], {
+      error: "Escolha a situação do GNV.",
+    }),
+    remarked: z.boolean({ error: "Responda sobre remarcação." }),
+    lien: z.boolean({ error: "Responda sobre gravame." }),
+    judicialRestriction: z.boolean({ error: "Responda sobre restrição." }),
+    theft: z.boolean({ error: "Responda sobre roubo ou furto." }),
+    declared: z.literal(true, {
+      error: "Marque a declaração de que as informações são verdadeiras.",
+    }),
+  })
+  .strict();

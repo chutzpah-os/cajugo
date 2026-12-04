@@ -19,6 +19,7 @@ const SECTION_OF: Record<string, string> = {
   fuel: "ficha",
   priceCents: "preco",
   commission: "comissao",
+  provenance: "procedencia",
 };
 
 /** Barra fixa com "Publicar" (rascunho) ou "Ver resumo" (publicado). */

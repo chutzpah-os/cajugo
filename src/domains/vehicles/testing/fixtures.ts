@@ -24,3 +24,15 @@ export async function vehicleRow(db: Db, vehicleId: string) {
     .where(eq(vehicles.id, vehicleId));
   return v;
 }
+
+/** Só testes: procedência limpa e declarada (019), para publicar. */
+export const CLEAN_PROVENANCE = {
+  origin: "private",
+  damage: "none",
+  gnv: "none",
+  remarked: false,
+  lien: false,
+  judicialRestriction: false,
+  theft: false,
+  declared: true,
+} as const;

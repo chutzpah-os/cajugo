@@ -6,6 +6,7 @@ import {
   hideVehicle,
   markSold,
   publish,
+  saveProvenance,
   remove,
   saveDraft,
   setShare,
@@ -13,7 +14,7 @@ import {
   undoSold,
   unpublish,
 } from "./service";
-import { vehicleRow } from "./testing/fixtures";
+import { vehicleRow, CLEAN_PROVENANCE } from "./testing/fixtures";
 
 const MARK = { reason: "unreal_price" as const, note: null };
 
@@ -114,6 +115,7 @@ describe("veículo oculto pela CajuGo", () => {
     // Act
     await unpublish(deps(), a, vehicleId);
     const draft = await vehicleRow(t.db, vehicleId);
+    await saveProvenance(deps(), a, vehicleId, CLEAN_PROVENANCE);
     await publish(deps(), a, vehicleId, { acceptCommission: true });
     const republished = await vehicleRow(t.db, vehicleId);
     await markSold(deps(), a, vehicleId);

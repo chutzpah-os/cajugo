@@ -2,8 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { models } from "@/domains/fipe/service";
 import { FakeCloudinary } from "@/platform/cloudinary/fake-cloudinary";
 import { createTestDb } from "@/platform/db/testing/test-db";
-import { addPhoto, photoUpload, publish, saveDraft } from "./service";
-import { storeOwner, vehicleRow } from "./testing/fixtures";
+import {
+  addPhoto,
+  photoUpload,
+  publish,
+  saveProvenance,
+  saveDraft,
+} from "./service";
+import { storeOwner, vehicleRow, CLEAN_PROVENANCE } from "./testing/fixtures";
 import { fakeFipe } from "./testing/fipe";
 
 const DAY = 86_400_000;
@@ -75,6 +81,7 @@ describe("campos de busca e relevância", () => {
     await addPhotos(a, vehicleId, 1);
     expect((await vehicleRow(t.db, vehicleId)).rankScore).toBe(0);
 
+    await saveProvenance(deps(), a, vehicleId, CLEAN_PROVENANCE);
     await publish(deps(), a, vehicleId, { acceptCommission: true });
     const day = Math.floor(now.getTime() / DAY);
     expect((await vehicleRow(t.db, vehicleId)).rankScore).toBe(day);

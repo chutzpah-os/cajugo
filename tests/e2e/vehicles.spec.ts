@@ -115,6 +115,23 @@ test.describe("veículos do lojista", () => {
     });
     await expect(page.getByLabel("Placa", { exact: true })).toHaveValue(PLATE);
 
+    // Procedência e situação (019, PRO-FR-001, 008): limpa e declarada
+    const prov = page.locator("#procedencia");
+    await prov.getByLabel("Particular ou loja, sem restrições").check();
+    await prov.getByLabel("Nenhum", { exact: true }).check();
+    await prov.getByLabel("Não tem", { exact: true }).check();
+    for (const group of await prov.getByRole("group").all()) {
+      const no = group.getByLabel("Não", { exact: true });
+      if (await no.count()) await no.check();
+    }
+    await prov
+      .getByRole("checkbox", { name: /Declaro que as informações/ })
+      .check();
+    await prov.getByRole("button", { name: "Salvar procedência" }).click();
+    await expect(prov.getByText("Procedência salva.")).toBeVisible({
+      timeout: 20_000,
+    });
+
     // Publica com o aceite da comissão CajuGo (022, COM-FR-004)
     await page
       .getByRole("checkbox", { name: /Concordo com a comissão da CajuGo/ })
