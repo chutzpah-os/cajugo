@@ -46,8 +46,18 @@ export const AREA_NAV: Partial<Record<Area, AreaNavItem[]>> = {
     { href: "/indica", label: "Início", mobile: true },
     { href: "/indica/avisos", label: "Avisos", mobile: true },
   ],
+  atendimento: [
+    { href: "/atendimento", label: "Fila", mobile: true },
+    {
+      href: "/atendimento/anunciantes/novo",
+      label: "Novo anunciante",
+      mobile: true,
+      permission: "advertisers.register",
+    },
+  ],
   admin: [
     { href: "/admin", label: "Painel", mobile: true },
+    { href: "/atendimento", label: "Atendimento" },
     { href: "/admin/lojas", label: "Lojas", mobile: true },
     { href: "/admin/assinaturas", label: "Assinaturas", mobile: true },
     { href: "/admin/pagamentos", label: "Pagamentos Pix" },

@@ -1,7 +1,8 @@
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { personWith } from "@/domains/billing/testing/fixtures";
-import { activityLog, profiles } from "@/platform/db/schema";
+import { activityLog, leads, profiles, stores } from "@/platform/db/schema";
+import { car, liveStore } from "@/domains/showcase/testing/fixtures";
 import { createTestDb } from "@/platform/db/testing/test-db";
 import { FakeAuthProvider } from "@/platform/supabase/fake-auth-provider";
 import { inviteTeamMember, removeTeamMember, teamView } from "./service";
@@ -126,5 +127,54 @@ describe("Equipe CajuGo [4c] (012b)", () => {
     await expect(
       removeTeamMember(deps(), support, { profileId: support.userId }),
     ).rejects.toMatchObject({ status: 403 });
+  });
+  it("[ATD-FR-002] convidar vendedor interno; desligado, os atendimentos abertos e a carteira voltam para a fila geral", async () => {
+    // Arrange
+    const admin = await personWith(t.db, "admin");
+    const { profileId } = await inviteTeamMember(deps(), admin, {
+      name: "Vera",
+      email: "vera@cajugo.com",
+      role: "sales",
+    });
+    const store = await liveStore(t.db, "loja-a", {
+      accountManagerId: profileId,
+    });
+    const v = await car(t.db, store.storeId!);
+    const lead = (status: "contacting" | "sold") => ({
+      storeId: store.storeId!,
+      vehicleId: v.id,
+      channel: "form" as const,
+      origin: "cajugo" as const,
+      status,
+      assignedTo: profileId,
+    });
+    const [open] = await t.db
+      .insert(leads)
+      .values(lead("contacting"))
+      .returning();
+    const [sold] = await t.db.insert(leads).values(lead("sold")).returning();
+    expect((await teamView(deps(), admin)).members).toContainEqual(
+      expect.objectContaining({ name: "Vera", roleLabel: "Vendedor interno" }),
+    );
+
+    // Act
+    await removeTeamMember(deps(), admin, { profileId });
+
+    // Assert
+    const rows = await t.db
+      .select({ id: leads.id, assignedTo: leads.assignedTo })
+      .from(leads);
+    expect(rows.find((r) => r.id === open.id)?.assignedTo).toBeNull();
+    expect(rows.find((r) => r.id === sold.id)?.assignedTo).toBe(profileId);
+    const [s] = await t.db
+      .select({ manager: stores.accountManagerId })
+      .from(stores)
+      .where(eq(stores.id, store.storeId!));
+    expect(s.manager).toBeNull();
+    const [p] = await t.db
+      .select({ roles: profiles.roles })
+      .from(profiles)
+      .where(eq(profiles.id, profileId));
+    expect(p.roles).toEqual([]);
   });
 });

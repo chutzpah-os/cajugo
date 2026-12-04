@@ -2,15 +2,18 @@ import { sellerForLead } from "@/domains/sellers/service";
 import { contactTarget } from "@/domains/showcase/service";
 import {
   and,
+  arrayOverlaps,
   count,
   desc,
   eq,
   gt,
   gte,
+  inArray,
   isNull,
   lt,
   lte,
   ne,
+  or,
   sql,
   sum,
 } from "drizzle-orm";
@@ -21,6 +24,7 @@ import { brDay } from "@/platform/br/date";
 import {
   leads,
   profiles,
+  stores,
   vehicleDailyStats,
   vehicles,
 } from "@/platform/db/schema";
@@ -38,19 +42,10 @@ import {
 import { isKnownBot } from "@/platform/http/bots";
 import { isHoneypotFilledIn } from "@/platform/http/honeypot";
 import type { Session } from "@/platform/http/session";
-import { whatsappLink } from "@/platform/whatsapp/link";
-import {
-  leadFormSchema,
-  moveLeadSchema,
-  vehicleIdSchema,
-  viewSchema,
-  whatsappClickSchema,
-} from "./schemas";
+import { leadFormSchema, vehicleIdSchema, viewSchema } from "./schemas";
 import {
   highlighted,
-  isOpen,
   type LeadFilter,
-  nextStatus,
   type LeadOrigin,
   type LeadStatus,
 } from "./status";
@@ -83,7 +78,7 @@ async function insertLead(
     refCode?: string | null;
     contact?: {
       name: string;
-      email: string;
+      email: string | null;
       phone: string;
       message: string | null;
     };
@@ -91,6 +86,17 @@ async function insertLead(
   now: Date,
 ) {
   const seller = await sellerForLead(db, lead.refCode, lead.target.storeId);
+  // Carteira (021, ATD-FR-003): o lead já nasce com o vendedor interno do anunciante.
+  const [manager] = await db
+    .select({ id: profiles.id })
+    .from(stores)
+    .innerJoin(profiles, eq(profiles.id, stores.accountManagerId))
+    .where(
+      and(
+        eq(stores.id, lead.target.storeId),
+        arrayOverlaps(profiles.roles, ["sales"]),
+      ),
+    );
   await db
     .insert(leads)
     .values({
@@ -103,6 +109,8 @@ async function insertLead(
       sellerId: seller?.sellerId ?? null,
       // O lead pelo WhatsApp já começou a conversa (LED-FR-014).
       status: lead.channel === "whatsapp" ? "contacting" : "new",
+      assignedTo: manager?.id ?? null,
+      assignedAt: manager ? now : null,
       ...lead.contact,
       createdAt: now,
       updatedAt: now,
@@ -151,31 +159,6 @@ export async function contactStore(
 }
 
 /**
- * Toque em "WhatsApp" em [1b] ou no simulador (LED-FR-003, 014): lead sem nome nem
- * contato, já Em contato (a conversa começou no WhatsApp da loja). Nunca lança: a
- * conversa abre de qualquer jeito; entrada inválida, veículo fora do ar ou limite do IP
- * só não gravam.
- */
-export async function recordWhatsappClick(
-  db: Db,
-  raw: unknown,
-  ctx: { ipHash: string; now?: Date; refCode?: string | null },
-): Promise<void> {
-  const now = ctx.now ?? new Date();
-  const parsed = whatsappClickSchema.safeParse(raw);
-  if (!parsed.success) return;
-  if (!(await withinPublicFormLimits(db, "lead-whatsapp", ctx.ipHash, now)))
-    return;
-  const target = await contactTarget(db, parsed.data.vehicleId);
-  if (!target) return;
-  await insertLead(
-    db,
-    { ...parsed.data, target, channel: "whatsapp", refCode: ctx.refCode },
-    now,
-  );
-}
-
-/**
  * Abertura da página do veículo (LED-FR-015): o aparelho só chama uma vez por veículo
  * por dia; aqui, robô, veículo fora do ar e mais de 60 por minuto do IP não contam.
  */
@@ -217,15 +200,9 @@ export type LeadCard = {
   origin: LeadOrigin;
   /** "via vendedor {nome}" (SEL-FR-011); só o nome, nunca CPF ou contato. */
   sellerName: string | null;
-  /** Nulos no lead pelo WhatsApp e depois de 2 anos. */
-  name: string | null;
-  initials: string | null;
-  message: string | null;
   createdAt: Date;
   /** Novo há mais de 24 h (LED-FR-009). */
   highlight: boolean;
-  whatsappUrl: string | null;
-  telUrl: string | null;
   vehicle: {
     id: string;
     title: string;
@@ -248,23 +225,11 @@ export type LeadsBoard = {
 const BOARD_LIMIT = 200;
 const SHARE_WINDOW_MS = 30 * 86_400_000;
 
-/** `55` + DDD + 9 + 8 dígitos: celular; telefone fixo não abre WhatsApp (LED-FR-007). */
-const isMobile = (phone: string) => /^55[1-9]{2}9\d{8}$/.test(phone);
-
-const initialsOf = (name: string | null) =>
-  name
-    ? name
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((w) => w[0]?.toUpperCase() ?? "")
-        .join("")
-    : null;
-
 /**
- * Tela Leads [3a] (LED-FR-005 a 010, 014): leads da loja da sessão, do mais novo,
- * com contagens por status (sem data), Novos agora e o % da vitrine em 30 dias. Os
- * dados pessoais do lead só saem daqui (LED-SEC-003).
+ * Tela Leads [3a] (LED-FR-005, 006, 009, 010, ATD-FR-009): os interessados nos veículos
+ * do anunciante, do mais novo, com a etapa do atendimento CajuGo, contagens por etapa,
+ * Novos agora e o % da vitrine em 30 dias. Nome e contato do interessado não saem para
+ * o anunciante (ATD-SEC-001): quem atende é a equipe CajuGo.
  */
 export async function leadsBoard(
   db: Db,
@@ -280,9 +245,6 @@ export async function leadsBoard(
       status: leads.status,
       channel: leads.channel,
       origin: leads.origin,
-      name: leads.name,
-      phone: leads.phone,
-      message: leads.message,
       createdAt: leads.createdAt,
       vehicleId: vehicles.id,
       make: vehicles.make,
@@ -294,7 +256,17 @@ export async function leadsBoard(
     .from(leads)
     .innerJoin(vehicles, eq(vehicles.id, leads.vehicleId))
     .leftJoin(profiles, eq(profiles.id, leads.sellerId))
-    .where(filter === "all" ? own : and(own, eq(leads.status, filter)))
+    .where(
+      filter === "all"
+        ? own
+        : and(
+            own,
+            // "Em atendimento" junta Em contato e Qualificado (ATD-FR-009).
+            filter === "contacting"
+              ? inArray(leads.status, ["contacting", "qualified"])
+              : eq(leads.status, filter),
+          ),
+    )
     .orderBy(desc(leads.createdAt), desc(leads.id))
     .limit(BOARD_LIMIT);
 
@@ -329,19 +301,8 @@ export async function leadsBoard(
         channel: r.channel,
         origin: r.origin,
         sellerName: r.sellerName,
-        name: r.name,
-        initials: initialsOf(r.name),
-        message: r.message,
         createdAt: r.createdAt,
         highlight: highlighted(r.status, r.createdAt, now),
-        whatsappUrl:
-          r.phone && isMobile(r.phone)
-            ? whatsappLink(
-                r.phone,
-                `Olá${r.name ? `, ${r.name.split(/\s+/)[0]}` : ""}! Recebemos seu contato sobre o ${title}.`,
-              )
-            : null,
-        telUrl: r.phone ? `tel:+${r.phone}` : null,
         vehicle: {
           id: r.vehicleId,
           title,
@@ -353,7 +314,7 @@ export async function leadsBoard(
     counts: {
       all: byStatus.reduce((sum, r) => sum + r.n, 0),
       new: countOf("new"),
-      contacting: countOf("contacting"),
+      contacting: countOf("contacting") + countOf("qualified"),
       negotiating: countOf("negotiating"),
       sold: countOf("sold"),
       lost: countOf("lost"),
@@ -378,39 +339,6 @@ export async function newLeadsCount(
     .from(leads)
     .where(and(eq(leads.storeId, storeId), eq(leads.status, "new")));
   return row.n;
-}
-
-/**
- * "→ próximo status" e "Perdido" no card [3a] (LED-FR-008, LED-SEC-001, 005): só a
- * loja do lead (dono e usuário da loja) e só a partir de um status aberto. A troca
- * confere o status lido (`where status = esperado`): dois toques não pulam dois passos.
- */
-export async function moveLead(
-  db: Db,
-  session: Session | null,
-  raw: unknown,
-  now: Date = new Date(),
-): Promise<LeadStatus> {
-  const storeId = storeOf(session, "leads.manage");
-  const parsed = moveLeadSchema.safeParse(raw);
-  if (!parsed.success) throw AppError.notFound();
-  const { leadId, to } = parsed.data;
-  const own = and(eq(leads.id, leadId), eq(leads.storeId, storeId));
-  const [lead] = await db
-    .select({ status: leads.status })
-    .from(leads)
-    .where(own);
-  if (!lead) throw AppError.notFound();
-  const target = to === "lost" ? "lost" : nextStatus(lead.status);
-  if (!isOpen(lead.status) || !target)
-    throw AppError.conflict("Este lead já foi encerrado.");
-  const [moved] = await db
-    .update(leads)
-    .set({ status: target, updatedAt: now })
-    .where(and(own, eq(leads.status, lead.status)))
-    .returning({ status: leads.status });
-  if (!moved) throw AppError.conflict("O lead mudou. Atualize a página.");
-  return moved.status;
 }
 
 /**
@@ -447,9 +375,12 @@ export async function vehiclePerformance(
   return { views: views?.n ?? 0, leads: received.n };
 }
 
+const CLOSED_RETENTION_MS = 180 * 86_400_000;
+
 /**
- * Retenção de 2 anos (LED-SEC-006, `SECURITY.md` §8), no job diário: o lead perde nome,
- * e-mail, telefone e mensagem, e continua nas contagens. Idempotente.
+ * Retenção (LED-SEC-006, ATD-SEC-002, `SECURITY.md` §8), no job diário: o lead perde
+ * nome, e-mail, telefone e mensagem 2 anos depois de criado, ou 180 dias depois de
+ * Vendido ou Perdido, e continua nas contagens. Idempotente.
  */
 export async function purgeOldLeads(
   db: Db,
@@ -457,10 +388,22 @@ export async function purgeOldLeads(
 ): Promise<number> {
   const limit = new Date(now);
   limit.setUTCFullYear(limit.getUTCFullYear() - 2);
+  const closedBefore = new Date(now.getTime() - CLOSED_RETENTION_MS);
   const rows = await db
     .update(leads)
     .set({ name: null, email: null, phone: null, message: null, purgedAt: now })
-    .where(and(lte(leads.createdAt, limit), isNull(leads.purgedAt)))
+    .where(
+      and(
+        isNull(leads.purgedAt),
+        or(
+          lte(leads.createdAt, limit),
+          and(
+            inArray(leads.status, ["sold", "lost"]),
+            lte(leads.updatedAt, closedBefore),
+          ),
+        ),
+      ),
+    )
     .returning({ id: leads.id });
   return rows.length;
 }

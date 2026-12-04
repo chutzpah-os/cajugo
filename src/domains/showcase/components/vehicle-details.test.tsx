@@ -31,7 +31,6 @@ const PAGE: Live = {
   badges: ["Abaixo da FIPE", "Único dono"],
   conditions: ["Único dono", "IPVA pago"],
   features: ["Ar-condicionado"],
-  whatsappUrl: "https://wa.me/5579999990000?text=oi",
   priceCompare: {
     priceCents: 6500000,
     averageCents: null,
@@ -74,12 +73,14 @@ describe("página do veículo [1b]", () => {
     expect(html).toContain("Ar-condicionado");
   });
 
-  it("[SHW-FR-008] WhatsApp abre a conversa do anúncio e Sobre a loja leva ao estoque", () => {
+  it("[SHW-FR-008] [ATD-FR-001] Tenho interesse leva ao formulário, sem WhatsApp do anunciante; Sobre a loja leva ao estoque", () => {
     // Act
     const html = render();
 
     // Assert
-    expect(html).toContain(`href="${PAGE.whatsappUrl}"`);
+    expect(html).toContain('href="#interesse"');
+    expect(html).toContain("Tenho interesse");
+    expect(html).not.toContain("wa.me");
     expect(html).toContain('href="/loja/silva-autos"');
     expect(html).toContain("Ver todos os veículos da loja");
   });
@@ -115,12 +116,12 @@ describe("página do veículo [1b]", () => {
     expect(html).toContain('alt="Fiat Argo 2022 Branco');
   });
 
-  it("[LED-FR-001] [LED-SEC-004] formulário de mensagem à loja com texto padrão, limite e privacidade", () => {
+  it("[LED-FR-001] [LED-SEC-004] [ATD-FR-001] formulário Tenho interesse com texto padrão, limite e privacidade", () => {
     // Act
     const html = render();
 
     // Assert
-    expect(html).toContain('aria-label="Envie uma mensagem à loja"');
+    expect(html).toContain('aria-label="Tenho interesse"');
     expect(html).toContain(
       "Olá, tenho interesse no veículo. Por favor entre em contato.",
     );

@@ -214,7 +214,8 @@ export async function createStoreByAdmin(
   session: Session | null,
   input: unknown,
 ): Promise<{ storeId: string; temporaryPassword: string }> {
-  const admin = authorizeTo(session, "stores.manage");
+  // Admin ou vendedor interno (021, ATD-FR-007).
+  const admin = authorizeTo(session, "advertisers.register");
   const parsed = adminCreateStoreSchema.safeParse(input);
   if (!parsed.success)
     throw AppError.validation(fieldErrorsFromZod(parsed.error));
@@ -245,11 +246,28 @@ export async function createStoreByAdmin(
         mustChangePassword: true,
         tempPasswordExpiresAt: new Date(now.getTime() + DAY_MS),
       });
-      return createStore(tx, user.id, data.name, data, null, now, {
-        via: "admin",
-        actorId: admin.userId,
-        action: "store.created_by_admin",
-      });
+      const storeId = await createStore(
+        tx,
+        user.id,
+        data.name,
+        data,
+        null,
+        now,
+        {
+          via: "admin",
+          actorId: admin.userId,
+          action: admin.roles.includes("sales")
+            ? "store.created_by_sales"
+            : "store.created_by_admin",
+        },
+      );
+      // Cadastrado por vendedor interno: entra na carteira dele (ATD-FR-007).
+      if (admin.roles.includes("sales"))
+        await tx
+          .update(stores)
+          .set({ accountManagerId: admin.userId })
+          .where(eq(stores.id, storeId));
+      return storeId;
     });
     return { storeId, temporaryPassword };
   } catch (error) {

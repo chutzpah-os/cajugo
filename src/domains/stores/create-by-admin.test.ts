@@ -114,4 +114,25 @@ describe("Nova loja pelo admin (012b)", () => {
     ).rejects.toMatchObject({ status: 401 });
     expect(await t.db.select().from(stores)).toHaveLength(0);
   });
+  it("[ATD-FR-007] [ATD-SEC-003] vendedor interno cadastra o anunciante: senha temporária e o anunciante na carteira dele", async () => {
+    // Arrange
+    const vera = await personWith(t.db, "sales");
+
+    // Act
+    const { storeId, temporaryPassword } = await createStoreByAdmin(
+      deps(),
+      vera,
+      NEW_STORE,
+    );
+
+    // Assert
+    expect(temporaryPassword).toBeTruthy();
+    const [store] = await t.db
+      .select({ manager: stores.accountManagerId })
+      .from(stores)
+      .where(eq(stores.id, storeId));
+    expect(store.manager).toBe(vera.userId);
+    const log = await t.db.select().from(activityLog);
+    expect(log.map((l) => l.action)).toContain("store.created_by_sales");
+  });
 });

@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from "vitest";
 import type { LeadCard, LeadsBoard } from "../service";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh() {} }) }));
-vi.mock("../actions", () => ({ moveLeadAction: vi.fn() }));
 const { LeadsBoardView } = await import("./leads-board");
 
 const NOW = new Date("2026-11-16T12:00:00Z");
@@ -15,13 +14,8 @@ const card = (over: Partial<LeadCard> = {}): LeadCard => ({
   channel: "form",
   origin: "cajugo",
   sellerName: null,
-  name: "Ana Souza",
-  initials: "AS",
-  message: "Olá, tenho interesse.",
   createdAt: new Date(NOW.getTime() - 2 * HOUR),
   highlight: false,
-  whatsappUrl: "https://wa.me/5579999990000?text=oi",
-  telUrl: "tel:+5579999990000",
   vehicle: {
     id: "v1",
     title: "Fiat ARGO",
@@ -51,7 +45,7 @@ describe("tela Leads", () => {
     const html = render(board([card()]), "new");
 
     // Assert
-    expect(html).toContain("Novos, sem resposta");
+    expect(html).toContain("Novos, aguardando a equipe");
     expect(html).toContain("75%");
     expect(html).toMatch(/Novo<span[^>]*>2<\/span>/);
     expect(html).toMatch(/aria-current="page"[^>]*><span[^>]*>Novo/);
@@ -66,26 +60,24 @@ describe("tela Leads", () => {
     expect(html).toMatch(/Vendido<span[^>]*>0<\/span>/);
   });
 
-  it("[LED-FR-007] [LED-FR-008] card com sigla, tempo, veículo, selos, mensagem e ações", () => {
+  it("[ATD-FR-009] card com tempo, veículo e etapa; sem contato do interessado nem ações", () => {
     // Act
-    const html = render(board([card()]));
+    const html = render(board([card({ status: "qualified" })]));
 
     // Assert
     for (const text of [
-      "AS",
-      "Ana Souza",
+      "Interessado",
       "há 2 h",
       "Fiat ARGO",
       "R$",
       "via CajuGo",
-      "Olá, tenho interesse.",
-      "WhatsApp",
-      "Ligar",
-      "→ Em contato",
-      "Perdido",
+      "Em atendimento",
     ])
       expect(html).toContain(text);
     expect(html).toContain('href="/painel/veiculos/v1"');
+    expect(html).not.toContain("wa.me");
+    expect(html).not.toContain(">Ligar<");
+    expect(html).not.toContain("→");
   });
 
   it("[LED-FR-009] [LED-FR-010] destaque do Novo com mais de 24 h; veículo excluído sem link", () => {
@@ -107,33 +99,20 @@ describe("tela Leads", () => {
 
     // Assert
     expect(html).toContain('data-highlight="true"');
-    expect(html).toContain("Sem resposta há mais de 24 horas");
+    expect(html).toContain("Aguardando a equipe CajuGo há mais de 24 horas");
     expect(html).toContain("Fiat UNO · Veículo excluído");
     expect(html).not.toContain('href="/painel/veiculos/v2"');
   });
 
-  it("[LED-FR-014] lead via WhatsApp sem WhatsApp nem Ligar; Vendido sem ações", () => {
+  it("[LED-FR-014] lead antigo via WhatsApp aparece como Contato pelo WhatsApp", () => {
     // Act
     const html = render(
-      board([
-        card({
-          channel: "whatsapp",
-          status: "contacting",
-          name: null,
-          initials: null,
-          message: null,
-          whatsappUrl: null,
-          telUrl: null,
-        }),
-      ]),
+      board([card({ channel: "whatsapp", status: "contacting" })]),
     );
-    const sold = render(board([card({ status: "sold" })]));
 
     // Assert
     expect(html).toContain("Contato pelo WhatsApp");
-    expect(html).not.toContain(">Ligar<");
-    expect(html).toContain("→ Negociando");
-    expect(sold).not.toContain("→");
+    expect(html).toContain("Em atendimento");
   });
 
   it("[LED-FR-005] sem leads, explica de onde eles vêm", () => {
@@ -154,7 +133,7 @@ describe("tela Leads", () => {
     );
 
     // Assert
-    expect(html).toContain("Nenhum lead ainda");
+    expect(html).toContain("Nenhum interessado ainda");
     expect(html).toContain("–");
   });
 

@@ -18,7 +18,7 @@ describe("página do veículo [1b]", () => {
     await t.close();
   });
 
-  it("[SHW-FR-008] traz galeria, ficha, condições, itens, loja e WhatsApp com o veículo e o link", async () => {
+  it("[SHW-FR-008] [ATD-FR-001] traz galeria, ficha, condições, itens e loja, sem o WhatsApp do anunciante", async () => {
     const a = await liveStore(t.db, "loja-a");
     const v = await car(
       t.db,
@@ -60,12 +60,8 @@ describe("página do veículo [1b]", () => {
       },
     });
     if (page?.kind !== "vehicle") throw new Error("esperava veículo");
-    expect(page.whatsappUrl).toMatch(/^https:\/\/wa\.me\/5579999990000\?text=/);
-    const text = decodeURIComponent(
-      new URL(page.whatsappUrl).searchParams.get("text")!,
-    );
-    expect(text).toContain("R$ 76.320,00");
-    expect(text).toContain(`https://cajugo.test${page.path}`);
+    // Sem o WhatsApp do anunciante: quem atende é a equipe CajuGo (ATD-FR-001).
+    expect(JSON.stringify(page)).not.toContain("wa.me");
   });
 
   it("[SHW-SEC-001] sem placa completa, chassi nem documento da loja", async () => {

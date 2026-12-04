@@ -82,7 +82,7 @@ describe("tela Leads", () => {
     expect(await newLeadsCount(t.db, a)).toBe(2);
   });
 
-  it("[LED-FR-007] [LED-FR-009] card com sigla, veículo, preço, contato e destaque do Novo com mais de 24 h", async () => {
+  it("[LED-FR-009] [ATD-FR-009] [ATD-SEC-001] card com veículo, preço, etapa e destaque do Novo com mais de 24 h, sem nome nem contato do interessado", async () => {
     // Arrange
     const a = await liveStore(t.db, "loja-a");
     const v = await car(t.db, a.storeId, {
@@ -101,14 +101,10 @@ describe("tela Leads", () => {
 
     // Assert
     expect(card).toMatchObject({
-      initials: "AS",
-      name: "Ana Souza",
       status: "new",
       origin: "cajugo",
       channel: "form",
       highlight: true,
-      message: "Olá",
-      telUrl: "tel:+5579999990000",
       vehicle: {
         id: v.id,
         title: "Fiat ARGO",
@@ -116,25 +112,8 @@ describe("tela Leads", () => {
         deleted: false,
       },
     });
-    expect(card.whatsappUrl).toMatch(/^https:\/\/wa\.me\/5579999990000\?text=/);
-  });
-
-  it("[LED-FR-007] telefone fixo: Ligar sim, WhatsApp não", async () => {
-    // Arrange
-    const a = await liveStore(t.db, "loja-a");
-    const v = await car(t.db, a.storeId);
-    await lead(t.db, {
-      storeId: a.storeId,
-      vehicleId: v.id,
-      phone: "557932110000",
-    });
-
-    // Act
-    const [card] = (await leadsBoard(t.db, a, "all", NOW)).cards;
-
-    // Assert
-    expect(card.whatsappUrl).toBeNull();
-    expect(card.telUrl).toBe("tel:+557932110000");
+    // O anunciante não vê nome nem contato do interessado (ATD-SEC-001).
+    expect(JSON.stringify(card)).not.toMatch(/Ana Souza|5579999990000|Olá/);
   });
 
   it("[LED-FR-014] lead via WhatsApp: sem contato, fora de Novos, mas no total e no % da vitrine", async () => {
@@ -156,13 +135,7 @@ describe("tela Leads", () => {
     const board = await leadsBoard(t.db, a, "all", NOW);
 
     // Assert
-    expect(board.cards[0]).toMatchObject({
-      channel: "whatsapp",
-      name: null,
-      whatsappUrl: null,
-      telUrl: null,
-      initials: null,
-    });
+    expect(board.cards[0]).toMatchObject({ channel: "whatsapp" });
     expect(board.newCount).toBe(0);
     expect(board.cajugoShare).toBe(100);
     expect(await newLeadsCount(t.db, a)).toBe(0);

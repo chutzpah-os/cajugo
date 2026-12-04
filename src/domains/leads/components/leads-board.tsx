@@ -4,7 +4,6 @@ import { relativeTime } from "@/platform/br/relative-time";
 import { Badge, type BadgeTone } from "@/ui/badge";
 import { cn } from "@/ui/cn";
 import { EmptyState } from "@/ui/empty-state";
-import { PhoneIcon, WhatsAppIcon } from "@/ui/icons";
 import { Kpi } from "@/ui/kpi";
 import { DarkHeader } from "@/ui/page-header";
 import type { LeadCard, LeadFilter, LeadsBoard } from "../service";
@@ -15,11 +14,11 @@ import {
   STATUS_LABEL,
   type LeadStatus,
 } from "../status";
-import { LeadActions } from "./lead-actions";
 
 const STATUS_TONE: Record<LeadStatus, BadgeTone> = {
   new: "caju",
   contacting: "info",
+  qualified: "info",
   negotiating: "warn",
   sold: "ok",
   lost: "neutral",
@@ -59,12 +58,12 @@ function LeadCardItem({ lead, now }: { lead: LeadCard; now: Date }) {
           aria-hidden
           className="flex size-10 shrink-0 items-center justify-center rounded-full bg-bg text-[13px] font-bold"
         >
-          {lead.initials ?? "WA"}
+          {viaWhatsapp ? "WA" : "CJ"}
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <p className="flex items-baseline justify-between gap-2">
             <strong className="truncate text-[15px] font-extrabold">
-              {viaWhatsapp ? "Contato pelo WhatsApp" : (lead.name ?? "Contato")}
+              {viaWhatsapp ? "Contato pelo WhatsApp" : "Interessado"}
             </strong>
             <span className="shrink-0 text-xs text-text-3">
               {relativeTime(lead.createdAt, now)}
@@ -96,42 +95,17 @@ function LeadCardItem({ lead, now }: { lead: LeadCard; now: Date }) {
       </div>
       {lead.highlight && (
         <p className="text-xs font-semibold text-caju-deep">
-          Sem resposta há mais de 24 horas
+          Aguardando a equipe CajuGo há mais de 24 horas
         </p>
       )}
-      {lead.message && (
-        <p className="rounded-xl bg-bg px-3.5 py-3 text-sm whitespace-pre-line text-ink-2">
-          {lead.message}
-        </p>
-      )}
-      <div className="flex items-center gap-2">
-        {lead.whatsappUrl && (
-          <a
-            href={lead.whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-whatsapp text-sm font-bold text-white"
-          >
-            <WhatsAppIcon size={16} />
-            WhatsApp
-          </a>
-        )}
-        {lead.telUrl && (
-          <a
-            href={lead.telUrl}
-            aria-label="Ligar"
-            className="flex size-11 flex-none items-center justify-center rounded-xl border border-field bg-surface"
-          >
-            <PhoneIcon size={17} />
-          </a>
-        )}
-        <LeadActions leadId={lead.id} status={lead.status} />
-      </div>
     </li>
   );
 }
 
-/** Tela Leads [3a] (LED-FR-005 a 010, 014), como na captura do design (012). */
+/**
+ * Tela Leads [3a] (LED-FR-005, 006, 009, 010, ATD-FR-009): o anunciante acompanha os
+ * interessados e a etapa; quem atende é a equipe CajuGo, sem o contato do interessado.
+ */
 export function LeadsBoardView({
   board,
   filter,
@@ -150,7 +124,7 @@ export function LeadsBoardView({
           <Kpi
             tone="dark"
             value={board.newCount}
-            label="Novos, sem resposta"
+            label="Novos, aguardando a equipe"
             testId="kpi-new-leads"
           />
           <Kpi
@@ -193,9 +167,9 @@ export function LeadsBoardView({
             Nenhum lead com este status.
           </p>
         ) : (
-          <EmptyState title="Nenhum lead ainda">
-            Quando alguém mandar mensagem ou tocar no WhatsApp de um veículo
-            seu, o contato aparece aqui.
+          <EmptyState title="Nenhum interessado ainda">
+            Quando alguém tiver interesse num veículo seu, a equipe CajuGo
+            atende e você acompanha aqui.
           </EmptyState>
         )}
       </section>

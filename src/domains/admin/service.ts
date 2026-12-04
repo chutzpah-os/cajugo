@@ -1,3 +1,4 @@
+import { salesTeam } from "@/domains/desk/service";
 import { z } from "zod";
 import { authorizeTo, can } from "@/domains/auth/service";
 import {
@@ -288,6 +289,10 @@ export async function adminStoreDetail(
     /** Suspender/Reativar e senha temporária (ADM-FR-009): só o admin. */
     canSuspend: can(s, "stores.suspend"),
     canSetPassword: can(s, "users.temporaryPassword"),
+    /** Vendedor interno responsável, a carteira (021, ATD-FR-008): só o admin troca. */
+    manager: can(s, "leads.assign")
+      ? { current: store.accountManagerId, team: await salesTeam(db) }
+      : null,
   };
 }
 

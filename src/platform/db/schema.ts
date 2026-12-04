@@ -35,6 +35,8 @@ export const userRole = pgEnum("user_role", [
   "store_staff",
   "seller",
   "referrer",
+  /** Vendedor interno, funcionário da CajuGo (021): equipe. */
+  "sales",
 ]);
 
 export const storeStatus = pgEnum("store_status", [
@@ -89,7 +91,7 @@ export const profiles = pgTable(
     check(
       "profiles_team_roles_separate",
       // Compara como texto: não depende de valores do enum criados na mesma transação.
-      sql`not (${t.roles}::text[] && array['admin','support'] and ${t.roles}::text[] && array['store_owner','store_staff','seller','referrer'])`,
+      sql`not (${t.roles}::text[] && array['admin','support','sales'] and ${t.roles}::text[] && array['store_owner','store_staff','seller','referrer'])`,
     ),
   ],
 ).enableRLS();
@@ -171,6 +173,11 @@ export const stores = pgTable(
     activeUntil: timestamp("active_until", { withTimezone: true }),
     /** Loja cancelada (fim do período ou na hora); a retenção conta daqui (011b). */
     canceledAt: timestamp("canceled_at", { withTimezone: true }),
+    /** Vendedor interno responsável pelo anunciante: a **carteira** (021, ATD-FR-003). */
+    accountManagerId: uuid("account_manager_id").references(
+      (): AnyPgColumn => profiles.id,
+      { onDelete: "set null" },
+    ),
     ...timestamps,
     updatedAt: timestamp("updated_at", { withTimezone: true })
       .notNull()
@@ -815,6 +822,8 @@ export const leadStatus = pgEnum("lead_status", [
   "negotiating",
   "sold",
   "lost",
+  /** Qualificado pela equipe CajuGo (021). */
+  "qualified",
 ]);
 
 /**
@@ -851,8 +860,14 @@ export const leads = pgTable(
     sellerId: uuid("seller_id").references(
       (): AnyPgColumn => sellers.profileId,
     ),
+    /** Vendedor interno que atende (021); nulo = fila geral. */
+    assignedTo: uuid("assigned_to").references((): AnyPgColumn => profiles.id),
+    assignedAt: timestamp("assigned_at", { withTimezone: true }),
+    /** Motivo do Perdido (021, ATD-FR-004): chave de `LOST_REASONS`. */
+    lostReason: text("lost_reason"),
   },
   (t) => [
+    index("leads_assigned_status").on(t.assignedTo, t.status),
     index("leads_store_status_created").on(
       t.storeId,
       t.status,
@@ -864,6 +879,31 @@ export const leads = pgTable(
       .on(t.createdAt)
       .where(sql`${t.purgedAt} is null`),
   ],
+).enableRLS();
+
+export const leadEventKind = pgEnum("lead_event_kind", [
+  "stage",
+  "note",
+  "assign",
+]);
+
+/** Histórico do atendimento (021, ATD-FR-004): etapas, anotações e transferências. */
+export const leadEvents = pgTable(
+  "lead_events",
+  {
+    id: uuid("id").primaryKey().$defaultFn(uuidv7),
+    leadId: uuid("lead_id")
+      .notNull()
+      .references(() => leads.id, { onDelete: "cascade" }),
+    authorId: uuid("author_id").references(() => profiles.id),
+    kind: leadEventKind("kind").notNull(),
+    stage: leadStatus("stage"),
+    body: text("body"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [index("lead_events_lead_created").on(t.leadId, t.createdAt)],
 ).enableRLS();
 
 /** Visualizações por veículo e dia (São Paulo): 1 por aparelho por dia (LED-FR-015). */
@@ -1008,6 +1048,8 @@ export const saleAttribution = pgEnum("sale_attribution", [
   "link",
   "other_partner",
   "store",
+  /** Venda fechada pela equipe CajuGo (021). */
+  "cajugo",
 ]);
 /** Status da comissão (GLOSSARY): "em análise" é da fase 2. */
 export const commissionStatus = pgEnum("commission_status", [

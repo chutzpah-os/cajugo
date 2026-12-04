@@ -11,6 +11,7 @@ const PANEL_ORDER: readonly Role[] = [
   "referrer",
   "admin",
   "support",
+  "sales",
 ];
 
 /** Painel que abre: o último usado, se a conta ainda tem o papel; senão o primeiro pela ordem. */
@@ -49,6 +50,7 @@ const PANEL_HOME: Record<
   referrer: "/indica",
   admin: "/admin",
   support: "/admin",
+  sales: "/atendimento",
 };
 
 /** Caminho para onde a pessoa vai depois de entrar (AUT-FR-006, 008, 009, 010, 015, 016). */

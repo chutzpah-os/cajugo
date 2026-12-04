@@ -2,7 +2,7 @@
 id: 021
 slug: cajugo-sales
 title: Atendimento CajuGo · vendedores internos e fila de interessados
-status: clarified
+status: implemented
 owner: dono do produto
 created: 2026-12-01
 ---

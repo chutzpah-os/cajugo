@@ -1,26 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { highlighted, isOpen, nextStatus, STATUS_LABEL } from "./status";
+import { highlighted, STATUS_LABEL } from "./status";
 
 const HOUR = 3_600_000;
 
 describe("status do lead", () => {
-  it("[LED-FR-008] avança Novo → Em contato → Negociando → Vendido; fechado não avança", () => {
+  it("[ATD-FR-009] o anunciante vê a etapa da equipe CajuGo: Em contato e Qualificado como Em atendimento", () => {
     // Arrange / Act / Assert
-    expect(nextStatus("new")).toBe("contacting");
-    expect(nextStatus("contacting")).toBe("negotiating");
-    expect(nextStatus("negotiating")).toBe("sold");
-    expect(nextStatus("sold")).toBeNull();
-    expect(nextStatus("lost")).toBeNull();
-    expect(STATUS_LABEL.contacting).toBe("Em contato");
-  });
-
-  it("[LED-FR-008] Perdido vale de qualquer status aberto", () => {
-    // Arrange / Act / Assert
-    expect(
-      ["new", "contacting", "negotiating"].every((s) => isOpen(s as never)),
-    ).toBe(true);
-    expect(isOpen("sold")).toBe(false);
-    expect(isOpen("lost")).toBe(false);
+    expect(STATUS_LABEL.contacting).toBe("Em atendimento");
+    expect(STATUS_LABEL.qualified).toBe("Em atendimento");
+    expect(STATUS_LABEL.negotiating).toBe("Visita ou proposta");
   });
 
   it("[LED-FR-009] destaca só o Novo com mais de 24 horas", () => {

@@ -17,8 +17,9 @@ const DEFAULT_MESSAGE =
   "Olá, tenho interesse no veículo. Por favor entre em contato.";
 
 /**
- * "Envie uma mensagem à loja" em [1b] (LED-FR-001, 002, LED-SEC-004). A origem vem da
- * marca da aba (D1); o servidor descobre a loja pelo veículo.
+ * **Tenho interesse** em [1b] (ATD-FR-001, LED-SEC-004): o pedido vai para a equipe
+ * CajuGo, que atende o interessado. A origem vem da marca da aba (D1); o servidor
+ * descobre o anunciante pelo veículo.
  */
 export function ContactForm({ vehicleId, storeSlug, shared }: LeadVehicle) {
   // Chave deste envio (API.md §2.6): repetir o mesmo envio não duplica o lead.
@@ -36,7 +37,7 @@ export function ContactForm({ vehicleId, storeSlug, shared }: LeadVehicle) {
         data-testid="lead-sent"
         className="rounded-card border border-line p-3 font-semibold"
       >
-        Mensagem enviada. A loja vai responder em breve.
+        Recebemos seu interesse. A equipe CajuGo vai te chamar no WhatsApp.
       </p>
     );
 
@@ -65,11 +66,16 @@ export function ContactForm({ vehicleId, storeSlug, shared }: LeadVehicle) {
   return (
     <form
       onSubmit={submit}
-      aria-label="Envie uma mensagem à loja"
-      className="relative flex flex-col gap-3 rounded-card border border-line p-3"
+      id="interesse"
+      aria-label="Tenho interesse"
+      className="relative flex scroll-mt-4 flex-col gap-3 rounded-card border border-line p-3"
       noValidate
     >
-      <h2 className="text-[17px] font-extrabold">Envie uma mensagem à loja</h2>
+      <h2 className="text-[17px] font-extrabold">Tenho interesse</h2>
+      <p className="text-sm text-text-2">
+        Deixe seu contato: a equipe CajuGo te chama no WhatsApp e cuida da
+        negociação com segurança.
+      </p>
       <HoneypotField />
       <TextField
         id="lead-name"
@@ -82,7 +88,7 @@ export function ContactForm({ vehicleId, storeSlug, shared }: LeadVehicle) {
       <TextField
         id="lead-email"
         name="email"
-        label="E-mail"
+        label="E-mail (opcional)"
         type="email"
         inputMode="email"
         autoComplete="email"
@@ -92,7 +98,7 @@ export function ContactForm({ vehicleId, storeSlug, shared }: LeadVehicle) {
       <TextField
         id="lead-phone"
         name="phone"
-        label="Telefone"
+        label="WhatsApp"
         type="tel"
         inputMode="tel"
         autoComplete="tel"
@@ -109,10 +115,11 @@ export function ContactForm({ vehicleId, storeSlug, shared }: LeadVehicle) {
         error={errors.message}
       />
       <p className="text-xs text-text-3">
-        Seus dados vão só para esta loja.{" "}
+        Seus dados vão só para a equipe CajuGo. Ao enviar, você aceita a{" "}
         <Link href="/termos#privacidade" className="underline">
           Privacidade
         </Link>
+        .
       </p>
       {notice && !Object.keys(errors).length && (
         <p role="alert" className="text-sm text-caju-deep">
@@ -120,7 +127,7 @@ export function ContactForm({ vehicleId, storeSlug, shared }: LeadVehicle) {
         </p>
       )}
       <Button type="submit" disabled={busy}>
-        {busy ? "Enviando…" : "Enviar mensagem"}
+        {busy ? "Enviando…" : "Quero ser chamado"}
       </Button>
     </form>
   );

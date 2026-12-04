@@ -1,6 +1,6 @@
-import { and, arrayOverlaps, asc, eq, sql } from "drizzle-orm";
+import { and, arrayOverlaps, asc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
-import { profiles } from "@/platform/db/schema";
+import { leads, profiles, stores } from "@/platform/db/schema";
 import { logActivity } from "@/platform/http/activity-log";
 import { AppError, fieldErrorsFromZod } from "@/platform/http/errors";
 import type { Role, Session } from "@/platform/http/session";
@@ -15,16 +15,22 @@ export type TeamMember = {
   profileId: string;
   name: string;
   email: string;
-  role: "admin" | "support";
+  role: TeamRole;
   roleLabel: string;
   isSelf: boolean;
   canRemove: boolean;
 };
 
-const teamRoleOf = (roles: Role[]): "admin" | "support" =>
-  roles.includes("admin") ? "admin" : "support";
+export type TeamRole = "admin" | "support" | "sales";
 
-/** Equipe CajuGo [4c] (ADM-FR-012): admins e suportes; Remover só para o admin. */
+const teamRoleOf = (roles: Role[]): TeamRole =>
+  roles.includes("admin")
+    ? "admin"
+    : roles.includes("support")
+      ? "support"
+      : "sales";
+
+/** Equipe CajuGo [4c] (ADM-FR-012, ATD-FR-002): admins, suportes e vendedores internos; Remover só para o admin. */
 export async function teamView(
   deps: { db: AuthDeps["db"] },
   session: Session | null,
@@ -69,7 +75,9 @@ const inviteSchema = z
       .toLowerCase()
       .pipe(z.email("Informe um e-mail válido."))
       .pipe(z.string().max(254)),
-    role: z.enum(["admin", "support"], { error: "Escolha Admin ou Suporte." }),
+    role: z.enum(["admin", "support", "sales"], {
+      error: "Escolha Admin, Suporte ou Vendedor interno.",
+    }),
   })
   .strict();
 
@@ -191,9 +199,29 @@ export async function removeTeamMember(
     await tx
       .update(profiles)
       .set({
-        roles: sql`array_remove(array_remove(${profiles.roles}, 'admin'::user_role), 'support'::user_role)`,
+        roles: sql`array_remove(array_remove(array_remove(${profiles.roles}, 'admin'::user_role), 'support'::user_role), 'sales'::user_role)`,
       })
       .where(eq(profiles.id, profileId));
+    // Vendedor interno desligado (021, ATD-FR-002): atendimentos abertos voltam para a
+    // fila geral e os anunciantes dele ficam sem responsável.
+    await tx
+      .update(leads)
+      .set({ assignedTo: null, assignedAt: null })
+      .where(
+        and(
+          eq(leads.assignedTo, profileId),
+          inArray(leads.status, [
+            "new",
+            "contacting",
+            "qualified",
+            "negotiating",
+          ]),
+        ),
+      );
+    await tx
+      .update(stores)
+      .set({ accountManagerId: null })
+      .where(eq(stores.accountManagerId, profileId));
     await logActivity(tx, {
       userId: admin.userId,
       action: "team.removed",

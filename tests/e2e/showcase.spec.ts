@@ -163,14 +163,12 @@ test.describe("página do veículo (390 px)", () => {
     await expect(specs).toContainText("IPVA pago");
     await expect(page.getByText("Abaixo da FIPE")).toBeVisible();
     await expect(page.getByText("Carro de garagem, revisado.")).toBeVisible();
-    const whatsapp = await page
-      .getByTestId("whatsapp")
-      .filter({ visible: true })
-      .first()
-      .getAttribute("href");
-    expect(whatsapp).toContain("5579999990000");
-    expect(decodeURIComponent(whatsapp!)).toContain(`/v/${S.fullId}-fiat-argo`);
+    // Tenho interesse no lugar do WhatsApp do anunciante (021, ATD-FR-001).
+    await expect(
+      page.getByTestId("interest").filter({ visible: true }).first(),
+    ).toHaveAttribute("href", "#interesse");
     const html = await page.content();
+    expect(html).not.toContain("wa.me/5579999990000");
     expect(html).not.toContain(S.plate);
     expect(html).not.toContain(S.chassis);
     expect(await audit(page), "[1b]").toEqual(CLEAN);
@@ -188,24 +186,15 @@ test.describe("página do veículo (390 px)", () => {
     await expect(page.locator("header").first()).toContainText(S.storeName);
   });
 
-  test("[SHW-FR-009] [SHW-SEC-005] guarda o código do vendedor; vale o último", async ({
+  test("[END-FR-004] [SHW-SEC-005] com a Rede Caju encerrada, o link de vendedor abre o veículo sem guardar o código", async ({
     page,
     context,
   }) => {
-    const ref = async () =>
-      (await context.cookies()).find((c) => c.name === "cajugo_ref");
-
     await page.goto(`/v/${S.fullId}?ref=ANA10`);
-    expect((await ref())?.value).toBe("ANA10");
-    expect((await ref())?.httpOnly).toBe(true);
-    await page.goto(`/v/${S.hiddenId}`);
-    expect((await ref())?.value).toBe("ANA10");
-    await page.goto(`/v/${S.fullId}?ref=BIA20`);
-    expect((await ref())?.value).toBe("BIA20");
 
-    // Com o cookie gravado e sem o código no endereço, a página não o revela.
-    await page.goto(`/v/${S.fullId}`);
-    expect(await page.content()).not.toContain("BIA20");
+    await expect(page.locator("h1")).toBeVisible();
+    const cookies = await context.cookies();
+    expect(cookies.find((c) => c.name === "cajugo_ref")).toBeUndefined();
   });
 
   test("[SHW-FR-009] compartilhar usa o aparelho, sem o código de quem compartilha", async ({

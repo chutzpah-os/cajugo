@@ -7,7 +7,7 @@ import {
   acceptSellers,
   activeSeller,
 } from "@/domains/sellers/testing/fixtures";
-import { contactStore, leadsBoard, recordWhatsappClick } from "./service";
+import { contactStore, leadsBoard } from "./service";
 
 const NOW = new Date("2026-11-16T10:00:00Z");
 const form = (vehicleId: string) => ({
@@ -45,22 +45,17 @@ describe("lead pelo link do vendedor", () => {
     return { a, v, bia };
   }
 
-  it("[SEL-FR-011] formulário e WhatsApp pelo link de vendedor parceiro ficam com ele, origem vendedor", async () => {
+  it("[SEL-FR-011] formulário pelo link de vendedor parceiro fica com ele, origem vendedor", async () => {
     // Arrange
     const { a, v, bia } = await setup();
     const ctx = { ipHash: "ip-1", now: NOW, refCode: "bia" };
 
     // Act
     await contactStore(t.db, form(v.id), ctx);
-    await recordWhatsappClick(
-      t.db,
-      { requestId: uuidv7(), vehicleId: v.id, origin: "cajugo" },
-      ctx,
-    );
 
     // Assert
     const rows = await t.db.select().from(leads);
-    expect(rows).toHaveLength(2);
+    expect(rows).toHaveLength(1);
     expect(
       rows.every((r) => r.sellerId === bia.userId && r.origin === "seller"),
     ).toBe(true);

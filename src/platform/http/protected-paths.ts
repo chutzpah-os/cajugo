@@ -4,6 +4,7 @@ const PROTECTED = [
   "/rede-caju",
   "/indica",
   "/admin",
+  "/atendimento",
   "/lojistas/pagamento",
   "/nova-senha",
   "/conta",

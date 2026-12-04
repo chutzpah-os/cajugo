@@ -329,6 +329,8 @@ describe("migrations", () => {
         "negotiating",
         "sold",
         "lost",
+        // 0030 (021): etapa da equipe CajuGo.
+        "qualified",
       ]);
     });
   });
@@ -360,5 +362,20 @@ describe("migrations", () => {
       "select accepts_sellers from stores",
     );
     expect(rows).toEqual([{ accepts_sellers: false }]);
+  });
+  it("[ATD-FR-002] 0030: vendedor interno é equipe e não se mistura com papel de cliente", async () => {
+    const client = new PGlite();
+    const db = drizzle(client, { schema });
+    cleanup.push(() => client.close());
+    await migrate(db, { migrationsFolder: "drizzle" });
+
+    await client.query(
+      "insert into profiles (id, name, email, roles) values ('0192f1e0-0000-7000-8000-0000000000c1', 'Vendedora', 'v@example.com', '{sales}')",
+    );
+    const mixed = client.query(
+      "insert into profiles (id, name, email, roles) values ('0192f1e0-0000-7000-8000-0000000000c2', 'Mista', 'm@example.com', '{sales,store_owner}')",
+    );
+
+    await expect(mixed).rejects.toThrow(/profiles_team_roles_separate/);
   });
 });

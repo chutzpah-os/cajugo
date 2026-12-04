@@ -23,6 +23,7 @@ export const ROLE_BADGE: Record<Role, string> = {
   referrer: "Indicador",
   admin: "Admin",
   support: "Suporte",
+  sales: "Vendedor interno",
 };
 const ROLE_ORDER: Role[] = [
   "store_owner",
@@ -31,6 +32,7 @@ const ROLE_ORDER: Role[] = [
   "referrer",
   "admin",
   "support",
+  "sales",
 ];
 
 export const USERS_PAGE_SIZE = 20;

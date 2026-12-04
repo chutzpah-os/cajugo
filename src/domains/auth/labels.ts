@@ -8,6 +8,7 @@ export const PANEL_LABEL: Record<Role, string> = {
   referrer: "Caju Indica",
   admin: "Admin",
   support: "Suporte",
+  sales: "Atendimento",
 };
 
 /** Endereço de entrada de cada painel (o painel decide a tela inicial). */
@@ -18,4 +19,5 @@ export const PANEL_HREF: Record<Role, string> = {
   referrer: "/indica",
   admin: "/admin",
   support: "/admin",
+  sales: "/atendimento",
 };

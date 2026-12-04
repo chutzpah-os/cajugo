@@ -134,7 +134,6 @@ export function autoDealerJsonLd(s: {
   path: string;
   city: string;
   state: string;
-  telephone: string;
   image?: string | null;
   hours?: Hours | null;
 }) {
@@ -144,7 +143,6 @@ export function autoDealerJsonLd(s: {
     "@type": "AutoDealer",
     name: s.name,
     url: abs(s.path),
-    telephone: `+${s.telephone}`,
     ...(s.image ? { image: s.image } : {}),
     ...(opening.length ? { openingHoursSpecification: opening } : {}),
     address: {

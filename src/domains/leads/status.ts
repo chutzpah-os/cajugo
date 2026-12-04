@@ -1,14 +1,20 @@
 /**
- * Status do lead (PRD §5.4, LED-FR-008): Novo → Em contato → Negociando → Vendido;
- * Perdido de qualquer status aberto. Sem dependência de servidor: vale na tela e no serviço.
+ * Status do lead (PRD §5.4): a etapa do atendimento da equipe CajuGo (021; as regras
+ * de mudança ficam em `src/domains/desk/stages.ts`). Sem dependência de servidor.
  */
-export type LeadStatus = "new" | "contacting" | "negotiating" | "sold" | "lost";
+export type LeadStatus =
+  "new" | "contacting" | "qualified" | "negotiating" | "sold" | "lost";
 export type LeadOrigin = "cajugo" | "store_catalog" | "seller";
 
+/**
+ * Etapa como o anunciante vê no painel (021, ATD-FR-009): quem atende é a equipe
+ * CajuGo; "Em contato" e "Qualificado" aparecem juntos como "Em atendimento".
+ */
 export const STATUS_LABEL: Record<LeadStatus, string> = {
   new: "Novo",
-  contacting: "Em contato",
-  negotiating: "Negociando",
+  contacting: "Em atendimento",
+  qualified: "Em atendimento",
+  negotiating: "Visita ou proposta",
   sold: "Vendido",
   lost: "Perdido",
 };
@@ -19,16 +25,6 @@ export const ORIGIN_LABEL: Record<LeadOrigin, string> = {
   /** O card completa com o nome do vendedor (SEL-FR-011). */
   seller: "via vendedor",
 };
-
-const NEXT: Partial<Record<LeadStatus, LeadStatus>> = {
-  new: "contacting",
-  contacting: "negotiating",
-  negotiating: "sold",
-};
-
-export const nextStatus = (s: LeadStatus): LeadStatus | null => NEXT[s] ?? null;
-
-export const isOpen = (s: LeadStatus): boolean => s in NEXT;
 
 const DAY_MS = 86_400_000;
 

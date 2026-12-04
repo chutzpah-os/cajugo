@@ -56,4 +56,35 @@ describe("retenção dos leads", () => {
     expect(rows[1]).toMatchObject({ name: "Ana", purgedAt: null });
     expect((await vehiclePerformance(t.db, a, v.id)).leads).toBe(2);
   });
+  it("[ATD-SEC-002] Vendido ou Perdido há mais de 180 dias perde os dados pessoais; aberto fica", async () => {
+    // Arrange
+    const a = await liveStore(t.db, "loja-a");
+    const v = await car(t.db, a.storeId);
+    const old = new Date(NOW.getTime() - 181 * DAY);
+    const recent = new Date(NOW.getTime() - 179 * DAY);
+    const base = {
+      storeId: a.storeId,
+      vehicleId: v.id,
+      channel: "form",
+      origin: "cajugo",
+      name: "Ana",
+      phone: "5579999990000",
+      createdAt: old,
+    } as const;
+    await t.db.insert(leads).values([
+      { ...base, status: "lost", updatedAt: old },
+      { ...base, status: "sold", updatedAt: recent },
+      { ...base, status: "qualified", updatedAt: old },
+    ]);
+
+    // Act
+    const purged = await purgeOldLeads(t.db, NOW);
+
+    // Assert
+    expect(purged).toBe(1);
+    const rows = await t.db.select().from(leads);
+    expect(rows.find((r) => r.status === "lost")?.name).toBeNull();
+    expect(rows.find((r) => r.status === "sold")?.name).toBe("Ana");
+    expect(rows.find((r) => r.status === "qualified")?.name).toBe("Ana");
+  });
 });

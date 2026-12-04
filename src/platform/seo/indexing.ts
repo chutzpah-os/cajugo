@@ -17,6 +17,7 @@ const PRIVATE = [
   "/rede-caju",
   "/indica",
   "/admin",
+  "/atendimento",
   "/entrar",
   "/conta",
   "/nova-senha",

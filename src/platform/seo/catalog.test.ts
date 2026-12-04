@@ -93,7 +93,6 @@ describe("SEO do catálogo", () => {
       path: "/loja/silva",
       city: "Aracaju",
       state: "SE",
-      telephone: "557932110000",
       hours: {
         mon: {
           ranges: [
@@ -129,12 +128,10 @@ describe("SEO do catálogo", () => {
         path: "/loja/silva",
         city: "Aracaju",
         state: "SE",
-        telephone: "557932110000",
       }),
     ).toMatchObject({
       "@type": "AutoDealer",
       url: "https://cajugo.test/loja/silva",
-      telephone: "+557932110000",
       address: {
         addressLocality: "Aracaju",
         addressRegion: "SE",

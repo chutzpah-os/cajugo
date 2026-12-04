@@ -62,6 +62,7 @@ export async function storeForAdmin(db: Db, storeId: string) {
       ownerEmail: profiles.email,
       ownerPhone: profiles.phone,
       ownerRoles: profiles.roles,
+      accountManagerId: stores.accountManagerId,
       whatsapp: stores.whatsapp,
       about: stores.about,
       instagram: stores.instagram,

@@ -23,7 +23,7 @@ test.describe("ferramentas do comprador (390 px)", () => {
     page,
   }) => {
     await page.goto(`/v/${S.fullId}`);
-    await expect(page.getByTestId("whatsapp").first()).toBeVisible();
+    await expect(page.getByTestId("interest").first()).toBeVisible();
     await expect(page.getByText("/mês")).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: "Simular", exact: true }),

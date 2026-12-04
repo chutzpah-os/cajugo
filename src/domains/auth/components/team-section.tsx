@@ -120,8 +120,9 @@ function InviteForm() {
       />
       <fieldset className="flex flex-col gap-1.5">
         <legend className="text-[13px] font-semibold">Papel</legend>
-        <div className="flex gap-4">
+        <div className="flex flex-wrap gap-x-4">
           {[
+            ["sales", "Vendedor interno"],
             ["support", "Suporte"],
             ["admin", "Admin"],
           ].map(([value, label]) => (

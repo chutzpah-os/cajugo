@@ -30,9 +30,6 @@ import {
   FUELS,
   TRANSMISSIONS,
 } from "@/domains/vehicles/service";
-import { brl } from "@/platform/br/money";
-import { appUrl } from "@/platform/http/urls";
-import { whatsappLink } from "@/platform/whatsapp/link";
 import { plainText } from "@/platform/br/slug";
 import { STATE_NAME } from "@/platform/geo/states";
 import { stores, vehiclePhotos, vehicles } from "@/platform/db/schema";
@@ -453,7 +450,6 @@ export type StorePage =
       hours: Record<string, { ranges?: { from: string; to: string }[] }> | null;
       /** Cidade no endereço de descoberta (DSC-FR-009). */
       citySlug: string | null;
-      whatsapp: string;
       logoPublicId: string | null;
       coverPublicId: string | null;
       initials: string;
@@ -492,7 +488,6 @@ export async function storePage(
       about: stores.about,
       hours: stores.hours,
       citySlug: stores.citySlug,
-      whatsapp: stores.whatsapp,
       logoPublicId: stores.logoPublicId,
       coverPublicId: stores.coverPublicId,
     })
@@ -514,7 +509,6 @@ export async function storePage(
     about: s.about,
     hours: s.hours as StoreHours,
     citySlug: s.citySlug,
-    whatsapp: s.whatsapp,
     logoPublicId: s.logoPublicId,
     coverPublicId: s.coverPublicId,
     initials: initialsOf(s.name),
@@ -649,7 +643,6 @@ export type VehiclePage =
       badges: string[];
       conditions: string[];
       features: string[];
-      whatsappUrl: string;
       /** Compare os preços (015, PRC-FR-001): média só com 3 ou mais iguais na vitrine. */
       priceCompare: {
         priceCents: number | null;
@@ -780,13 +773,11 @@ export async function vehiclePage(
       description: vehicles.description,
       conditions: vehicles.conditions,
       features: vehicles.features,
-      contactWhatsapp: vehicles.contactWhatsapp,
       storeStatus: stores.status,
       storeName: stores.name,
       storeSlug: stores.slug,
       city: stores.city,
       state: stores.state,
-      storeWhatsapp: stores.whatsapp,
       logoPublicId: stores.logoPublicId,
       storeId: stores.id,
       storeHours: stores.hours,
@@ -834,11 +825,6 @@ export async function vehiclePage(
     similarTo(db, v, 4),
   ]);
   const path = vehiclePath({ ...v, id: v.id });
-  const name = [v.make, v.version ?? v.model, v.yearModel]
-    .filter(Boolean)
-    .join(" ");
-  const price = v.priceCents !== null ? ` por ${brl(v.priceCents)}` : "";
-  const contact = v.contactWhatsapp ?? v.storeWhatsapp;
   const conditions = (v.conditions ?? {}) as Record<string, boolean>;
 
   return {
@@ -871,10 +857,6 @@ export async function vehiclePage(
       .filter(([key]) => conditions[key])
       .map(([, label]) => label),
     features: labels(v.features, FEATURES),
-    whatsappUrl: whatsappLink(
-      contact,
-      `Olá! Tenho interesse no ${name}${price}, anunciado na CajuGo: ${appUrl()}${path}`,
-    ),
     priceCompare: {
       priceCents: v.priceCents,
       averageCents,

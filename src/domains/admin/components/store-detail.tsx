@@ -1,3 +1,4 @@
+import { AccountManagerSelect } from "@/domains/desk/components/account-manager-select";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SetPassword } from "@/domains/auth/components/temporary-password-tool";
@@ -207,6 +208,13 @@ export function StoreDetailView({
         className="flex flex-col rounded-card border border-line bg-surface px-4"
       >
         {view.edit && <StoreEditForm storeId={store.id} values={view.edit} />}
+        {view.manager && (
+          <AccountManagerSelect
+            storeId={store.id}
+            current={view.manager.current}
+            team={view.manager.team}
+          />
+        )}
         <a
           href={catalogUrl}
           target="_blank"

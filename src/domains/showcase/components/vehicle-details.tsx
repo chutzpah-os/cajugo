@@ -5,7 +5,6 @@ import { IMAGE_WIDTHS, imageUrlFor } from "@/platform/cloudinary/urls";
 import { vehicleAlt } from "@/platform/seo/catalog";
 import { FavoriteButton } from "@/domains/buyers/components/favorite-button";
 import { ContactForm } from "@/domains/leads/components/contact-form";
-import { WhatsappButton } from "@/domains/leads/components/whatsapp-button";
 import {
   ReportSheet,
   ReportTrigger,
@@ -75,15 +74,16 @@ export function VehicleDetails({
     storeSlug: page.store.slug,
     shared: page.shared,
   };
-  const whatsapp = (
-    <WhatsappButton
-      href={page.whatsappUrl}
-      lead={lead}
-      data-testid="whatsapp"
-      className="flex h-12 items-center justify-center rounded-button bg-whatsapp text-[15px] font-bold text-white"
+  // Tenho interesse (021, ATD-FR-001): leva ao formulário; quem atende é a equipe
+  // CajuGo, e o WhatsApp do anunciante não aparece.
+  const interest = (
+    <a
+      href="#interesse"
+      data-testid="interest"
+      className="flex h-12 items-center justify-center rounded-button bg-ink text-[15px] font-bold text-white"
     >
-      WhatsApp
-    </WhatsappButton>
+      Tenho interesse
+    </a>
   );
   const parcelas = (
     <a
@@ -137,7 +137,7 @@ export function VehicleDetails({
               <p className="text-sm text-text-3 uppercase">{page.version}</p>
             )}
           </div>
-          {/* Celular: preço, Ver parcelas e WhatsApp logo abaixo do título. */}
+          {/* Celular: preço, Ver parcelas e Tenho interesse logo abaixo do título. */}
           <div className="flex flex-col gap-3 lg:hidden">
             {page.priceCents !== null && (
               <div className="flex items-center justify-between gap-3">
@@ -147,7 +147,7 @@ export function VehicleDetails({
                 {parcelas}
               </div>
             )}
-            {whatsapp}
+            {interest}
           </div>
           <dl
             data-testid="vehicle-specs"
@@ -197,7 +197,7 @@ export function VehicleDetails({
                 {parcelas}
               </div>
             )}
-            {whatsapp}
+            {interest}
           </div>
           <ContactForm {...lead} />
         </aside>

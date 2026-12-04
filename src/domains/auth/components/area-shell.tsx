@@ -17,6 +17,7 @@ const AREA_ROOT: Record<Area, string> = {
   rede: "/rede-caju",
   indica: "/indica",
   admin: "/admin",
+  atendimento: "/atendimento",
 };
 
 /** Contadores do menu por endereço (ex.: `/admin/alertas` → 2), vindos da rota. */

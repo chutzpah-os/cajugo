@@ -10,7 +10,7 @@ const PUBLIC_SIGNUP_ROLES: readonly Role[] = [
   "seller",
   "referrer",
 ];
-export const TEAM_ROLES: readonly Role[] = ["admin", "support"];
+export const TEAM_ROLES: readonly Role[] = ["admin", "support", "sales"];
 
 /**
  * Único caminho para dar papel a uma conta (AUT-SEC-002, AUT-SEC-009).

@@ -7,6 +7,8 @@ export const AREAS = {
   /** Vendedor indica pelo mesmo painel, sem virar indicador (010, D4). */
   indica: ["referrer", "seller"],
   admin: ["admin", "support"],
+  /** Atendimento CajuGo (021): vendedor interno e admin. */
+  atendimento: ["sales", "admin"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Area = keyof typeof AREAS;
@@ -59,6 +61,12 @@ export const PERMISSIONS = {
   "team.manage": ["admin"],
   /** Criar loja e editar os dados dela pelo admin [1d], [6g] (012b). */
   "stores.manage": ["admin"],
+  /** Fila de atendimento: assumir, etapas, anotações e venda (021). */
+  "leads.handle": ["sales", "admin"],
+  /** Transferir atendimentos e carteiras, ver a fila inteira (021, ATD-FR-008). */
+  "leads.assign": ["admin"],
+  /** Cadastrar anunciante em nome dele (021, ATD-FR-007). */
+  "advertisers.register": ["sales", "admin"],
   /** Marcar Recebi e Enviei nos pedidos do LaudoCaju (016). */
   "laudos.manage": ["admin"],
 } as const satisfies Record<string, readonly Role[]>;

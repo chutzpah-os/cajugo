@@ -19,6 +19,13 @@ _Evite_: vendedor, dealer
 Equipe CajuGo; o Admin gerencia lojas, assinaturas e vitrine; o Suporte tem acesso de leitura e moderação.
 _Evite_: moderador, operador
 
+**Vendedor interno** (`sales`):
+Funcionário da CajuGo que atende os interessados, qualifica e fecha a venda (spec 021). É da equipe: não acumula papel de cliente.
+_Evite_: corretor, vendedor da Rede Caju
+
+**Atendimento** (`desk`):
+A fila dos interessados (leads) da equipe CajuGo, com etapas Novo → Em contato → Qualificado → Visita ou proposta → Vendido ou Perdido. **Carteira**: os anunciantes de um vendedor interno (`stores.account_manager_id`).
+
 **Visitante**:
 Qualquer pessoa navegando nos catálogos, sem conta.
 _Evite_: comprador, usuário, cliente
