@@ -59,7 +59,6 @@ export function ForecastForm({
           />
           <div className="flex gap-2">
             <Button
-              size="sm"
               disabled={busy || !date}
               onClick={async () => {
                 setBusy(true);
@@ -76,14 +75,13 @@ export function ForecastForm({
             >
               Salvar previsão
             </Button>
-            <Button size="sm" variant="soft" onClick={() => setOpen(false)}>
+            <Button variant="soft" onClick={() => setOpen(false)}>
               Voltar
             </Button>
           </div>
         </div>
       ) : (
         <Button
-          size="sm"
           variant="ghost"
           className="self-start"
           onClick={() => setOpen(true)}

@@ -29,7 +29,7 @@ function RejectButton({
   const [error, setError] = useState<string | null>(null);
   if (!open)
     return (
-      <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
+      <Button variant="ghost" onClick={() => setOpen(true)}>
         Recusar
       </Button>
     );
@@ -51,7 +51,6 @@ function RejectButton({
       )}
       <div className="flex gap-2">
         <Button
-          size="sm"
           variant="danger"
           onClick={async () => {
             const r = await onReject(reason);
@@ -60,7 +59,7 @@ function RejectButton({
         >
           Confirmar recusa
         </Button>
-        <Button size="sm" variant="soft" onClick={() => setOpen(false)}>
+        <Button variant="soft" onClick={() => setOpen(false)}>
           Voltar
         </Button>
       </div>
@@ -117,7 +116,6 @@ export function ApprovalsView({ queue }: { queue: ApprovalQueue }) {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <Button
-                      size="sm"
                       onClick={async () =>
                         done(await approveStoreAction({ storeId: s.storeId }))
                       }
@@ -147,7 +145,6 @@ export function ApprovalsView({ queue }: { queue: ApprovalQueue }) {
           {queue.vehicles.length > 0 && (
             <div className="flex flex-wrap gap-2">
               <Button
-                size="sm"
                 variant="ghost"
                 onClick={() =>
                   setSelected(selected.length === all.length ? [] : all)
@@ -158,7 +155,6 @@ export function ApprovalsView({ queue }: { queue: ApprovalQueue }) {
                   : "Marcar todos"}
               </Button>
               <Button
-                size="sm"
                 disabled={!selected.length || busy}
                 onClick={async () => {
                   setBusy(true);
@@ -196,7 +192,6 @@ export function ApprovalsView({ queue }: { queue: ApprovalQueue }) {
                 </label>
                 <div className="flex flex-wrap gap-2">
                   <Button
-                    size="sm"
                     onClick={async () =>
                       done(
                         await approveVehiclesAction({

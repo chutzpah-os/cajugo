@@ -4,6 +4,10 @@ import type { Browser, Page } from "@playwright/test";
 import { E2E_BILLING as B } from "../../src/domains/billing/testing/e2e-seed";
 import { accounts, audit, expect, heading, signIn, test } from "./fixtures";
 
+// Mensalidade desligada (025, D4): o fluxo de pagamento da assinatura fica no código,
+// coberto pelos testes unitários; estes e2e rodam só com E2E_MEMBERSHIP=1.
+test.skip(!process.env.E2E_MEMBERSHIP, "Mensalidade desligada (025)");
+
 const PNG = path.join(__dirname, "files", "logo.png");
 const CLEAN = { horizontalScroll: false, small: [], unlabeled: [] };
 const TOTAL = "R$ 600,00";

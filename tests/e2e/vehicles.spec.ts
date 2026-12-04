@@ -53,6 +53,7 @@ test.describe("veículos do lojista", () => {
 
   test("[VEH-FR-001] [VEH-FR-002] [VEH-FR-003] [VEH-FR-004] [VEH-FR-005] [VEH-FR-006] [VEH-FR-007] [VEH-FR-008] [VEH-FR-009] [VEH-FR-010] [VEH-FR-011] [VEH-FR-013] [VEH-FR-014] [VEH-FR-015] [VEH-NFR-001] [VEH-NFR-003] [VEH-SEC-002] [VEH-SEC-004] cadastra, publica, vende, desfaz e exclui", async ({
     page,
+    browser,
   }) => {
     await enterAsOwner(page, "/painel/veiculos/novo");
     expect(await audit(page), "[2a]").toEqual(CLEAN);
@@ -114,7 +115,10 @@ test.describe("veículos do lojista", () => {
     });
     await expect(page.getByLabel("Placa", { exact: true })).toHaveValue(PLATE);
 
-    // Publica
+    // Publica com o aceite da comissão CajuGo (022, COM-FR-004)
+    await page
+      .getByRole("checkbox", { name: /Concordo com a comissão da CajuGo/ })
+      .check();
     await page.getByRole("button", { name: "Publicar" }).click();
     await page.waitForURL(/\/painel\/veiculos\/[0-9a-f-]+$/, {
       timeout: 30_000,
@@ -124,7 +128,31 @@ test.describe("veículos do lojista", () => {
     expect(await audit(page), "[6e]").toEqual(CLEAN);
     const summaryUrl = page.url();
 
-    // Catálogo mostra sem a placa
+    // Antes da aprovação da CajuGo (025, EXC-FR-013): aguardando, fora do catálogo
+    await expect(page.getByTestId("sale-progress")).toContainText(
+      "Aguardando a aprovação da CajuGo",
+    );
+    await page.goto("/loja/e2e-loja");
+    await expect(catalogCards(page)).toHaveCount(0);
+
+    // O admin aprova em Aprovações
+    const adminContext = await browser.newContext();
+    const admin = await adminContext.newPage();
+    await admin.goto(`/entrar?next=${encodeURIComponent("/admin/aprovacoes")}`);
+    await signIn(admin, accounts.admin.email);
+    await admin.waitForURL(/\/admin\/aprovacoes$/);
+    await admin
+      .getByTestId("approval-vehicle")
+      .filter({ hasText: "Loja E2E" })
+      .first()
+      .getByRole("button", { name: "Aprovar", exact: true })
+      .click();
+    await expect(
+      admin.getByTestId("approval-vehicle").filter({ hasText: "Loja E2E" }),
+    ).toHaveCount(0, { timeout: 20_000 });
+    await adminContext.close();
+
+    // Aprovado: o catálogo mostra, sem a placa
     await page.goto("/loja/e2e-loja");
     await expect(catalogCards(page)).toHaveCount(1);
     await expect(catalogCards(page)).toContainText("R$ 50.000");
@@ -133,9 +161,8 @@ test.describe("veículos do lojista", () => {
     // Lista: indicadores, filtro, busca por placa e primeiros passos
     await page.goto("/painel/veiculos");
     await expect(page.getByTestId("kpi-Publicados")).toHaveText("1");
-    await expect(page.getByTestId("subscription-card")).toContainText(
-      "Plano Catálogo",
-    );
+    // Sem mensalidade (025): sem o card da assinatura no topo
+    await expect(page.getByTestId("subscription-card")).toHaveCount(0);
     expect(await audit(page), "[1c]").toEqual(CLEAN);
     await page.getByLabel("Buscar por modelo ou placa").fill(PLATE);
     await page.getByLabel("Buscar por modelo ou placa").press("Enter");
@@ -229,9 +256,7 @@ test.describe("veículos do lojista", () => {
       .fill(`(79) 9${randomInt(1000, 9999)}-${randomInt(1000, 9999)}`);
     await other.getByLabel("Senha", { exact: true }).fill(password());
     await other.getByRole("checkbox", { name: /Li e aceito/ }).check();
-    await other
-      .getByRole("button", { name: "Continuar para pagamento" })
-      .click();
+    await other.getByRole("button", { name: /^Continuar/ }).click();
     await expect(other).toHaveURL(/\/lojistas\/pagamento$/, {
       timeout: 20_000,
     });

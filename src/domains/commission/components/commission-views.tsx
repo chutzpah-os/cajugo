@@ -112,7 +112,6 @@ export function CajugoSaleBox({ sale }: { sale: CajugoSale }) {
                 </label>
                 <div className="flex gap-2">
                   <Button
-                    size="sm"
                     onClick={async () =>
                       done(
                         await contestCajugoSaleAction({
@@ -124,11 +123,7 @@ export function CajugoSaleBox({ sale }: { sale: CajugoSale }) {
                   >
                     Enviar contestação
                   </Button>
-                  <Button
-                    size="sm"
-                    variant="soft"
-                    onClick={() => setContest(false)}
-                  >
+                  <Button variant="soft" onClick={() => setContest(false)}>
                     Voltar
                   </Button>
                 </div>
@@ -136,7 +131,6 @@ export function CajugoSaleBox({ sale }: { sale: CajugoSale }) {
             ) : (
               <div className="flex flex-wrap gap-2">
                 <Button
-                  size="sm"
                   onClick={async () =>
                     done(await confirmCajugoSaleAction({ saleId: sale.saleId }))
                   }
@@ -144,11 +138,7 @@ export function CajugoSaleBox({ sale }: { sale: CajugoSale }) {
                   Confirmar venda e comissão
                 </Button>
                 {sale.status === "to_confirm" && (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => setContest(true)}
-                  >
+                  <Button variant="ghost" onClick={() => setContest(true)}>
                     Contestar
                   </Button>
                 )}
@@ -229,7 +219,6 @@ export function CommissionsAdmin({
               <p className="flex items-start justify-between gap-2">
                 <strong className="text-[15px]">{c.vehicleTitle}</strong>
                 <Badge
-                  size="sm"
                   tone={
                     c.overdue
                       ? "caju"
@@ -261,7 +250,6 @@ export function CommissionsAdmin({
               )}
               {canMarkPaid && c.status === "to_pay" && (
                 <Button
-                  size="sm"
                   className="self-start"
                   disabled={busy === c.saleId}
                   onClick={async () => {

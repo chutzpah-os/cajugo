@@ -311,7 +311,7 @@ export function StoreSignupForm({
         </p>
       )}
       <Button type="submit" block disabled={pending}>
-        {pending ? "Criando seu catálogo…" : "Continuar para pagamento"}
+        {pending ? "Criando seu catálogo…" : "Continuar"}
       </Button>
     </form>
   );

@@ -119,7 +119,6 @@ function RemoveButton({ ruleId }: { ruleId: string }) {
   const [busy, setBusy] = useState(false);
   return (
     <Button
-      size="sm"
       variant="ghost"
       disabled={busy}
       onClick={async () => {

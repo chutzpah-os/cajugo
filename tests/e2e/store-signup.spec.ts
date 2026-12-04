@@ -67,14 +67,15 @@ test.describe("cadastro do lojista e Minha loja", () => {
     expect(html).toMatch(/<link rel="canonical" href="[^"]+\/lojistas"/);
     expect(html).toMatch(/<meta property="og:title"/);
     expect(html).toContain('"@type":"FAQPage"');
-    expect(html).toContain("R$ 100");
+    // Sem mensalidade (025): o preço do anúncio é R$ 0.
+    expect(html).toContain("R$ 0");
 
     await page.goto("/lojistas");
     await page.getByTestId("plan-cta").click();
     await expect(page).toHaveURL(/\/lojistas\/cadastro$/);
   });
 
-  test("[STO-FR-003] [STO-FR-004] [STO-FR-005] [STO-FR-006] [STO-FR-007] [STO-FR-014] cadastro pelo link de indicação leva ao pagamento", async ({
+  test("[EXC-FR-001] [EXC-FR-002] [STO-FR-003] [STO-FR-004] [STO-FR-005] [STO-FR-006] [STO-FR-007] [STO-FR-014] cadastro pelo link de indicação leva ao pagamento", async ({
     page,
   }) => {
     const stamp = Date.now().toString(36);
@@ -88,9 +89,7 @@ test.describe("cadastro do lojista e Minha loja", () => {
     await expect(page.getByText(/Indicação de .+ aplicada\./)).toBeVisible();
 
     // Envio vazio: erros nos campos (STO-FR-004).
-    await page
-      .getByRole("button", { name: "Continuar para pagamento" })
-      .click();
+    await page.getByRole("button", { name: /^Continuar/ }).click();
     await expect(
       page.getByText("Aceite os termos para continuar."),
     ).toBeVisible();
@@ -107,12 +106,19 @@ test.describe("cadastro do lojista e Minha loja", () => {
     await page.getByLabel("Celular").fill("(79) 98765-4321");
     await page.getByLabel("Senha", { exact: true }).fill(password());
     await page.getByRole("checkbox", { name: /Li e aceito/ }).check();
-    await page
-      .getByRole("button", { name: "Continuar para pagamento" })
-      .click();
+    await page.getByRole("button", { name: /^Continuar/ }).click();
 
     await expect(page).toHaveURL(/\/lojistas\/pagamento$/, { timeout: 20_000 });
-    await expect(heading(page)).toHaveText("Pagamento");
+    // Sem mensalidade (025): o passo 2 é o contrato de exclusividade.
+    await expect(heading(page)).toHaveText("Contrato");
+    const contract = page.getByTestId("contract-step");
+    await expect(contract).toContainText("30 dias");
+    await contract
+      .getByRole("checkbox", { name: /Li e aceito o contrato/ })
+      .check();
+    await contract.getByRole("button", { name: "Aceitar e continuar" }).click();
+    await page.waitForURL(/\/painel\/pagamento$/);
+    await expect(page.getByTestId("store-in-review")).toBeVisible();
   });
 
   test("[STO-FR-005] endereço já usado aparece como Indisponível", async ({
@@ -135,9 +141,7 @@ test.describe("cadastro do lojista e Minha loja", () => {
     await page.getByLabel("Celular").fill("(79) 98765-4321");
     await page.getByLabel("Senha", { exact: true }).fill(password());
     await page.getByRole("checkbox", { name: /Li e aceito/ }).check();
-    await page
-      .getByRole("button", { name: "Continuar para pagamento" })
-      .click();
+    await page.getByRole("button", { name: /^Continuar/ }).click();
 
     await expect(
       page.getByText("Se você já tem conta, entre para continuar."),

@@ -11,6 +11,10 @@ import {
   test,
 } from "./fixtures";
 
+// Mensalidade desligada (025, D4): o fluxo de pagamento da assinatura fica no código,
+// coberto pelos testes unitários; estes e2e rodam só com E2E_MEMBERSHIP=1.
+test.skip(!process.env.E2E_MEMBERSHIP, "Mensalidade desligada (025)");
+
 const PNG = path.join(__dirname, "files", "logo.png");
 const PDF = path.join(__dirname, "files", "comprovante.pdf");
 const CLEAN = { horizontalScroll: false, small: [], unlabeled: [] };
@@ -54,7 +58,7 @@ async function signUpStore(page: Page, stamp: string) {
     .fill(`(79) 9${randomInt(1000, 9999)}-${randomInt(1000, 9999)}`);
   await page.getByLabel("Senha", { exact: true }).fill(password());
   await page.getByRole("checkbox", { name: /Li e aceito/ }).check();
-  await page.getByRole("button", { name: "Continuar para pagamento" }).click();
+  await page.getByRole("button", { name: /^Continuar/ }).click();
   await expect(page).toHaveURL(/\/lojistas\/pagamento$/, { timeout: 20_000 });
   return { name: `E2E Pix ${stamp}`, slug: `e2e-pix-${stamp}` };
 }
