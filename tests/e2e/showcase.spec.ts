@@ -70,6 +70,31 @@ test.describe("vitrine e catálogo (390 px)", () => {
     await other.close();
   });
 
+  test("[PRO-FR-006] [PRO-FR-005] [PRO-FR-003] filtro Procedência na folha, selo Leilão e aviso na página", async ({
+    page,
+  }) => {
+    await page.goto(CATALOG);
+    await page.getByTestId("filters-chip").click();
+    const sheet = page.getByTestId("filters-sheet");
+    await sheet.getByText("Leilão", { exact: true }).click();
+    const apply = sheet.getByTestId("filters-apply");
+    await expect(apply).toHaveText("Ver 1 veículo");
+    await apply.click();
+
+    await expect(page).toHaveURL(/\?procedencia=leilao$/);
+    await expect(cards(page)).toHaveCount(1);
+    await expect(cards(page).first()).toContainText("Leilão");
+    expect(await audit(page), "[1a] procedência").toEqual(CLEAN);
+
+    await page.goto(`/v/${S.auctionId}`);
+    await expect(page.getByTestId("provenance-notices")).toContainText(
+      "Leilão de financiadora",
+    );
+    await expect(page.getByTestId("vehicle-specs")).toContainText(
+      "Leilão de financiadora (banco)",
+    );
+  });
+
   test("[SHW-FR-005] Limpar zera a folha e a vitrine aceita filtro na / ", async ({
     page,
   }) => {
@@ -326,6 +351,26 @@ test.describe("desktop [15a] (1280 px)", () => {
     await apply.click();
     await expect(page).toHaveURL(/\?marca=bmw&cambio=automatico$/);
     await expect(cards(page)).toHaveCount(S.bmwAutomatic);
+  });
+
+  test("[PRO-FR-006] Histórico limpo na lateral deixa o leilão de fora", async ({
+    page,
+  }) => {
+    await page.goto(CATALOG);
+    const side = page.getByTestId("filters-side");
+    await side.getByText("Histórico limpo", { exact: true }).click();
+    // 45 da loja menos o não divulgado (fora da contagem) e o de leilão.
+    const apply = side.getByTestId("filters-apply");
+    await expect(apply).toHaveText(/^Ver \d+ veículos$/);
+    const total = Number((await apply.textContent())!.match(/\d+/)![0]);
+    await apply.click();
+    await expect(page).toHaveURL(/\?procedencia=limpo$/);
+
+    await page.goto(CATALOG);
+    const all = Number(
+      (await side.getByTestId("filters-apply").textContent())!.match(/\d+/)![0],
+    );
+    expect(total).toBe(all - 1);
   });
 
   test("[SHW-NFR-001] veículo no desktop sem rolagem lateral", async ({

@@ -13,5 +13,5 @@ spec: 019
 - [x] **T007** Filtro Procedência na lateral e na folha. · _PRO-FR-006_
 - [x] **T008** Motivo "Procedência ou sinistro omitido" na denúncia e na fila. · _PRO-FR-010_
 - [ ] **T009** Chamada do LaudoCaju atrás de `LAUDO_ENABLED` (fica desligada com a 016 pausada). · _PRO-FR-011_
-- [ ] **T010** e2e em 390 e 1280 px. · _—_
+- [x] **T010** e2e em 390 e 1280 px. · _—_
 - [ ] **T011** `/verify`. · _—_

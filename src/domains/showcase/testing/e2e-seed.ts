@@ -35,6 +35,8 @@ export const E2E_SHOWCASE = {
   suspendedId: "00000000-0000-4000-8000-00000000e204",
   /** Vendido pela vendedora E2EVENDE, comissão "A receber" no extrato (008b). */
   statementId: "00000000-0000-4000-8000-00000000e207",
+  /** Fiat Argo V3, de leilão de financiadora: selo Leilão e aviso (019). */
+  auctionId: "00000000-0000-4000-8000-00000000e208",
 } as const;
 
 /** Imagem que já existe em toda conta Cloudinary: o seed nunca a apaga. */
@@ -71,6 +73,15 @@ export function row(storeId: string, i: number, now: Date) {
     plate: E2E_SHOWCASE.plate,
     plateEnd: "3",
     chassis: E2E_SHOWCASE.chassis,
+    // Procedência limpa e declarada (019): o seed entra no "Histórico limpo".
+    origin: "private",
+    damage: "none",
+    gnv: "none",
+    remarked: false,
+    lien: false,
+    judicialRestriction: false,
+    theft: false,
+    provenanceDeclaredAt: now,
   };
 }
 
@@ -158,7 +169,9 @@ export async function seedShowcase(
             ? { ...v, id: S.reportedId }
             : i === 2
               ? { ...v, id: S.saleTestId }
-              : v,
+              : i === 3
+                ? { ...v, id: S.auctionId, origin: "auction_bank" }
+                : v,
     ),
     // Vendidos há 2 dias: entram em "Vendidos no mês" (012).
     {

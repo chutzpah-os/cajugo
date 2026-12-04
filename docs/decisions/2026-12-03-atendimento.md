@@ -4,3 +4,4 @@
 - 022/025: a CajuGo ganha só a comissão de cada venda que a equipe fecha; o anunciante aceita a regra de cada veículo ao publicar, e a mensalidade sai (o código da cobrança fica para outros módulos).
 - 022: comissão paga por Pix na chave da CajuGo com baixa manual do admin (sem comprovante), mais simples que a fatura com comprovante; o fluxo de comprovante continua no código.
 - 019: "Histórico limpo" = particular ou frota, sem sinistro além de pequena monta, sem remarcação nem gravame; "não informado" não entra em nenhuma opção do filtro. Rede Caju aparece como encerrada porque não aceita cadastro desde 01/12.
+- 019 T010: o seed do e2e entra como procedência limpa e declarada para o "Histórico limpo" ter resultado; um só veículo de leilão mantém as contagens das outras suítes.
