@@ -3,3 +3,4 @@
 - Reaproveita o lead, a venda e o desfazer da Rede Caju; a comissão e a confirmação do anunciante ficam para a 022.
 - 022/025: a CajuGo ganha só a comissão de cada venda que a equipe fecha; o anunciante aceita a regra de cada veículo ao publicar, e a mensalidade sai (o código da cobrança fica para outros módulos).
 - 022: comissão paga por Pix na chave da CajuGo com baixa manual do admin (sem comprovante), mais simples que a fatura com comprovante; o fluxo de comprovante continua no código.
+- 019: "Histórico limpo" = particular ou frota, sem sinistro além de pequena monta, sem remarcação nem gravame; "não informado" não entra em nenhuma opção do filtro. Rede Caju aparece como encerrada porque não aceita cadastro desde 01/12.

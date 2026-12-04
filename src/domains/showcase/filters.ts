@@ -1,3 +1,7 @@
+import {
+  PROVENANCE_FILTERS,
+  type ProvenanceFilter,
+} from "@/domains/vehicles/provenance";
 import type { DiscoveryKey } from "./discovery-urls";
 import {
   isVehicleType,
@@ -62,6 +66,8 @@ export type Filters = {
   kmTo?: number;
   transmissions: string[];
   fuels: string[];
+  /** Procedência (019, PRO-FR-006): `?procedencia=limpo,leilao`. */
+  provenances?: ProvenanceFilter[];
   sort: Sort;
   q?: string;
 };
@@ -116,9 +122,25 @@ export function parseFilters(params: Params): Filters {
     ...optional("kmTo", intIn(params.km_ate, 1, 2_000_000)),
     transmissions: listIn(params.cambio, TRANSMISSIONS),
     fuels: listIn(params.combustivel, FUELS),
+    ...provenancesOf(params.procedencia),
     sort: SORTS[one(params.ordem) as keyof typeof SORTS] ?? "relevance",
     ...(q ? { q } : {}),
   };
+}
+
+/** `?procedencia=limpo,leilao`: só as chaves conhecidas (PRO-FR-006). */
+function provenancesOf(v: Params[string]): {
+  provenances?: ProvenanceFilter[];
+} {
+  const list = [
+    ...new Set(
+      one(v)
+        .split(",")
+        .map((x) => x.trim())
+        .filter((x): x is ProvenanceFilter => x in PROVENANCE_FILTERS),
+    ),
+  ];
+  return list.length ? { provenances: list } : {};
 }
 
 /** `?modelo=bmw--x1,fiat--argo`: o modelo dentro da marca. */
@@ -176,6 +198,7 @@ export function filtersToQuery(f: Filters): string {
     );
   if (f.fuels.length)
     p.set("combustivel", f.fuels.map((t) => keyOf(FUELS, t)).join(","));
+  if (f.provenances?.length) p.set("procedencia", f.provenances.join(","));
   if (f.sort !== "relevance") p.set("ordem", keyOf(SORTS, f.sort));
   if (f.q) p.set("q", f.q);
   return p.toString().replaceAll("%2C", ",");
@@ -190,7 +213,8 @@ export function activeFilters(f: Filters): number {
     (f.yearFrom !== undefined || f.yearTo !== undefined ? 1 : 0) +
     (f.kmTo !== undefined ? 1 : 0) +
     (f.transmissions.length ? 1 : 0) +
-    (f.fuels.length ? 1 : 0)
+    (f.fuels.length ? 1 : 0) +
+    (f.provenances?.length ? 1 : 0)
   );
 }
 
@@ -240,6 +264,10 @@ export const FUEL_OPTIONS = [
   { value: "hybrid", label: "Híbrido" },
   { value: "electric", label: "Elétrico" },
 ];
+
+export const PROVENANCE_OPTIONS = (
+  Object.entries(PROVENANCE_FILTERS) as [ProvenanceFilter, string][]
+).map(([value, label]) => ({ value, label }));
 
 /** A marca da página de descoberta fica fixa: `?marca=` no endereço não troca o recorte. */
 export function discoveryFilters(key: DiscoveryKey, filters: Filters): Filters {

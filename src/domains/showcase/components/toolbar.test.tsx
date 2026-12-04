@@ -226,6 +226,29 @@ describe("desktop [15a]", () => {
     expect(html).toContain('id="lateral-marca"');
     expect(html).not.toContain('id="filtro-marca"');
   });
+
+  it("[PRO-FR-006] lateral com o grupo Procedência e as quatro opções", () => {
+    // Act
+    const html = renderToStaticMarkup(
+      <FiltersSide
+        filters={parseFilters({ procedencia: "leilao" })}
+        makes={MAKES}
+        total={3}
+        basePath="/veiculos"
+        source={null}
+      />,
+    );
+
+    // Assert
+    expect(html).toContain('id="lateral-procedencia"');
+    for (const label of [
+      "Histórico limpo",
+      "Leilão",
+      "Média monta (recuperado)",
+      "Enchente (recuperado)",
+    ])
+      expect(html).toContain(label);
+  });
 });
 
 describe("vitrine vazia", () => {

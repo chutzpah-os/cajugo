@@ -1,3 +1,4 @@
+import { PROVENANCE_FILTERS } from "@/domains/vehicles/provenance";
 import { FUELS, TRANSMISSIONS } from "@/domains/vehicles/service";
 import { plainText } from "@/platform/br/slug";
 import { discoveryPath } from "./discovery-urls";
@@ -62,6 +63,7 @@ export function searchLabel(search: SavedSearch): string {
     f.kmTo !== undefined ? `até ${km(f.kmTo)}` : null,
     f.transmissions.length ? labels(f.transmissions, TRANSMISSIONS) : null,
     f.fuels.length ? labels(f.fuels, FUELS) : null,
+    f.provenances?.length ? labels(f.provenances, PROVENANCE_FILTERS) : null,
   ].filter(Boolean);
   return parts.length ? parts.join(" · ") : "Qualquer veículo";
 }

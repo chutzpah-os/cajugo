@@ -3,6 +3,7 @@ import {
   notices,
   provenanceSummary,
   type Provenance,
+  type ProvenanceFilter,
 } from "@/domains/vehicles/provenance";
 import {
   and,
@@ -125,7 +126,33 @@ function filterConditions(f: Filters): (SQL | undefined)[] {
       ? inArray(vehicles.transmission, f.transmissions)
       : undefined,
     f.fuels.length ? inArray(vehicles.fuel, f.fuels) : undefined,
+    f.provenances?.length
+      ? or(...f.provenances.map(provenanceWhere))
+      : undefined,
   ];
+}
+
+/**
+ * Filtro **Procedência** (019, PRO-FR-006). Histórico limpo = sem aviso nem leilão:
+ * particular ou frota, sem sinistro além de pequena monta, sem remarcação nem gravame.
+ * "Não informado" não entra em nenhuma opção.
+ */
+function provenanceWhere(p: ProvenanceFilter): SQL | undefined {
+  switch (p) {
+    case "limpo":
+      return and(
+        inArray(vehicles.origin, ["private", "fleet"]),
+        inArray(vehicles.damage, ["none", "small"]),
+        eq(vehicles.remarked, false),
+        eq(vehicles.lien, false),
+      );
+    case "leilao":
+      return inArray(vehicles.origin, ["auction_maker", "auction_bank"]);
+    case "media-monta":
+      return eq(vehicles.damage, "medium_recovered");
+    case "enchente":
+      return eq(vehicles.damage, "flood_recovered");
+  }
 }
 
 const whereOf = (scope: Scope, f: Filters) =>

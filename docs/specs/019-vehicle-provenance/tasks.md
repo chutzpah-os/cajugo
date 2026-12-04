@@ -10,7 +10,7 @@ spec: 019
 - [x] **T004** `publish` e edição de publicado recusam bloqueado e não informado (servidor). · _PRO-FR-004, PRO-FR-007, PRO-SEC-001_
 - [x] **T005** Seção no formulário [2a]: rádios, aviso na hora, declaração. · _PRO-FR-001, PRO-FR-004, PRO-FR-008_
 - [x] **T006** Página [1b]: Procedência na ficha, quadro de avisos, selo Leilão; selo no card [1a]. · _PRO-FR-003, PRO-FR-005, PRO-FR-009_
-- [ ] **T007** Filtro Procedência na lateral e na folha. · _PRO-FR-006_
+- [x] **T007** Filtro Procedência na lateral e na folha. · _PRO-FR-006_
 - [x] **T008** Motivo "Procedência ou sinistro omitido" na denúncia e na fila. · _PRO-FR-010_
 - [ ] **T009** Chamada do LaudoCaju atrás de `LAUDO_ENABLED` (fica desligada com a 016 pausada). · _PRO-FR-011_
 - [ ] **T010** e2e em 390 e 1280 px. · _—_

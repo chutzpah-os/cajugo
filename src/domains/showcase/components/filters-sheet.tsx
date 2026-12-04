@@ -36,6 +36,11 @@ const CHIPS: {
   },
   { section: "km", label: "Km", on: (f) => f.kmTo !== undefined },
   { section: "cambio", label: "Câmbio", on: (f) => f.transmissions.length > 0 },
+  {
+    section: "procedencia",
+    label: "Procedência",
+    on: (f) => (f.provenances?.length ?? 0) > 0,
+  },
 ];
 
 /** Chips de [1a] e folha de filtros [6d] (SHW-FR-005); no desktop vale a lateral. */

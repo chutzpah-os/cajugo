@@ -12,10 +12,12 @@ import {
   FUEL_OPTIONS,
   normalizeFilters,
   parseFilters,
+  PROVENANCE_OPTIONS,
   SORT_OPTIONS,
   TRANSMISSION_OPTIONS,
   type Filters,
 } from "../filters";
+import type { ProvenanceFilter } from "@/domains/vehicles/provenance";
 import { useCatalogNavigation } from "./catalog-navigation";
 import type { ListSource } from "../list-source";
 
@@ -27,7 +29,7 @@ export type MakeOption = {
   children?: MakeOption[];
 };
 export type FilterSection =
-  "marca" | "cidade" | "preco" | "ano" | "km" | "cambio";
+  "marca" | "cidade" | "preco" | "ano" | "km" | "cambio" | "procedencia";
 
 const COUNT_PAUSE_MS = 300;
 const KM_MAX = 300_000;
@@ -372,6 +374,24 @@ export function FiltersForm({
             onToggleParent={(n) =>
               update({ ...draft, fuels: toggled(draft.fuels, n.value) })
             }
+            onToggleChild={() => {}}
+          />
+        </Group>
+        <Group id={`${idPrefix}-procedencia`} title="Procedência">
+          <CheckTree
+            label="Procedência"
+            nodes={PROVENANCE_OPTIONS}
+            isOn={(v) => !!draft.provenances?.includes(v as ProvenanceFilter)}
+            onToggleParent={(n) => {
+              const list = toggled(
+                draft.provenances ?? [],
+                n.value,
+              ) as ProvenanceFilter[];
+              update({
+                ...draft,
+                provenances: list.length ? list : undefined,
+              });
+            }}
             onToggleChild={() => {}}
           />
         </Group>
