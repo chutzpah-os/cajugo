@@ -1,4 +1,3 @@
-import { sellerForLead } from "@/domains/sellers/service";
 import { contactTarget } from "@/domains/showcase/service";
 import {
   and,
@@ -74,8 +73,6 @@ async function insertLead(
     origin: LeadOrigin;
     target: { storeId: string; shared: boolean };
     channel: "form" | "whatsapp";
-    /** Código do link do vendedor guardado no aparelho (`?ref=`, SEL-FR-011). */
-    refCode?: string | null;
     contact?: {
       name: string;
       email: string | null;
@@ -85,7 +82,6 @@ async function insertLead(
   },
   now: Date,
 ) {
-  const seller = await sellerForLead(db, lead.refCode, lead.target.storeId);
   // Carteira (021, ATD-FR-003): o lead já nasce com o vendedor interno do anunciante.
   const [manager] = await db
     .select({ id: profiles.id })
@@ -104,9 +100,7 @@ async function insertLead(
       storeId: lead.target.storeId,
       vehicleId: lead.vehicleId,
       channel: lead.channel,
-      // Vendedor ativo e parceiro da loja: o lead é dele (SEL-FR-011).
-      origin: seller ? "seller" : finalOrigin(lead.origin, lead.target.shared),
-      sellerId: seller?.sellerId ?? null,
+      origin: finalOrigin(lead.origin, lead.target.shared),
       // O lead pelo WhatsApp já começou a conversa (LED-FR-014).
       status: lead.channel === "whatsapp" ? "contacting" : "new",
       assignedTo: manager?.id ?? null,
@@ -125,7 +119,7 @@ async function insertLead(
 export async function contactStore(
   db: Db,
   raw: unknown,
-  ctx: { ipHash: string; now?: Date; refCode?: string | null },
+  ctx: { ipHash: string; now?: Date },
 ): Promise<ContactResult> {
   const now = ctx.now ?? new Date();
   if (!(await withinPublicFormLimits(db, "lead", ctx.ipHash, now)))
@@ -150,7 +144,6 @@ export async function contactStore(
       origin,
       target,
       channel: "form",
-      refCode: ctx.refCode,
       contact: { name, email, phone, message: message || null },
     },
     now,

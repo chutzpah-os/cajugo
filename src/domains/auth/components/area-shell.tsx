@@ -15,7 +15,6 @@ import { AccountMenu } from "./account-menu";
 
 const AREA_ROOT: Record<Area, string> = {
   painel: "/painel",
-  rede: "/rede-caju",
   indica: "/indica",
   admin: "/admin",
   atendimento: "/atendimento",
@@ -94,7 +93,10 @@ export async function AreaShell({
   const me = await accountMenu(getDb(), session);
   const account = {
     fullName: me?.fullName ?? "Conta",
-    panels: session.roles.map((r) => ({ role: r, label: PANEL_LABEL[r] })),
+    // Ex-vendedor da Rede Caju (024) entra pelo Caju Indica: um painel por nome.
+    panels: session.roles
+      .map((r) => ({ role: r, label: PANEL_LABEL[r] }))
+      .filter((p, i, all) => all.findIndex((x) => x.label === p.label) === i),
     activeRole: session.activeRole,
   };
   const lightHeader = area === "admin";

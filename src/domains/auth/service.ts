@@ -495,10 +495,10 @@ export async function accountMenu(
     name: profile.name.trim().split(/\s+/)[0],
     fullName: profile.name.trim(),
     email: profile.email,
-    panels: session.roles.map((r) => ({
-      label: PANEL_LABEL[r],
-      href: PANEL_HREF[r],
-    })),
+    // Ex-vendedor (024) e indicador abrem o mesmo Caju Indica: um painel por nome.
+    panels: session.roles
+      .map((r) => ({ label: PANEL_LABEL[r], href: PANEL_HREF[r] }))
+      .filter((p, i, all) => all.findIndex((x) => x.label === p.label) === i),
   };
 }
 

@@ -1,12 +1,16 @@
 import { expect, signIn, test, accounts } from "./fixtures";
 
 test.describe("Fim da Rede Caju (024)", () => {
-  test("[END-FR-001] cadastro de vendedor e página de vendas levam à página inicial", async ({
+  test("[END-FR-001] [END-FR-003] todos os endereços da Rede Caju levam à página inicial", async ({
     page,
   }) => {
     for (const path of [
+      "/rede-caju",
+      "/rede-caju/extrato",
+      "/rede-caju/conta",
       "/rede-caju/cadastro",
       "/rede-caju/cadastro/documento",
+      "/rede",
       "/conheca/rede-caju",
     ]) {
       const res = await page.request.get(path, { maxRedirects: 0 });

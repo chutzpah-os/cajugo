@@ -117,16 +117,16 @@ describe("signIn", () => {
     const ok = await login({
       email: "vendedor@x.com",
       password: PASSWORD,
-      next: "/rede-caju/extrato",
+      next: "/indica/avisos",
     });
-    expect(ok.redirectTo).toBe("/rede-caju/extrato");
+    expect(ok.redirectTo).toBe("/indica/avisos");
 
     const external = await login({
       email: "vendedor@x.com",
       password: PASSWORD,
       next: "https://evil.com",
     });
-    expect(external.redirectTo).toBe("/rede-caju");
+    expect(external.redirectTo).toBe("/indica");
   });
 
   it("[AUT-FR-002] e-mail inexistente e senha errada dão o mesmo erro", async () => {
@@ -238,13 +238,13 @@ describe("signIn", () => {
     expect(
       (await login({ email: "b@x.com", password: PASSWORD }, "rede-y"))
         .redirectTo,
-    ).toBe("/rede-caju");
+    ).toBe("/indica");
 
     now = new Date(NOW.getTime() + 15 * 60_000);
     expect(
       (await login({ email: "a@x.com", password: PASSWORD }, "rede-z"))
         .redirectTo,
-    ).toBe("/rede-caju");
+    ).toBe("/indica");
   });
 
   it("[AUT-FR-003] login certo não conta como falha", async () => {
@@ -256,7 +256,7 @@ describe("signIn", () => {
     now = new Date(NOW.getTime() + 6 * 61_000);
     expect(
       (await login({ email: "a@x.com", password: PASSWORD })).redirectTo,
-    ).toBe("/rede-caju");
+    ).toBe("/indica");
   });
 
   it("[AUT-FR-003] a mesma rede passando do limite por minuto é recusada", async () => {
@@ -272,7 +272,7 @@ describe("signIn", () => {
     expect(
       (await login({ email: "a@x.com", password: PASSWORD }, "outra-rede"))
         .redirectTo,
-    ).toBe("/rede-caju");
+    ).toBe("/indica");
   });
 
   it("[AUT-FR-003] o bloqueio dura 15 min contados da 5ª falha", async () => {
@@ -295,7 +295,7 @@ describe("signIn", () => {
     expect(
       (await login({ email: "a@x.com", password: PASSWORD }, "rede-z"))
         .redirectTo,
-    ).toBe("/rede-caju");
+    ).toBe("/indica");
   });
 
   it("[AUT-FR-003] 5 falhas que atravessam a virada do horário também bloqueiam", async () => {
@@ -328,7 +328,7 @@ describe("signIn", () => {
     expect(
       (await login({ email: "a@x.com", password: PASSWORD }, "rede-y"))
         .redirectTo,
-    ).toBe("/rede-caju");
+    ).toBe("/indica");
   });
 
   it("[AUT-FR-003] várias pessoas entrando certo pela mesma rede não são bloqueadas", async () => {
@@ -339,7 +339,7 @@ describe("signIn", () => {
         { email: `p${i}@x.com`, password: PASSWORD },
         "wifi-da-loja",
       );
-      expect(result.redirectTo).toBe("/rede-caju");
+      expect(result.redirectTo).toBe("/indica");
     }
   });
 
@@ -695,7 +695,7 @@ describe("signIn", () => {
       });
 
       // Assert
-      expect(result.redirectTo).toBe("/rede-caju");
+      expect(result.redirectTo).toBe("/indica");
       const [p] = await t.db
         .select()
         .from(profiles)
@@ -708,7 +708,7 @@ describe("signIn", () => {
       });
       expect(
         (await login({ email: "p@x.com", password: NEW }, "rede-c")).redirectTo,
-      ).toBe("/rede-caju");
+      ).toBe("/indica");
     });
 
     it("[AUT-FR-015] recusa senha curta ou confirmação diferente, sem trocar nada", async () => {
@@ -951,7 +951,7 @@ describe("signIn", () => {
       expect(
         (await login({ email: "lojista@x.com", password: NEW }, "rede-b"))
           .redirectTo,
-      ).toBe("/rede-caju");
+      ).toBe("/indica");
       const logs = await t.db.select().from(activityLog);
       expect(logs).toEqual([
         expect.objectContaining({
@@ -988,7 +988,7 @@ describe("signIn", () => {
       expect(
         (await login({ email: "lojista@x.com", password: PASSWORD }, "rede-z"))
           .redirectTo,
-      ).toBe("/rede-caju");
+      ).toBe("/indica");
     });
 
     it("[CFG-SEC-006] senha atual errada não troca e conta para o bloqueio da conta", async () => {
@@ -1063,10 +1063,8 @@ describe("signIn", () => {
         name: "Fulano",
         fullName: expect.stringMatching(/^Fulano/),
         email: "vr@x.com",
-        panels: [
-          { label: "Rede Caju", href: "/rede-caju" },
-          { label: "Caju Indica", href: "/indica" },
-        ],
+        // Rede Caju encerrada (024): vendedor e indicador abrem o mesmo Caju Indica.
+        panels: [{ label: "Caju Indica", href: "/indica" }],
       });
     });
 

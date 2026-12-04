@@ -69,7 +69,8 @@ describe("detalhe da loja no admin [6g] (012b)", () => {
       plan: "Catálogo",
       totalPaidCents: 0,
     });
-    expect(view.network).toMatchObject({ partners: 0, salesThisMonth: 0 });
+    // Rede Caju encerrada (024): sem bloco de vendedores no detalhe da loja.
+    expect(view).not.toHaveProperty("network");
     expect(view.vehicles).toHaveLength(2);
   });
 

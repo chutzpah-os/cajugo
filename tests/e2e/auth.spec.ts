@@ -67,22 +67,17 @@ test.describe("login e painéis", () => {
     ).toHaveCount(0);
   });
 
-  test("[AUT-FR-006] [AUT-FR-007] vendedor e indicador: abre a Rede Caju e troca de painel", async ({
+  test("[AUT-FR-006] [END-FR-003] ex-vendedor da Rede Caju entra pelo Caju Indica, sem painel repetido", async ({
     page,
   }) => {
     await page.goto("/entrar");
     await signIn(page, accounts.sellerReferrer.email);
-    await expect(page).toHaveURL(/\/rede-caju$/);
-    await page.locator("[data-testid=account-menu]:visible").click();
-    const select = page.getByRole("dialog").getByLabel("Trocar de painel");
-    await expect(select.locator("option")).toHaveText([
-      "Rede Caju",
-      "Caju Indica",
-    ]);
-    await select.selectOption("referrer");
-    await page.getByRole("button", { name: "Ir", exact: true }).click();
     await expect(page).toHaveURL(/\/indica$/);
     await expect(heading(page)).toHaveText("Caju Indica");
+    await page.locator("[data-testid=account-menu]:visible").click();
+    await expect(
+      page.getByRole("dialog").getByLabel("Trocar de painel"),
+    ).toHaveCount(0);
   });
 
   test("[AUT-SEC-007] usuário da loja usa veículos, mas não a Conta", async ({
@@ -134,13 +129,13 @@ test.describe("login e painéis", () => {
     await page.goto("/entrar");
     await signIn(page, accounts.temporary.email);
     await expect(page).toHaveURL(/\/nova-senha$/);
-    await page.goto("/rede-caju");
+    await page.goto("/indica");
     await expect(page).toHaveURL(/\/nova-senha$/);
     const nova = `${password()}-nova`;
     await page.getByLabel("Nova senha").fill(nova);
     await page.getByLabel("Confirmar senha").fill(nova);
     await page.getByRole("button", { name: "Salvar e entrar" }).click();
-    await expect(page).toHaveURL(/\/rede-caju$/);
+    await expect(page).toHaveURL(/\/indica$/);
     // `pnpm e2e:seed` volta esta conta para a senha temporária na próxima rodada.
   });
 });

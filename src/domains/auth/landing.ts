@@ -46,7 +46,7 @@ const PANEL_HOME: Record<
   Exclude<Role, "store_owner" | "store_staff">,
   string
 > = {
-  seller: "/rede-caju",
+  seller: "/indica",
   referrer: "/indica",
   admin: "/admin",
   support: "/admin",

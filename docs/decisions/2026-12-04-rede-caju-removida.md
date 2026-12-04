@@ -1,0 +1,5 @@
+# 2026-12-04 · Rede Caju removida
+- O dono pediu para não manter páginas avisando que a Rede Caju fechou: endereços antigos vão ao início (308).
+- O papel `seller` continua no banco e abre o Caju Indica, onde o ex-vendedor já podia indicar; sem migration.
+- Tabelas sellers, partnerships e cliques ficam: apagar seria migration destrutiva. A limpeza de documento e Pix segue no job diário (END-SEC-001).
+- Venda registrada pela equipe CajuGo não se desfaz no painel do anunciante; o Atendimento desfaz.

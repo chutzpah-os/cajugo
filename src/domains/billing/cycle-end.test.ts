@@ -5,11 +5,9 @@ import {
   billingCredits,
   invoices,
   notices,
-  partnerships,
 } from "@/platform/db/schema";
 import { createTestDb } from "@/platform/db/testing/test-db";
 import { storePage } from "@/domains/showcase/service";
-import { activeSeller } from "@/domains/sellers/testing/fixtures";
 import { cancelSubscription, runBillingCycle } from "./service";
 import { payingStore, personWith, storeRow } from "./testing/fixtures";
 
@@ -46,19 +44,12 @@ describe("ciclo de cobrança: fim do período depois do cancelamento", () => {
     expect(await t.db.select().from(invoices)).toHaveLength(0);
   });
 
-  it("[CAN-FR-005] no fim do período: cancelada, crédito expira, parcerias encerradas, fora do ar", async () => {
+  it("[CAN-FR-005] no fim do período: cancelada, crédito expira, fora do ar", async () => {
     // Arrange
     const a = await scheduled();
     await t.db
       .insert(billingCredits)
       .values({ storeId: a.storeId, kind: "referral", amountCents: 3000 });
-    const ana = await activeSeller(t.db, "ana");
-    await t.db.insert(partnerships).values({
-      sellerId: ana.userId,
-      storeId: a.storeId,
-      origin: "request",
-      status: "active",
-    });
     const before = await runBillingCycle(t.db, at(9));
 
     // Act
@@ -72,8 +63,6 @@ describe("ciclo de cobrança: fim do período depois do cancelamento", () => {
       canceledAt: at(10),
     });
     expect(await t.db.select().from(billingCredits)).toHaveLength(0);
-    const [p] = await t.db.select().from(partnerships);
-    expect(p).toMatchObject({ status: "ended", endedAt: at(10) });
     expect((await storePage(t.db, "loja-a"))?.kind).not.toBe("store");
   });
 
@@ -108,7 +97,7 @@ describe("ciclo de cobrança: fim do período depois do cancelamento", () => {
     expect(log).toEqual([
       {
         userId: null,
-        data: { by: "period_end", expiredCreditCents: 0, partnerships: 0 },
+        data: { by: "period_end", expiredCreditCents: 0 },
       },
     ]);
   });

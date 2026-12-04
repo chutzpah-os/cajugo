@@ -1,7 +1,6 @@
 /** Áreas que exigem login (AUT-FR-011). Os cadastros públicos ficam de fora. */
 const PROTECTED = [
   "/painel",
-  "/rede-caju",
   "/indica",
   "/admin",
   "/atendimento",
@@ -9,7 +8,7 @@ const PROTECTED = [
   "/nova-senha",
   "/conta",
 ];
-const PUBLIC_EXCEPTIONS = ["/rede-caju/cadastro", "/indica/cadastro"];
+const PUBLIC_EXCEPTIONS = ["/indica/cadastro"];
 
 const within = (path: string, prefix: string) =>
   path === prefix || path.startsWith(`${prefix}/`);

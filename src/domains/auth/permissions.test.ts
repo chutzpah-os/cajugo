@@ -29,7 +29,8 @@ describe("áreas", () => {
   it("[AUT-FR-012] cada papel entra na sua área", () => {
     expect(authorizeArea(sessionWith("store_owner"), "painel")).toBeTruthy();
     expect(authorizeArea(sessionWith("store_staff"), "painel")).toBeTruthy();
-    expect(authorizeArea(sessionWith("seller"), "rede")).toBeTruthy();
+    // Ex-vendedor da Rede Caju (024) indica pelo Caju Indica.
+    expect(authorizeArea(sessionWith("seller"), "indica")).toBeTruthy();
     expect(authorizeArea(sessionWith("referrer"), "indica")).toBeTruthy();
     expect(authorizeArea(sessionWith("admin"), "admin")).toBeTruthy();
     expect(authorizeArea(sessionWith("support"), "admin")).toBeTruthy();

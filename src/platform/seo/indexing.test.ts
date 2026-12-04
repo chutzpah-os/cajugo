@@ -17,14 +17,9 @@ describe("indexação", () => {
     ]);
     expect(robots.rules).toMatchObject({
       userAgent: "*",
-      allow: expect.arrayContaining([
-        "/",
-        "/rede-caju/cadastro",
-        "/indica/cadastro",
-      ]),
+      allow: expect.arrayContaining(["/", "/indica/cadastro"]),
       disallow: expect.arrayContaining([
         "/painel",
-        "/rede-caju",
         "/indica",
         "/admin",
         "/entrar",

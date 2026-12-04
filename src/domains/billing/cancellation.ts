@@ -12,7 +12,6 @@ import {
 } from "@/domains/vehicles/service";
 import type { Cloudinary } from "@/platform/cloudinary/cloudinary";
 import type { AuthProvider } from "@/platform/supabase/auth-provider";
-import { endStorePartnerships } from "@/domains/sellers/service";
 import {
   archiveStore,
   expiredReservations,
@@ -74,7 +73,6 @@ export async function closeStore(
     .from(billingCredits)
     .where(free);
   if (cents) await tx.delete(billingCredits).where(free);
-  const partnerships = await endStorePartnerships(tx, storeId, now);
   await notifyOwnerAndAdmins(
     tx,
     storeId,
@@ -86,7 +84,7 @@ export async function closeStore(
     action: "store.canceled",
     entity: "store",
     entityId: storeId,
-    data: { by: by.source, expiredCreditCents: cents ?? 0, partnerships },
+    data: { by: by.source, expiredCreditCents: cents ?? 0 },
   });
 }
 

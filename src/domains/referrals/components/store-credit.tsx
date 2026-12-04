@@ -32,9 +32,6 @@ export function StoreCredit({ view }: { view: CreditView }) {
           {row("Crédito", `− ${brl(view.nextInvoice.creditCents)}`)}
           {row("Total", brl(view.nextInvoice.totalCents), true)}
         </dl>
-        <p className="mt-1 text-xs text-text-3">
-          Sem as taxas da Rede Caju, que entram na fatura quando ela abre.
-        </p>
       </section>
       <section className="flex flex-col gap-2">
         <h3 className="text-[15px] font-extrabold">Movimentações</h3>

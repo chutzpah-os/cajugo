@@ -3,7 +3,6 @@ import { authorize, type Role, type Session } from "@/platform/http/session";
 /** Áreas logadas e quem entra em cada uma (AUT-FR-012). */
 export const AREAS = {
   painel: ["store_owner", "store_staff"],
-  rede: ["seller"],
   /** Vendedor indica pelo mesmo painel, sem virar indicador (010, D4). */
   indica: ["referrer", "seller"],
   admin: ["admin", "support"],

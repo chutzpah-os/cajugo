@@ -8,15 +8,10 @@ import {
   vehicles as vehiclesTable,
 } from "@/platform/db/schema";
 import { authorizeTo, can } from "@/domains/auth/service";
-import {
-  paymentsSnapshot,
-  saoPauloMonthStart,
-  storeBilling,
-} from "@/domains/billing/service";
+import { paymentsSnapshot, storeBilling } from "@/domains/billing/service";
 import { subscriptionsView } from "@/domains/billing/subscriptions";
 import { leadsSnapshot, storeLeadsThisMonth } from "@/domains/leads/service";
 import { openReportsCount } from "@/domains/moderation/service";
-import { storeNetworkForAdmin } from "@/domains/sellers/service";
 import { getSettings } from "@/domains/settings/service";
 import { storeStock, vehiclesSnapshot } from "@/domains/showcase/service";
 import { storeForAdmin, storesSnapshot } from "@/domains/stores/service";
@@ -264,11 +259,10 @@ export async function adminStoreDetail(
   const store = await storeForAdmin(db, id.data);
   if (!store || store.status === "archived") throw AppError.notFound();
 
-  const [billing, stock, leads, network, settings] = await Promise.all([
+  const [billing, stock, leads, settings] = await Promise.all([
     storeBilling(db, store.id),
     storeStock(db, store.id),
     storeLeadsThisMonth(db, store.id, now),
-    storeNetworkForAdmin(db, store.id, saoPauloMonthStart(now)),
     getSettings(db, now),
   ]);
   const manage = can(s, "stores.manage");
@@ -306,15 +300,6 @@ export async function adminStoreDetail(
       nextDueAt: store.nextDueAt,
       totalPaidCents: billing.totalPaidCents,
       invoices: billing.invoices,
-    },
-    network: {
-      acceptsSellers: store.acceptsSellers,
-      commission:
-        store.commissionType && store.commissionValue !== null
-          ? { type: store.commissionType, value: store.commissionValue }
-          : null,
-      partners: network.partners,
-      salesThisMonth: network.salesThisMonth,
     },
     vehicles: stock.first,
     canManage: manage,

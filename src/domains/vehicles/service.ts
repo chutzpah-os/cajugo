@@ -17,11 +17,7 @@ import type { z } from "zod";
 import { authorizeTo } from "@/domains/auth/service";
 import { saoPauloMonthStart } from "@/domains/billing/service";
 import { brandName, identify, reference } from "@/domains/fipe/service";
-import {
-  storeAcceptsSellers,
-  storeIsLive,
-  vehicleDefaults,
-} from "@/domains/stores/service";
+import { storeIsLive, vehicleDefaults } from "@/domains/stores/service";
 import { parsePlate } from "@/platform/br/plate";
 import { plainText, slugify } from "@/platform/br/slug";
 import type { FipeClient } from "@/platform/fipe/client";
@@ -796,8 +792,10 @@ export async function vehicleSummary(
       v.status === "published" && v.publishedAt
         ? Math.floor((now.getTime() - v.publishedAt.getTime()) / DAY_MS)
         : null,
+    // Venda da equipe CajuGo (saleId) se desfaz no Atendimento, não no painel.
     canUndoSale:
       v.status === "sold" &&
+      !v.saleId &&
       !!v.soldAt &&
       now.getTime() - v.soldAt.getTime() <= UNDO_SALE_DAYS * DAY_MS,
     canSell: ON_AIR.includes(v.status),
@@ -875,10 +873,6 @@ export async function markSold(
   session: Session | null,
   vehicleId: string,
 ) {
-  // Loja na Rede Caju: a venda passa pela Confirmar venda [7g], que registra a
-  // comissão e a taxa (RCL-FR-008).
-  if (await storeAcceptsSellers(deps.db, storeOf(session).storeId))
-    throw AppError.conflict("Confirme a venda pela Rede Caju.");
   return transition(deps, session, vehicleId, {
     from: ON_AIR,
     set: (v, now) => ({
@@ -922,8 +916,9 @@ export const undoSold = (
   transition(deps, session, vehicleId, {
     from: ["sold"],
     allowed: withinUndo,
-    // Venda da Rede Caju: desfaz pela venda, que cancela comissão e taxa (009, D3).
-    blocked: (v) => (v.saleId ? "Desfaça pela venda da Rede Caju." : null),
+    // Venda registrada pela equipe CajuGo (021): quem desfaz é o Atendimento.
+    blocked: (v) =>
+      v.saleId ? "Venda registrada pela CajuGo: fale com a equipe." : null,
     set: reopened,
     backOnAir: true,
     // Desfazer cancela a comissão da venda por conta própria, se ainda não foi paga.

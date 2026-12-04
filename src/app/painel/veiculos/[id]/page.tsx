@@ -9,15 +9,6 @@ import { VehicleActions } from "@/domains/vehicles/components/vehicle-actions";
 import { PerformanceBlock } from "@/domains/leads/components/performance-block";
 import { vehiclePerformance } from "@/domains/leads/service";
 import { hiddenReasonText } from "@/domains/moderation/service";
-import {
-  ConfirmSaleButton,
-  UndoSaleButton,
-} from "@/domains/sellers/components/confirm-sale";
-import {
-  saleOf,
-  saleTerms,
-  storeAcceptsSellers,
-} from "@/domains/sellers/service";
 import { vehicleSummary } from "@/domains/vehicles/service";
 import { brl } from "@/platform/br/money";
 import { cloudName } from "@/platform/cloudinary/cloudinary";
@@ -45,12 +36,8 @@ const SECTIONS = [
   ["divulgacao", "Contato"],
 ] as const;
 
-async function Content({
-  params,
-  searchParams,
-}: PageProps<"/painel/veiculos/[id]">) {
+async function Content({ params }: PageProps<"/painel/veiculos/[id]">) {
   const { id } = await params;
-  const { vender } = await searchParams;
   const { session, allowed, home } = await requireStorePage(
     `/painel/veiculos/${id}`,
     "vehicles.manage",
@@ -64,18 +51,6 @@ async function Content({
   );
   // Desempenho do anúncio (LED-FR-012): visualizações e leads do domínio `leads`.
   const performance = await vehiclePerformance(getDb(), session, v.vehicleId);
-  // Rede Caju (009): com a loja aceitando vendedores, vender passa pela Confirmar
-  // venda [7g]; venda registrada se desfaz pela venda (slots, D2).
-  const network = await storeAcceptsSellers(getDb(), session);
-  const sale = await saleOf(getDb(), session, v.vehicleId);
-  const terms =
-    network && v.canSell
-      ? await saleTerms(getDb(), session, {
-          vehicleId: v.vehicleId,
-          finalPriceCents: null,
-          sellerId: null,
-        })
-      : null;
   // Andamento da venda (025, EXC-FR-008): previsão, exclusividade e interessados.
   const progress = await saleProgress({ db: getDb() }, session, v.vehicleId);
   // Venda pela CajuGo (022, COM-FR-004): confirmar ou contestar.
@@ -131,15 +106,15 @@ async function Content({
               .join(" · ")}
           </p>
           {v.priceCents !== null && (
-            <p className="font-extrabold">
-              {brl(v.priceCents)}
+            <>
+              <p className="font-extrabold">{brl(v.priceCents)}</p>
               <p
                 className="text-xs text-text-3"
                 data-testid="vehicle-commission"
               >
                 Comissão CajuGo, só se a CajuGo vender: {commission.text}
               </p>
-            </p>
+            </>
           )}
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone={STATUS_TONE[v.status]}>{v.statusLabel}</Badge>
@@ -191,22 +166,7 @@ async function Content({
         </nav>
       )}
 
-      <VehicleActions
-        key={`${v.status}-${v.shareOnCajugo}`}
-        v={v}
-        sellAction={
-          terms ? (
-            <ConfirmSaleButton
-              vehicleId={v.vehicleId}
-              initial={terms}
-              defaultOpen={vender === "1"}
-            />
-          ) : undefined
-        }
-        undoAction={
-          sale ? <UndoSaleButton vehicleId={v.vehicleId} /> : undefined
-        }
-      />
+      <VehicleActions key={`${v.status}-${v.shareOnCajugo}`} v={v} />
     </section>
   );
 }

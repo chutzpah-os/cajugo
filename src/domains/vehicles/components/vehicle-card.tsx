@@ -128,15 +128,7 @@ function ShareSwitch({
 }
 
 /** Vendido + editar (botões pequenos de 34 px, DESIGN.md §3). */
-function Actions({
-  v,
-  c,
-  sellOnPage,
-}: {
-  v: Card;
-  c: Controls;
-  sellOnPage: boolean;
-}) {
+function Actions({ v, c }: { v: Card; c: Controls }) {
   const hidden = v.status === "hidden";
   // Área de toque de 44 px (DESIGN.md §4) com o botão visível de 34 px (§3).
   const hit = "group flex h-11 min-w-11 items-center justify-center";
@@ -144,23 +136,15 @@ function Actions({
     "flex h-[34px] items-center justify-center rounded-[9px] border border-field bg-surface px-2.5 text-xs font-bold group-hover:border-ink";
   return (
     <div className="flex flex-none gap-0.5">
-      {v.canSell &&
-        (sellOnPage ? (
-          <Link
-            href={`/painel/veiculos/${v.vehicleId}?vender=1`}
-            className={hit}
-          >
-            <span className={face}>Vendido</span>
-          </Link>
-        ) : (
-          <button
-            type="button"
-            className={hit}
-            onClick={() => c.setConfirm(true)}
-          >
-            <span className={face}>Vendido</span>
-          </button>
-        ))}
+      {v.canSell && (
+        <button
+          type="button"
+          className={hit}
+          onClick={() => c.setConfirm(true)}
+        >
+          <span className={face}>Vendido</span>
+        </button>
+      )}
       <Link
         href={`/painel/veiculos/${v.vehicleId}`}
         className={hit}
@@ -213,13 +197,10 @@ export function VehicleCard({
   v,
   cloudName,
   onChanged,
-  sellOnPage = false,
 }: {
   v: Card;
   cloudName: string;
   onChanged?: () => void;
-  /** Loja na Rede Caju: "Vendido" abre a Confirmar venda em [6e] (009). */
-  sellOnPage?: boolean;
 }) {
   const c = useVehicle(v, onChanged);
   return (
@@ -257,7 +238,7 @@ export function VehicleCard({
         ) : (
           <ShareSwitch v={v} c={c} title="Divulgar na CajuGo" />
         )}
-        <Actions v={v} c={c} sellOnPage={sellOnPage} />
+        <Actions v={v} c={c} />
       </div>
       <SoldSheet v={v} c={c} />
     </li>
@@ -269,12 +250,10 @@ export function VehicleRow({
   v,
   cloudName,
   onChanged,
-  sellOnPage = false,
 }: {
   v: Card;
   cloudName: string;
   onChanged?: () => void;
-  sellOnPage?: boolean;
 }) {
   const c = useVehicle(v, onChanged);
   return (
@@ -314,7 +293,7 @@ export function VehicleRow({
       </td>
       <td className="py-3 pr-4 pl-3">
         <div className="flex justify-end">
-          <Actions v={v} c={c} sellOnPage={sellOnPage} />
+          <Actions v={v} c={c} />
         </div>
         <SoldSheet v={v} c={c} />
       </td>

@@ -85,17 +85,10 @@ export async function proxy(request: NextRequest) {
       redirect.cookies.set(cookie);
     return redirect;
   }
-  // Rede Caju mudou de endereço: /rede → /rede-caju (pedido do dono, 2026-11-25).
-  if (path === "/rede" || path.startsWith("/rede/")) {
-    const url = request.nextUrl.clone();
-    url.pathname = `/rede-caju${path.slice("/rede".length)}`;
-    return NextResponse.redirect(url, 308);
-  }
-  // Rede Caju encerrada (024, END-FR-001): ninguém novo entra.
+  // Rede Caju encerrada (024, END-FR-001, D4): todos os endereços dela levam ao início.
   if (
     path === "/conheca/rede-caju" ||
-    path === "/rede-caju/cadastro" ||
-    path.startsWith("/rede-caju/cadastro/")
+    ["/rede", "/rede-caju"].some((p) => path === p || path.startsWith(`${p}/`))
   ) {
     const url = request.nextUrl.clone();
     url.pathname = "/";

@@ -44,3 +44,30 @@ for (const width of [390, 1280]) {
     });
   });
 }
+
+/** Foto ampliada (pedido do dono, 2026-12-04): clicar abre, X fecha, setas passam. */
+for (const width of [390, 1280]) {
+  test(`[SHW-FR-008] foto do veículo amplia ao clicar e fecha no X em ${width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`/v/${S.fullId}`);
+
+    await page.getByRole("button", { name: "Ampliar foto 1" }).click();
+    const box = page.getByTestId("lightbox");
+    await expect(box).toBeVisible();
+    await expect(box).toContainText("1/3");
+    expect(await audit(page), "foto ampliada").toEqual(CLEAN);
+
+    await box.getByRole("button", { name: "Próxima foto" }).click();
+    await expect(box).toContainText("2/3");
+    await box.getByRole("button", { name: "Fechar foto ampliada" }).click();
+    await expect(box).toBeHidden();
+
+    // Esc também fecha.
+    await page.getByRole("button", { name: "Ampliar foto 1" }).click();
+    await expect(box).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(box).toBeHidden();
+  });
+}

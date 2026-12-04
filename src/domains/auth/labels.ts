@@ -4,7 +4,8 @@ import type { Role } from "@/platform/http/session";
 export const PANEL_LABEL: Record<Role, string> = {
   store_owner: "Minha loja",
   store_staff: "Loja",
-  seller: "Rede Caju",
+  // Rede Caju encerrada (024): o ex-vendedor segue indicando pelo Caju Indica.
+  seller: "Caju Indica",
   referrer: "Caju Indica",
   admin: "Admin",
   support: "Suporte",
@@ -15,7 +16,7 @@ export const PANEL_LABEL: Record<Role, string> = {
 export const PANEL_HREF: Record<Role, string> = {
   store_owner: "/painel",
   store_staff: "/painel",
-  seller: "/rede-caju",
+  seller: "/indica",
   referrer: "/indica",
   admin: "/admin",
   support: "/admin",

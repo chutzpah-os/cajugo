@@ -8,7 +8,6 @@ import { leadsThisMonth } from "@/domains/leads/service";
 import { Onboarding } from "@/domains/stores/components/onboarding";
 import { onboardingStatus, storeIdentity } from "@/domains/stores/service";
 import { VehicleList } from "@/domains/vehicles/components/vehicle-list";
-import { storeAcceptsSellers } from "@/domains/sellers/service";
 import { hasPublishedVehicle, listVehicles } from "@/domains/vehicles/service";
 import { brl } from "@/platform/br/money";
 import { cloudName } from "@/platform/cloudinary/cloudinary";
@@ -68,11 +67,9 @@ async function Content({ searchParams }: PageProps<"/painel/veiculos">) {
   const q = typeof sp.q === "string" ? sp.q : "";
   const db = getDb();
   const now = new Date();
-  const [list, network, onboarding, fullCard, account, contacts, store] =
+  const [list, onboarding, fullCard, account, contacts, store] =
     await Promise.all([
       listVehicles({ db }, session, { status, q }),
-      // Rede Caju (009): "Vendido" leva à Confirmar venda em [6e].
-      storeAcceptsSellers(db, session),
       onboardingStatus(db, session, {
         firstVehicle: session.storeId
           ? await hasPublishedVehicle(db, session.storeId)
@@ -238,7 +235,6 @@ async function Content({ searchParams }: PageProps<"/painel/veiculos">) {
             status={status}
             q={q}
             cloudName={cloud}
-            sellOnPage={network}
           />
         ) : q || status !== "all" ? (
           <p className="rounded-card border border-line bg-surface p-4 text-sm text-text-2">
