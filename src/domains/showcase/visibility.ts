@@ -1,4 +1,5 @@
-import { and, eq, inArray, isNotNull, type SQL } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, not, type SQL } from "drizzle-orm";
+import { hasOverdueCommission } from "@/domains/commission/charges";
 import { LIVE_STATUSES } from "@/domains/stores/service";
 import { stores, vehicles } from "@/platform/db/schema";
 import type { DiscoveryKey } from "./discovery-urls";
@@ -22,6 +23,8 @@ export function publicVisible(scope: Scope): SQL {
     // EXC-SEC-002, EXC-FR-013).
     isNotNull(stores.contractAcceptedAt),
     isNotNull(vehicles.approvedAt),
+    // Comissão vencida há mais de 15 dias tira os veículos até o pagamento (022, COM-FR-006).
+    not(hasOverdueCommission),
     scopeWhere(scope),
   )!;
 }

@@ -21,6 +21,8 @@ import { creditView } from "@/domains/billing/service";
 import { Disclosure } from "@/ui/disclosure";
 import { getDb } from "@/platform/db/client";
 import { contractStatus } from "@/domains/listing/service";
+import { storeCommissions } from "@/domains/commission/charges";
+import { StoreCommissions } from "@/domains/commission/components/commission-views";
 
 export const metadata: Metadata = {
   title: "Conta | CajuGo",
@@ -47,6 +49,7 @@ async function Content({
   const params = await searchParams;
   // Sem mensalidade (025): no lugar da assinatura, o contrato e a aprovação.
   const contract = await contractStatus({ db }, session);
+  const commissions = await storeCommissions({ db }, session);
   const referral = can(session, "store.referral")
     ? await Promise.all([
         referralPanel(db, session),
@@ -113,6 +116,7 @@ async function Content({
           )}
         </div>
         <div className="flex flex-col gap-5">
+          <StoreCommissions {...commissions} />
           {referral && (
             <section
               data-testid="referral-block"

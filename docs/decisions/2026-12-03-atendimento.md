@@ -2,3 +2,4 @@
 - O contato do interessado fica só com a equipe, para evitar golpe e venda por fora (a comissão da 022 depende disso).
 - Reaproveita o lead, a venda e o desfazer da Rede Caju; a comissão e a confirmação do anunciante ficam para a 022.
 - 022/025: a CajuGo ganha só a comissão de cada venda que a equipe fecha; o anunciante aceita a regra de cada veículo ao publicar, e a mensalidade sai (o código da cobrança fica para outros módulos).
+- 022: comissão paga por Pix na chave da CajuGo com baixa manual do admin (sem comprovante), mais simples que a fatura com comprovante; o fluxo de comprovante continua no código.
