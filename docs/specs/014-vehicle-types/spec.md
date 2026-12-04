@@ -2,7 +2,7 @@
 id: 014
 slug: vehicle-types
 title: Tipos de veículo e o que a loja vende
-status: planned
+status: in-progress
 owner: dono do produto
 created: 2026-11-24
 ---
@@ -18,6 +18,8 @@ Hoje a CajuGo só anuncia carros:
 Lojas de motos, caminhões, ônibus, utilitários e máquinas agrícolas não conseguem anunciar, e o comprador desses veículos não acha nada. Esta spec abre a plataforma para todos os tipos de veículo. O lojista diz o que vende, e cada veículo tem o seu tipo, com a ficha certa. A vitrine filtra por tipo, e cada tipo tem os seus endereços próprios para o Google.
 
 Sucesso: uma loja de motos se cadastra, publica uma moto com a ficha de moto, e o comprador a encontra filtrando "Moto" na vitrine e pela busca "motos usadas em Aracaju".
+
+**D-ANUNCIANTE (2026-12-04, recomendação adotada com o dono pedindo para não parar):** com o anúncio aberto a pessoa física (023/025), não há mais "O que você vende" na loja. O cadastro do veículo oferece todos os tipos; o catálogo mostra o filtro Tipo quando o anunciante tem veículos de mais de um tipo. TIP-FR-002, TIP-FR-003, TIP-FR-011 e TIP-SEC-002 foram ajustados abaixo.
 
 ## Atores
 - **Lojista**: diz o que vende e cadastra veículos de qualquer tipo.
@@ -47,8 +49,8 @@ Sucesso: uma loja de motos se cadastra, publica uma moto com a ficha de moto, e 
   - Motorhome e trailer;
   - Carretas e reboques (reboque, carreta, semirreboque; nome escolhido pelo dono em 2026-11-29, no lugar de "Implemento"; nada agrícola);
   - Máquinas pesadas (escavadeira, retroescavadeira, pá carregadeira, motoniveladora, rolo compactador, guindaste, empilhadeira e caminhão basculante), incluída a pedido do dono do produto em 2026-11-25 e ampliada em 2026-11-29.
-- **TIP-FR-002** Em Minha loja [3b], o lojista marca **o que a loja vende** (um ou mais tipos). Para as lojas que já existem, vale **Carro**.
-- **TIP-FR-003** No cadastro do veículo [2a], o **tipo** é o primeiro campo, com os tipos da loja, e já vem marcado quando a loja vende um só. Trocar o tipo de um rascunho limpa a marca, o modelo e a versão. O tipo não muda depois de publicado.
+- **TIP-FR-002** Todo veículo tem um tipo; os veículos que já existem ficam como **Carro** (D-ANUNCIANTE: não há mais "o que a loja vende").
+- **TIP-FR-003** No cadastro do veículo [2a], o **tipo** é o primeiro campo, com todos os tipos, e já vem marcado como Carro. Trocar o tipo de um rascunho limpa a marca, o modelo e a versão. O tipo não muda depois de publicado.
 - **TIP-FR-004** A **ficha técnica** [2a] mostra só os campos do tipo:
   - **carro e picape:** os de hoje;
   - **moto, scooter e quadriciclo:** cilindrada e partida, sem portas nem carroceria;
@@ -73,7 +75,7 @@ Sucesso: uma loja de motos se cadastra, publica uma moto com a ficha de moto, e 
 - **TIP-FR-008** A vitrine sem filtro mostra todos os tipos. O título passa a "Veículos novos e usados à venda" e, com um tipo só, vira o do tipo ("Motos novas e usadas à venda").
 - **TIP-FR-009** A busca por texto [1a] também acha pelo tipo ("moto", "caminhão", "escavadeira") e pelos campos novos (ex.: "160 cc").
 - ~~**TIP-FR-010**~~ Movido para a 014b (páginas de descoberta por tipo), no `/clarify` de 2026-11-24.
-- **TIP-FR-011** O catálogo da loja [1a modo Lojista] mostra o filtro Tipo só quando a loja vende mais de um tipo.
+- **TIP-FR-011** O catálogo do anunciante [1a modo Lojista] mostra o filtro Tipo só quando ele tem veículos publicados de mais de um tipo.
 - ~~**TIP-FR-012**~~ Movido para a 014b (alerta de busca por tipo), no `/clarify` de 2026-11-24.
 - ~~**TIP-FR-013**~~ Movido para a 014b (tipo nas filas do admin), no `/clarify` de 2026-11-24.
 - ~~**TIP-FR-014**~~ Movido para a 014b (landing e cadastro da loja com o tipo), no `/clarify` de 2026-11-24.
@@ -117,7 +119,7 @@ Sucesso: uma loja de motos se cadastra, publica uma moto com a ficha de moto, e 
 
 ## Requisitos de segurança e privacidade
 - **TIP-SEC-001** A loja B não muda o que a loja A vende nem o tipo dos veículos da loja A.
-- **TIP-SEC-002** Só o lojista muda o que a loja vende; o usuário da loja não.
+- **TIP-SEC-002** Substituído por D-ANUNCIANTE: não há mais "o que a loja vende" para proteger.
 - **TIP-SEC-003** O cadastro recusa um tipo que a loja não vende e um campo que não é do tipo, mesmo enviado por fora da tela.
 
 ## Critérios de aceite
@@ -127,15 +129,14 @@ Sucesso: uma loja de motos se cadastra, publica uma moto com a ficha de moto, e 
 - **Então** vê os 11 tipos, com o nome em português
 
 ### TIP-FR-002
-- **Dado** a Loja A que já existia antes desta mudança
-- **Quando** o lojista abre Minha loja
-- **Então** vê "O que você vende" com Carro marcado
-- **E** ao marcar Moto e salvar, a loja passa a vender Carro e Moto
+- **Dado** um veículo cadastrado antes desta mudança
+- **Quando** a migration roda
+- **Então** ele fica com o tipo Carro
 
 ### TIP-FR-003
-- **Dado** a Loja A, que vende Carro e Moto
-- **Quando** o lojista abre Novo veículo
-- **Então** o primeiro campo é Tipo, com Carro e Moto
+- **Dado** um anunciante
+- **Quando** abre Novo veículo
+- **Então** o primeiro campo é Tipo, com todos os tipos e Carro marcado
 - **E** ao trocar de Carro para Moto no rascunho, a marca e o modelo são limpos
 
 ### TIP-FR-004
@@ -174,7 +175,7 @@ Sucesso: uma loja de motos se cadastra, publica uma moto com a ficha de moto, e 
 ### TIP-FR-010
 - Ver 014b.
 ### TIP-FR-011
-- **Dado** a Loja A, que vende só Moto, e a Loja B, que vende Carro e Caminhão
+- **Dado** a Loja A, com só motos publicadas, e a Loja B, com carros e caminhões
 - **Quando** o visitante abre o catálogo de cada uma
 - **Então** a Loja A não mostra o filtro Tipo, e a Loja B mostra
 
@@ -211,9 +212,7 @@ Sucesso: uma loja de motos se cadastra, publica uma moto com a ficha de moto, e 
 - **Então** recebe "não encontrado" e nada muda
 
 ### TIP-SEC-002
-- **Dado** o usuário da loja A logado
-- **Quando** tenta mudar o que a loja vende
-- **Então** vê "Sem permissão" e nada muda
+- Substituído por D-ANUNCIANTE.
 
 ### TIP-SEC-003
 - **Dado** a Loja A, que vende só Carro

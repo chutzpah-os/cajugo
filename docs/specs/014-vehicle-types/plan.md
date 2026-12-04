@@ -5,6 +5,8 @@ status: draft
 
 # Plano · 014 Tipos de veículo e o que a loja vende
 
+> **2026-12-04 (D-ANUNCIANTE):** sem `stores.vehicle_types` nem "O que você vende"; o formulário oferece todos os tipos e o filtro Tipo do catálogo olha os veículos publicados. Enum com os slugs do código (`bicicleta-eletrica`, `carretas`).
+
 ## Resumo técnico
 O tipo vira dado: enum `vehicle_type` em `vehicles.type` (padrão `carro`) e `stores.vehicle_types` (padrão `{carro}`). A ficha de cada tipo ganha colunas próprias, todas anuláveis, validadas por um schema por tipo no domínio `vehicles`. A FIPE passa a ter três tabelas de origem (carros, motos, caminhões) na mesma cópia sob demanda (ADR 0012), com o tipo da FIPE no id. Os tipos sem FIPE usam a lista da CajuGo no código. A vitrine troca o `sql\`false\`` provisório (só carro) pelo filtro real e ganha os filtros de cada tipo. Parte da 014 já está no ar (faixa de tipos, páginas `/motos` etc., Buscar · Vender, título); este plano cobre o que falta.
 
@@ -74,14 +76,13 @@ Colunas em vez de `jsonb`: os filtros (cilindrada, horas, tração) viram `where
 ## Modelo de dados
 ```sql
 CREATE TYPE vehicle_type AS ENUM ('carro','suv','moto','scooter','picape','minivan','van','onibus',
-  'caminhao','quadriciclo','triciclo','bicicleta_eletrica','maquinas','motorhome','implemento');
+  'caminhao','quadriciclo','triciclo','bicicleta-eletrica','maquinas','motorhome','carretas');
 ALTER TABLE vehicles ADD COLUMN type vehicle_type NOT NULL DEFAULT 'carro',
   ADD COLUMN displacement_cc smallint, ADD COLUMN starter text, ADD COLUMN axles smallint,
   ADD COLUMN traction text, ADD COLUMN load_capacity_kg integer, ADD COLUMN passengers smallint,
   ADD COLUMN hours_used integer, ADD COLUMN power_hp smallint, ADD COLUMN machine_category text,
   ADD COLUMN seats smallint, ADD COLUMN beds smallint, ADD COLUMN body_make text,
   ADD COLUMN range_km smallint, ADD COLUMN motor_w smallint, ADD COLUMN wheel_size smallint;
-ALTER TABLE stores ADD COLUMN vehicle_types vehicle_type[] NOT NULL DEFAULT '{carro}';
 CREATE INDEX vehicles_status_type_rank ON vehicles (status, type, rank_score DESC, id);
 ```
 Só aditiva: todo veículo e toda loja existentes viram Carro, como diz TIP-FR-002.

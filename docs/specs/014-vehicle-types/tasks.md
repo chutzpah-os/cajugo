@@ -7,12 +7,12 @@ spec: 014
 Já no ar antes deste plano: faixa de tipos, páginas `/motos` etc., Buscar · Vender, título por tipo (TIP-FR-007 em parte, TIP-FR-008, TIP-FR-020, TIP-FR-021 em parte).
 
 ## Fundação
-- [ ] **T001** Migration `0030`: enum `vehicle_type`, `vehicles.type` e colunas da ficha, `stores.vehicle_types`, índice `vehicles_status_type_rank`; teste de migration (lojas e veículos existentes viram Carro). · _TIP-FR-001, TIP-FR-002_
+- [x] **T001** Migration `0034`: enum `vehicle_type`, `vehicles.type` e colunas da ficha, índice `vehicles_status_type_rank`; teste de migration (lojas e veículos existentes viram Carro). · _TIP-FR-001, TIP-FR-002_
 - [ ] **T002** `type-specs.ts`: campos, campo principal, fonte da marca, uso de horas e filtros por tipo; testes unitários. · _TIP-FR-004, TIP-FR-005, TIP-FR-015_
 - [ ] **T003** `catalog-brands.ts`: marcas e modelos sem FIPE e `POPULAR_BRANDS` por tipo, na ordem dos anexos; testes. · _TIP-FR-005, TIP-FR-019_
 
 ## Loja
-- [ ] **T004** "O que você vende" em Minha loja [3b]: `updateStoreTypes` (`store.edit`, mínimo 1), caixas na tela; loja B e usuário da loja recusados. · _TIP-FR-002, TIP-SEC-001, TIP-SEC-002_
+- [x] **T004** ~~(removida por D-ANUNCIANTE, 2026-12-04)~~ "O que você vende" em Minha loja [3b]: `updateStoreTypes` (`store.edit`, mínimo 1), caixas na tela; loja B e usuário da loja recusados. · _TIP-FR-002, TIP-SEC-001, TIP-SEC-002_
 
 ## Cadastro do veículo
 - [ ] **T005** `saveDraft` com `type` (só os da loja; troca no rascunho limpa marca, modelo, versão e ficha; publicado não troca) e schema estrito por tipo. · _TIP-FR-003, TIP-SEC-003_

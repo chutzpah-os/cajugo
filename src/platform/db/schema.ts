@@ -536,6 +536,28 @@ export const reportReason = pgEnum("report_reason", [
   "other",
 ]);
 
+/**
+ * Tipo do veículo (014, TIP-FR-001): os slugs de `domains/showcase/vehicle-types.ts`.
+ * Os veículos de antes da 014 ficam como carro (TIP-FR-002).
+ */
+export const vehicleType = pgEnum("vehicle_type", [
+  "carro",
+  "suv",
+  "moto",
+  "scooter",
+  "picape",
+  "minivan",
+  "van",
+  "onibus",
+  "caminhao",
+  "quadriciclo",
+  "triciclo",
+  "bicicleta-eletrica",
+  "maquinas",
+  "motorhome",
+  "carretas",
+]);
+
 /** Veículo (spec 005). Placa e chassi nunca vão para página pública (VEH-SEC-002). */
 export const vehicles = pgTable(
   "vehicles",
@@ -545,6 +567,7 @@ export const vehicles = pgTable(
       .notNull()
       .references(() => stores.id),
     status: vehicleStatus("status").notNull().default("draft"),
+    type: vehicleType("type").notNull().default("carro"),
     /** Ids e nomes da tabela FIPE (os nomes ficam mesmo se a FIPE mudar). */
     fipeBrandId: text("fipe_brand_id"),
     fipeModelId: text("fipe_model_id"),
@@ -558,6 +581,25 @@ export const vehicles = pgTable(
     transmission: text("transmission"),
     fuel: text("fuel"),
     body: text("body"),
+    /**
+     * Ficha de cada tipo (014, TIP-FR-004): todas anuláveis, validadas por tipo em
+     * `domains/vehicles/type-specs.ts`. Colunas em vez de jsonb para filtrar com índice.
+     */
+    displacementCc: smallint("displacement_cc"),
+    starter: text("starter"),
+    axles: smallint("axles"),
+    traction: text("traction"),
+    loadCapacityKg: integer("load_capacity_kg"),
+    passengers: smallint("passengers"),
+    hoursUsed: integer("hours_used"),
+    powerHp: smallint("power_hp"),
+    machineCategory: text("machine_category"),
+    seats: smallint("seats"),
+    beds: smallint("beds"),
+    bodyMake: text("body_make"),
+    rangeKm: smallint("range_km"),
+    motorW: smallint("motor_w"),
+    wheelSize: smallint("wheel_size"),
     color: text("color"),
     doors: smallint("doors"),
     engine: text("engine"),
@@ -650,6 +692,13 @@ export const vehicles = pgTable(
     index("vehicles_make_model_slug").on(t.makeSlug, t.modelSlug),
     index("vehicles_search").using("gin", t.search),
     index("vehicles_status_rank").on(t.status, t.rankScore.desc(), t.id),
+    // Vitrine por tipo (014, TIP-FR-007).
+    index("vehicles_status_type_rank").on(
+      t.status,
+      t.type,
+      t.rankScore.desc(),
+      t.id,
+    ),
     index("vehicles_status_origin_damage").on(t.status, t.origin, t.damage),
     index("vehicles_status_price").on(t.status, t.priceCents, t.id),
     index("vehicles_status_published").on(t.status, t.publishedAt.desc(), t.id),

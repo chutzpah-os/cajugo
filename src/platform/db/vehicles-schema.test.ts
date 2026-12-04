@@ -39,6 +39,26 @@ describe("veículos no banco", () => {
     });
   });
 
+  it("[TIP-FR-001] [TIP-FR-002] veículo sem tipo vira Carro; o tipo aceita só os da lista e a ficha nasce vazia", async () => {
+    const [v] = await t.db.insert(vehicles).values({ storeId }).returning();
+    const [moto] = await t.db
+      .insert(vehicles)
+      .values({ storeId, type: "moto", displacementCc: 160 })
+      .returning();
+
+    expect(v).toMatchObject({
+      type: "carro",
+      displacementCc: null,
+      hoursUsed: null,
+    });
+    expect(moto).toMatchObject({ type: "moto", displacementCc: 160 });
+    await expect(
+      t.db.execute(
+        sql`insert into vehicles (store_id, type) values (${storeId}, 'trator')`,
+      ),
+    ).rejects.toThrow();
+  });
+
   it("[PRO-FR-007] veículo de antes da 019 fica com a procedência não informada (nula)", async () => {
     const [v] = await t.db.insert(vehicles).values({ storeId }).returning();
 
