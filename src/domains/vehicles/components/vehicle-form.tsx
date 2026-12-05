@@ -30,6 +30,20 @@ import {
 } from "../lists";
 import { priceVsFipe } from "../price";
 import type { VehicleFormView } from "../service";
+import { BUS_BODIES, catalogBrands, catalogModels } from "../catalog-brands";
+import {
+  FIELD_LABELS,
+  hasFipe,
+  MACHINE_CATEGORIES,
+  STARTERS,
+  TRACTIONS,
+  TYPE_SPECS,
+  type SpecField,
+} from "../type-specs";
+import {
+  VEHICLE_TYPES,
+  type VehicleTypeSlug,
+} from "@/domains/showcase/vehicle-types";
 
 /**
  * Marcas mais procuradas no Brasil, na ordem do dono do produto (2026-11-24), no topo
@@ -99,6 +113,83 @@ const entries = (t: Record<string, string>): Option[] => Object.entries(t);
 
 type Family = { family: string; versions: { id: string; name: string }[] };
 
+const OTHER = "__outro";
+const TYPE_OPTIONS: Option[] = VEHICLE_TYPES.map((t) => [t.slug, t.label]);
+const ALL_SPEC_FIELDS = Object.keys(FIELD_LABELS) as SpecField[];
+/** Saem na troca de tipo (TIP-FR-003); o servidor limpa o mesmo. */
+const IDENTIFICATION = [
+  "make",
+  "model",
+  "fipeBrandId",
+  "fipeModelId",
+  "fipeYearId",
+] as const;
+
+/**
+ * Escolha da lista CajuGo com "Outra" escrita (TIP-FR-005, TIP-FR-019); lista vazia
+ * vira só o campo escrito.
+ */
+function ListOrOther({
+  id,
+  label,
+  list,
+  value,
+  onChange,
+  error,
+  disabled,
+}: {
+  id: string;
+  label: string;
+  list: readonly string[];
+  value: string;
+  onChange: (value: string | null) => void;
+  error?: string;
+  disabled?: boolean;
+}) {
+  const [other, setOther] = useState(!!value && !list.includes(value));
+  if (!list.length)
+    return (
+      <TextField
+        id={id}
+        label={label}
+        maxLength={40}
+        value={value}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value || null)}
+        error={error}
+      />
+    );
+  return (
+    <div className="flex flex-col gap-3">
+      <SelectField
+        id={`${id}-list`}
+        label={label}
+        placeholder="Escolha"
+        disabled={disabled}
+        options={[...list.map((x) => [x, x] as const), [OTHER, "Outra"]]}
+        value={other ? OTHER : value}
+        onChange={(e) => {
+          const next = e.target.value;
+          setOther(next === OTHER);
+          onChange(next && next !== OTHER ? next : null);
+        }}
+        error={other ? undefined : error}
+      />
+      {other && (
+        <TextField
+          id={id}
+          label={`Qual? (${label.toLowerCase()})`}
+          maxLength={40}
+          value={value}
+          disabled={disabled}
+          onChange={(e) => onChange(e.target.value || null)}
+          error={error}
+        />
+      )}
+    </div>
+  );
+}
+
 function Section({
   id,
   title,
@@ -165,6 +256,8 @@ export function VehicleForm({
   const [view, setView] = useState<VehicleFormView | null>(initial);
   const [values, setValues] = useState<Record<string, unknown>>(() => ({
     ...(initial ?? defaults ?? {}),
+    ...(initial?.spec ?? {}),
+    type: initial?.type ?? "carro",
     priceText: initial?.priceCents ? centsToReais(initial.priceCents) : "",
   }));
   const pending = useRef<Record<string, unknown>>({});
@@ -278,18 +371,80 @@ export function VehicleForm({
 
   const brandId = values.fipeBrandId as string | null | undefined;
   const modelId = values.fipeModelId as string | null | undefined;
+  const type = values.type as VehicleTypeSlug;
+  const spec = TYPE_SPECS[type];
+  const fipe = hasFipe(type);
+  const carLike = spec.brandSource === "fipe:cars";
+  const has = (f: SpecField) => spec.fields.includes(f);
 
   useEffect(() => {
     let alive = true;
-    loadFipe<{ id: string; name: string }[]>({ list: "brands" }).then((r) => {
-      if (!alive) return;
-      setFipeError(r.error);
-      if (r.items) setBrandList(r.items.map((x) => [x.id, x.name]));
-    });
+    if (!hasFipe(type)) return;
+    loadFipe<{ id: string; name: string }[]>({ list: "brands", type }).then(
+      (r) => {
+        if (!alive) return;
+        setFipeError(r.error);
+        if (r.items) setBrandList(r.items.map((x) => [x.id, x.name]));
+      },
+    );
     return () => {
       alive = false;
     };
-  }, []);
+  }, [type]);
+
+  /**
+   * Troca de tipo no rascunho (TIP-FR-003): limpa a identificação e a ficha que não é
+   * do tipo novo, aqui e no servidor; o que estava na fila desses campos sai.
+   */
+  const changeType = (next: VehicleTypeSlug) => {
+    const keep = new Set<string>(TYPE_SPECS[next].fields);
+    const cleared = Object.fromEntries(
+      [...IDENTIFICATION, ...ALL_SPEC_FIELDS.filter((f) => !keep.has(f))].map(
+        (k) => [k, null],
+      ),
+    );
+    pending.current = Object.fromEntries(
+      Object.entries(pending.current).filter(([k]) => !(k in cleared)),
+    );
+    setFamily("");
+    setFamilies([]);
+    setYearList([]);
+    setBrandList([]);
+    change({ type: next, ...cleared }, { type: next });
+  };
+
+  const numberValue = (f: string) =>
+    values[f] === undefined || values[f] === null ? "" : String(values[f]);
+
+  /** Campo numérico da ficha, com a unidade (TIP-FR-004). */
+  const numberField = (f: SpecField) => (
+    <TextField
+      key={f}
+      id={f}
+      label={FIELD_LABELS[f].label}
+      inputMode="numeric"
+      suffix={FIELD_LABELS[f].unit}
+      value={numberValue(f)}
+      onChange={(e) => {
+        const digits = e.target.value.replace(/\D/g, "").slice(0, 7);
+        change({ [f]: digits ? Number(digits) : null });
+      }}
+      error={errors[f]}
+    />
+  );
+
+  const choiceField = (f: SpecField, options: Option[]) => (
+    <SelectField
+      key={f}
+      id={f}
+      label={FIELD_LABELS[f].label}
+      placeholder="Escolha"
+      options={options}
+      value={str(f)}
+      onChange={(e) => change({ [f]: e.target.value || null })}
+      error={errors[f]}
+    />
+  );
 
   useEffect(() => {
     let alive = true;
@@ -378,7 +533,21 @@ export function VehicleForm({
         {top}
 
         <Section id="identificacao" title="Identificação">
-          {fipeError && (
+          <SelectField
+            id="type"
+            label="Tipo"
+            options={TYPE_OPTIONS}
+            value={type}
+            disabled={!!view && view.status !== "draft"}
+            help={
+              view && view.status !== "draft"
+                ? "O tipo não muda depois de publicado."
+                : undefined
+            }
+            onChange={(e) => changeType(e.target.value as VehicleTypeSlug)}
+            error={errors.type}
+          />
+          {fipe && fipeError && (
             <p role="alert" className="text-sm text-warn">
               {fipeError}
             </p>
@@ -394,188 +563,261 @@ export function VehicleForm({
             onChange={(e) => change({ plate: e.target.value.toUpperCase() })}
             error={errors.plate}
           />
-          <div className="grid grid-cols-2 gap-3">
-            <SelectField
-              id="fipeBrandId"
-              label="Marca"
-              placeholder="Escolha a marca"
-              groups={
-                popularBrands(brandList).length
-                  ? [
-                      {
-                        label: "Mais procuradas",
-                        options: popularBrands(brandList),
-                      },
-                      { label: "Todas as marcas", options: brandList },
-                    ]
-                  : undefined
-              }
-              options={popularBrands(brandList).length ? [] : brandList}
-              value={str("fipeBrandId")}
-              onChange={(e) => {
-                setFamily("");
-                setFamilies([]);
-                setYearList([]);
-                identify({
-                  fipeBrandId: e.target.value || null,
-                  fipeModelId: null,
-                  fipeYearId: null,
-                });
-              }}
-              error={errors.fipeBrandId}
-            />
-            <SelectField
-              id="model"
-              label="Modelo"
-              placeholder="Escolha o modelo"
-              disabled={!brandId || !families.length}
-              options={families.map((f) => [f.family, f.family] as const)}
-              value={family}
-              onChange={(e) => {
-                setFamily(e.target.value);
-                setYearList([]);
-                identify({
-                  fipeBrandId: brandId ?? null,
-                  fipeModelId: null,
-                  fipeYearId: null,
-                });
-              }}
-            />
-          </div>
-          <SelectField
-            id="fipeModelId"
-            label="Versão"
-            placeholder="Escolha a versão"
-            disabled={!family}
-            options={versions.map((v) => [v.id, v.name] as const)}
-            value={str("fipeModelId")}
-            onChange={(e) => {
-              setYearList([]);
-              identify({
-                fipeBrandId: brandId ?? null,
-                fipeModelId: e.target.value || null,
-                fipeYearId: null,
-              });
-            }}
-            error={errors.fipeModelId}
-          />
-          <div className="grid grid-cols-2 gap-3">
-            <div className="order-2">
-              <SelectField
-                id="fipeYearId"
-                label="Ano modelo"
-                placeholder="Ano"
-                disabled={!modelId || !yearList.length}
-                options={yearList}
-                value={str("fipeYearId")}
-                onChange={(e) => {
-                  const fipeYearId = e.target.value || null;
-                  const year = yearOf(fipeYearId);
-                  const made = values.yearManufacture as
-                    number | null | undefined;
-                  // Fabricação fora da janela do novo ano modelo vira o próprio ano.
-                  if (year && made && (made > year || made < year - 1))
-                    change(
-                      { yearManufacture: year },
-                      { yearManufacture: year },
-                    );
-                  identify({
-                    fipeBrandId: brandId ?? null,
-                    fipeModelId: modelId ?? null,
-                    fipeYearId,
-                  });
-                }}
-                error={errors.fipeYearId}
-              />
-            </div>
-            <div className="order-1">
-              <SelectField
+          {!fipe && (
+            <>
+              <div className="grid grid-cols-2 gap-3">
+                <ListOrOther
+                  key={`make-${type}`}
+                  id="make"
+                  label="Marca"
+                  list={catalogBrands(type)}
+                  value={str("make")}
+                  onChange={(make) =>
+                    change({ make, model: null }, { make, model: null })
+                  }
+                  error={errors.make}
+                />
+                <ListOrOther
+                  key={`model-${type}-${str("make")}`}
+                  id="model"
+                  label="Modelo"
+                  list={catalogModels(type, str("make"))}
+                  value={str("model")}
+                  onChange={(model) => change({ model })}
+                  error={errors.model}
+                />
+              </div>
+              <TextField
                 id="yearManufacture"
-                label="Ano fabricação"
-                placeholder="Ano"
-                disabled={!yearModel}
-                options={manufactureOptions}
-                value={
-                  values.yearManufacture ? String(values.yearManufacture) : ""
-                }
-                onChange={(e) =>
-                  change({
-                    yearManufacture: e.target.value
-                      ? Number(e.target.value)
-                      : undefined,
-                  })
-                }
+                label="Ano de fabricação"
+                inputMode="numeric"
+                maxLength={4}
+                value={numberValue("yearManufacture")}
+                onChange={(e) => {
+                  const digits = e.target.value.replace(/\D/g, "").slice(0, 4);
+                  setValues((v) => ({
+                    ...v,
+                    yearManufacture: digits ? Number(digits) : null,
+                  }));
+                  if (!digits || digits.length === 4)
+                    change({ yearManufacture: digits ? Number(digits) : null });
+                }}
                 error={errors.yearManufacture}
               />
-            </div>
-          </div>
+            </>
+          )}
+          {fipe && (
+            <>
+              <div className="grid grid-cols-2 gap-3">
+                <SelectField
+                  id="fipeBrandId"
+                  label={type === "onibus" ? "Marca do chassi" : "Marca"}
+                  placeholder="Escolha a marca"
+                  groups={
+                    carLike && popularBrands(brandList).length
+                      ? [
+                          {
+                            label: "Mais procuradas",
+                            options: popularBrands(brandList),
+                          },
+                          { label: "Todas as marcas", options: brandList },
+                        ]
+                      : undefined
+                  }
+                  options={
+                    carLike && popularBrands(brandList).length ? [] : brandList
+                  }
+                  value={str("fipeBrandId")}
+                  onChange={(e) => {
+                    setFamily("");
+                    setFamilies([]);
+                    setYearList([]);
+                    identify({
+                      fipeBrandId: e.target.value || null,
+                      fipeModelId: null,
+                      fipeYearId: null,
+                    });
+                  }}
+                  error={errors.fipeBrandId}
+                />
+                <SelectField
+                  id="model"
+                  label="Modelo"
+                  placeholder="Escolha o modelo"
+                  disabled={!brandId || !families.length}
+                  options={families.map((f) => [f.family, f.family] as const)}
+                  value={family}
+                  onChange={(e) => {
+                    setFamily(e.target.value);
+                    setYearList([]);
+                    identify({
+                      fipeBrandId: brandId ?? null,
+                      fipeModelId: null,
+                      fipeYearId: null,
+                    });
+                  }}
+                />
+              </div>
+              <SelectField
+                id="fipeModelId"
+                label="Versão"
+                placeholder="Escolha a versão"
+                disabled={!family}
+                options={versions.map((v) => [v.id, v.name] as const)}
+                value={str("fipeModelId")}
+                onChange={(e) => {
+                  setYearList([]);
+                  identify({
+                    fipeBrandId: brandId ?? null,
+                    fipeModelId: e.target.value || null,
+                    fipeYearId: null,
+                  });
+                }}
+                error={errors.fipeModelId}
+              />
+              <div className="grid grid-cols-2 gap-3">
+                <div className="order-2">
+                  <SelectField
+                    id="fipeYearId"
+                    label="Ano modelo"
+                    placeholder="Ano"
+                    disabled={!modelId || !yearList.length}
+                    options={yearList}
+                    value={str("fipeYearId")}
+                    onChange={(e) => {
+                      const fipeYearId = e.target.value || null;
+                      const year = yearOf(fipeYearId);
+                      const made = values.yearManufacture as
+                        number | null | undefined;
+                      // Fabricação fora da janela do novo ano modelo vira o próprio ano.
+                      if (year && made && (made > year || made < year - 1))
+                        change(
+                          { yearManufacture: year },
+                          { yearManufacture: year },
+                        );
+                      identify({
+                        fipeBrandId: brandId ?? null,
+                        fipeModelId: modelId ?? null,
+                        fipeYearId,
+                      });
+                    }}
+                    error={errors.fipeYearId}
+                  />
+                </div>
+                <div className="order-1">
+                  <SelectField
+                    id="yearManufacture"
+                    label="Ano fabricação"
+                    placeholder="Ano"
+                    disabled={!yearModel}
+                    options={manufactureOptions}
+                    value={
+                      values.yearManufacture
+                        ? String(values.yearManufacture)
+                        : ""
+                    }
+                    onChange={(e) =>
+                      change({
+                        yearManufacture: e.target.value
+                          ? Number(e.target.value)
+                          : undefined,
+                      })
+                    }
+                    error={errors.yearManufacture}
+                  />
+                </div>
+              </div>
+            </>
+          )}
         </Section>
 
         <Section id="ficha" title="Ficha técnica">
-          <TextField
-            id="mileageKm"
-            label="Quilometragem"
-            inputMode="numeric"
-            suffix="km"
-            value={
-              values.mileageKm === undefined || values.mileageKm === null
-                ? ""
-                : String(values.mileageKm)
-            }
-            onChange={(e) => {
-              const digits = e.target.value.replace(/\D/g, "");
-              change(
-                { mileageKm: digits ? Number(digits) : null },
-                { mileageKm: digits ? Number(digits) : null },
-              );
-            }}
-            error={errors.mileageKm}
-          />
+          {has("mileageKm") && (
+            <TextField
+              id="mileageKm"
+              label="Quilometragem"
+              inputMode="numeric"
+              suffix="km"
+              value={numberValue("mileageKm")}
+              onChange={(e) => {
+                const digits = e.target.value.replace(/\D/g, "");
+                change({ mileageKm: digits ? Number(digits) : null });
+              }}
+              error={errors.mileageKm}
+            />
+          )}
+          {has("hoursUsed") && numberField("hoursUsed")}
           <div className="grid grid-cols-2 gap-3">
-            <SelectField
-              id="transmission"
-              label="Câmbio"
-              placeholder="Escolha"
-              options={entries(TRANSMISSIONS)}
-              value={str("transmission")}
-              onChange={(e) =>
-                e.target.value && change({ transmission: e.target.value })
-              }
-              error={errors.transmission}
-            />
-            <SelectField
-              id="fuel"
-              label="Combustível"
-              placeholder="Escolha"
-              options={entries(FUELS)}
-              value={str("fuel")}
-              onChange={(e) =>
-                e.target.value && change({ fuel: e.target.value })
-              }
-              error={errors.fuel}
-            />
-            <SelectField
-              id="body"
-              label="Carroceria"
-              placeholder="Escolha"
-              options={entries(BODIES)}
-              value={str("body")}
-              onChange={(e) =>
-                e.target.value && change({ body: e.target.value })
-              }
-              error={errors.body}
-            />
-            <SelectField
-              id="doors"
-              label="Portas"
-              placeholder="Escolha"
-              options={DOORS.map((d) => [String(d), String(d)] as const)}
-              value={values.doors ? String(values.doors) : ""}
-              onChange={(e) =>
-                e.target.value && change({ doors: Number(e.target.value) })
-              }
-              error={errors.doors}
-            />
+            {has("transmission") && (
+              <SelectField
+                id="transmission"
+                label="Câmbio"
+                placeholder="Escolha"
+                options={entries(TRANSMISSIONS)}
+                value={str("transmission")}
+                onChange={(e) =>
+                  e.target.value && change({ transmission: e.target.value })
+                }
+                error={errors.transmission}
+              />
+            )}
+            {has("fuel") && (
+              <SelectField
+                id="fuel"
+                label="Combustível"
+                placeholder="Escolha"
+                options={entries(FUELS)}
+                value={str("fuel")}
+                onChange={(e) =>
+                  e.target.value && change({ fuel: e.target.value })
+                }
+                error={errors.fuel}
+              />
+            )}
+            {has("body") && (
+              <SelectField
+                id="body"
+                label="Carroceria"
+                placeholder="Escolha"
+                options={entries(BODIES)}
+                value={str("body")}
+                onChange={(e) =>
+                  e.target.value && change({ body: e.target.value })
+                }
+                error={errors.body}
+              />
+            )}
+            {carLike && (
+              <SelectField
+                id="doors"
+                label="Portas"
+                placeholder="Escolha"
+                options={DOORS.map((d) => [String(d), String(d)] as const)}
+                value={values.doors ? String(values.doors) : ""}
+                onChange={(e) =>
+                  e.target.value && change({ doors: Number(e.target.value) })
+                }
+                error={errors.doors}
+              />
+            )}
+            {has("displacementCc") && numberField("displacementCc")}
+            {has("starter") && choiceField("starter", entries(STARTERS))}
+            {has("axles") && numberField("axles")}
+            {has("traction") &&
+              choiceField(
+                "traction",
+                TRACTIONS.map((t) => [t, t] as const),
+              )}
+            {has("loadCapacityKg") && numberField("loadCapacityKg")}
+            {has("passengers") && numberField("passengers")}
+            {has("powerHp") && numberField("powerHp")}
+            {has("machineCategory") &&
+              choiceField("machineCategory", entries(MACHINE_CATEGORIES))}
+            {has("seats") && numberField("seats")}
+            {has("beds") && numberField("beds")}
+            {has("rangeKm") && numberField("rangeKm")}
+            {has("motorW") && numberField("motorW")}
+            {has("wheelSize") && numberField("wheelSize")}
             <TextField
               id="color"
               label="Cor"
@@ -584,16 +826,28 @@ export function VehicleForm({
               onChange={(e) => change({ color: e.target.value })}
               error={errors.color}
             />
-            <TextField
-              id="engine"
-              label="Motor"
-              placeholder="1.0"
-              maxLength={10}
-              value={str("engine")}
-              onChange={(e) => change({ engine: e.target.value })}
-              error={errors.engine}
-            />
+            {carLike && (
+              <TextField
+                id="engine"
+                label="Motor"
+                placeholder="1.0"
+                maxLength={10}
+                value={str("engine")}
+                onChange={(e) => change({ engine: e.target.value })}
+                error={errors.engine}
+              />
+            )}
           </div>
+          {has("bodyMake") && (
+            <ListOrOther
+              id="bodyMake"
+              label={FIELD_LABELS.bodyMake.label}
+              list={Object.keys(BUS_BODIES)}
+              value={str("bodyMake")}
+              onChange={(bodyMake) => change({ bodyMake })}
+              error={errors.bodyMake}
+            />
+          )}
         </Section>
 
         <Section id="preco" title="Preço">

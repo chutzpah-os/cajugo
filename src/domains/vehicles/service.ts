@@ -372,6 +372,10 @@ async function resolveFields(
 export type VehicleFormView = {
   vehicleId: string;
   status: string;
+  /** Tipo (014): o 1º campo; a ficha mostra só os campos dele. */
+  type: VehicleTypeSlug;
+  /** Ficha de cada tipo (014, TIP-FR-004): anuláveis. */
+  spec: Partial<Record<SpecField, string | number | null>>;
   make: string | null;
   model: string | null;
   version: string | null;
@@ -428,6 +432,8 @@ export async function vehicleForm(
     vehicleId: v.id,
     photos,
     status: v.status,
+    type: v.type,
+    spec: Object.fromEntries(SPEC_FIELDS.map((f) => [f, v[f]])),
     make: v.make,
     model: v.model,
     version: v.version,
