@@ -47,7 +47,7 @@ import type { Session } from "@/platform/http/session";
 import { MAX_PHOTOS, UNDO_SALE_DAYS } from "./lists";
 import { shareCaption, statusLabelOf, vehicleName } from "./captions";
 import { logActivity } from "@/platform/http/activity-log";
-import { PHOTO_REQUIRED, PUBLISH_REQUIRED } from "./publish-rules";
+import { PHOTO_REQUIRED, publishRequired } from "./publish-rules";
 import { draftSchema, provenanceSchema, typeFields } from "./schemas";
 import { hasFipe, TYPE_SPECS, type SpecField } from "./type-specs";
 import type { VehicleTypeSlug } from "@/domains/showcase/vehicle-types";
@@ -297,6 +297,7 @@ async function resolveFields(
   input: Omit<DraftInput, "vehicleId">,
   existing?: {
     status: string;
+    type: VehicleTypeSlug;
     yearModel: number | null;
     yearManufacture: number | null;
   },
@@ -354,7 +355,7 @@ async function resolveFields(
 
   // Publicado não perde o que é obrigatório (VEH-FR-009).
   if (existing?.status === "published") {
-    const missing = PUBLISH_REQUIRED.filter(
+    const missing = publishRequired(existing.type).filter(
       ([field]) => field in out && (out[field] === null || out[field] === ""),
     );
     if (missing.length)
@@ -737,9 +738,12 @@ export async function publish(
     if (!v || ON_AIR.includes(v.status)) return;
     if (v.status !== "draft")
       throw AppError.conflict("Este veículo não pode ser publicado agora.");
-    const errors: FieldError[] = PUBLISH_REQUIRED.filter(
-      ([field]) => v[field] === null || v[field] === "",
-    ).map(([field, message]) => ({ field, code: "required", message }));
+    const errors: FieldError[] = publishRequired(v.type)
+      .filter(([field]) => {
+        const value = v[field as keyof typeof v];
+        return value === null || value === "";
+      })
+      .map(([field, message]) => ({ field, code: "required", message }));
     if ((await photoCount(tx, v.id)) === 0)
       errors.unshift({
         field: "photos",
