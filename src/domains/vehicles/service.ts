@@ -16,7 +16,12 @@ import {
 import type { z } from "zod";
 import { authorizeTo } from "@/domains/auth/service";
 import { saoPauloMonthStart } from "@/domains/billing/service";
-import { brandName, identify, reference } from "@/domains/fipe/service";
+import {
+  brandName,
+  identify,
+  kindOfId,
+  reference,
+} from "@/domains/fipe/service";
 import { storeIsLive, vehicleDefaults } from "@/domains/stores/service";
 import { parsePlate } from "@/platform/br/plate";
 import { plainText, slugify } from "@/platform/br/slug";
@@ -248,6 +253,12 @@ function checkTypeFields(
     for (const f of ["make", "model"] as const)
       if (given(f))
         throw fieldError(f, "A marca e o modelo deste tipo vêm da FIPE.");
+    // Marca da tabela do tipo: moto da de motos, caminhão da de caminhões.
+    if (
+      input.fipeBrandId &&
+      `fipe:${kindOfId(input.fipeBrandId)}` !== spec.brandSource
+    )
+      throw fieldError("fipeBrandId", "Escolha a marca da lista.");
   } else if (given("fipeBrandId"))
     throw fieldError("fipeBrandId", "Este tipo não tem tabela FIPE.");
 }

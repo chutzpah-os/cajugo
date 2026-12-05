@@ -116,6 +116,29 @@ describe("tipo do veículo no rascunho [2a] (014)", () => {
     expect(await t.db.select().from(vehicles)).toHaveLength(1);
   });
 
+  it("[TIP-FR-005] a marca vem da tabela FIPE do tipo: moto pela de motos", async () => {
+    // Arrange
+    const a = await storeOwner(t.db, "loja-a", "a@x.com");
+
+    // Act
+    const moto = await saveDraft(deps(), a, {
+      type: "moto",
+      fipeBrandId: "m:23",
+    });
+
+    // Assert
+    expect(await vehicleRow(t.db, moto.vehicleId)).toMatchObject({
+      type: "moto",
+      fipeBrandId: "m:23",
+      make: "GM - Chevrolet",
+    });
+    await expect(
+      saveDraft(deps(), a, { type: "carro", fipeBrandId: "m:23" }),
+    ).rejects.toMatchObject({
+      errors: [expect.objectContaining({ field: "fipeBrandId" })],
+    });
+  });
+
   it("[TIP-SEC-001] a loja B não troca o tipo do veículo da loja A", async () => {
     const a = await storeOwner(t.db, "loja-a", "a@x.com");
     const b = await storeOwner(t.db, "loja-b", "b@x.com");

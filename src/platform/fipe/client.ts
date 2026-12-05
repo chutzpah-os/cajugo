@@ -5,7 +5,10 @@ import { z } from "zod";
  * leitura. Quem usa é o domínio `fipe`, que guarda tudo no nosso banco (ADR 0012).
  * Trocar de fonte muda só este arquivo.
  */
-const BASE = "https://fipe.api.br/api/v2/cars";
+const BASE = "https://fipe.api.br/api/v2";
+
+/** Tabela da FIPE (014, TIP-FR-005): carros, motos ou caminhões (e chassi de ônibus). */
+export type FipeKind = "cars" | "motorcycles" | "trucks";
 
 /** A API não respondeu a tempo, deu erro ou mudou de formato. */
 export class FipeUnavailable extends Error {}
@@ -49,26 +52,33 @@ export function createFipeClient(
   }
 
   return {
-    async brands() {
-      return (await get("/brands", listSchema)).map((b) => ({
+    async brands(kind: FipeKind = "cars") {
+      return (await get(`/${kind}/brands`, listSchema)).map((b) => ({
         id: b.code,
         name: b.name,
       }));
     },
-    async models(brandId: string) {
-      return (await get(`/brands/${brandId}/models`, listSchema)).map((m) => ({
-        id: m.code,
-        name: m.name,
-      }));
+    async models(brandId: string, kind: FipeKind = "cars") {
+      return (await get(`/${kind}/brands/${brandId}/models`, listSchema)).map(
+        (m) => ({ id: m.code, name: m.name }),
+      );
     },
-    async years(brandId: string, modelId: string) {
+    async years(brandId: string, modelId: string, kind: FipeKind = "cars") {
       return (
-        await get(`/brands/${brandId}/models/${modelId}/years`, listSchema)
+        await get(
+          `/${kind}/brands/${brandId}/models/${modelId}/years`,
+          listSchema,
+        )
       ).map((y) => ({ code: y.code, label: y.name }));
     },
-    async price(brandId: string, modelId: string, yearCode: string) {
+    async price(
+      brandId: string,
+      modelId: string,
+      yearCode: string,
+      kind: FipeKind = "cars",
+    ) {
       const p = await get(
-        `/brands/${brandId}/models/${modelId}/years/${yearCode}`,
+        `/${kind}/brands/${brandId}/models/${modelId}/years/${yearCode}`,
         priceSchema,
       );
       return {

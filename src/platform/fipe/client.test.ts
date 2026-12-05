@@ -35,6 +35,24 @@ describe("cliente da API pública da FIPE (fipe.api.br v2)", () => {
     ]);
   });
 
+  it("[TIP-FR-005] motos e caminhões pela tabela de cada um", async () => {
+    const paths: string[] = [];
+    const fetchFn = (async (input: string | URL) => {
+      paths.push(new URL(String(input)).pathname);
+      return Response.json([{ code: 80, name: "HONDA" }]);
+    }) as typeof fetch;
+    const fipe = createFipeClient(fetchFn);
+
+    expect(await fipe.brands("motorcycles")).toEqual([
+      { id: "80", name: "HONDA" },
+    ]);
+    await fipe.models("109", "trucks");
+    expect(paths).toEqual([
+      "/api/v2/motorcycles/brands",
+      "/api/v2/trucks/brands/109/models",
+    ]);
+  });
+
   it("[VEH-FR-007] [PRC-FR-002] preço da versão em centavos, com código FIPE e mês de referência", async () => {
     const { fetchFn } = fake({
       "/brands/23/models/5940/years/2020-1": {

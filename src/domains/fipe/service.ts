@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, like, notLike } from "drizzle-orm";
 import {
   fipeBrands,
   fipeModels,
@@ -12,6 +12,7 @@ import {
   createFipeClient,
   FipeUnavailable,
   type FipeClient,
+  type FipeKind,
 } from "@/platform/fipe/client";
 
 /**
@@ -60,19 +61,40 @@ async function cached<T>(
   return (await read()).rows;
 }
 
+/**
+ * Motos e caminhões (014, TIP-FR-005) usam as mesmas tabelas, com o id prefixado
+ * (`m:77`, `t:109`) para não colidir com os de carro; a API recebe o id sem prefixo.
+ */
+const PREFIX: Record<FipeKind, string> = {
+  cars: "",
+  motorcycles: "m:",
+  trucks: "t:",
+};
+
+export const kindOfId = (id: string): FipeKind =>
+  id.startsWith("m:") ? "motorcycles" : id.startsWith("t:") ? "trucks" : "cars";
+
+const apiId = (id: string) => id.slice(PREFIX[kindOfId(id)].length);
+
 const oldest = (dates: Date[]) =>
   dates.length
     ? new Date(Math.min(...dates.map((d) => d.getTime())))
     : undefined;
 
-/** Marcas de carro (VEH-FR-005). */
-export async function brands(deps: FipeDeps) {
+/** Marcas da tabela (VEH-FR-005; motos e caminhões, TIP-FR-005). */
+export async function brands(deps: FipeDeps, kind: FipeKind = "cars") {
+  const prefix = PREFIX[kind];
   return cached(
     deps,
     async () => {
       const rows = await deps.db
         .select()
         .from(fipeBrands)
+        .where(
+          prefix
+            ? like(fipeBrands.id, `${prefix}%`)
+            : notLike(fipeBrands.id, "%:%"),
+        )
         .orderBy(asc(fipeBrands.name));
       return {
         rows: rows.map((r) => ({ id: r.id, name: r.name })),
@@ -80,12 +102,12 @@ export async function brands(deps: FipeDeps) {
       };
     },
     async () => {
-      const list = await clientOf(deps).brands();
+      const list = await clientOf(deps).brands(kind);
       const at = nowOf(deps);
       for (const b of list)
         await deps.db
           .insert(fipeBrands)
-          .values({ id: b.id, name: b.name, syncedAt: at })
+          .values({ id: prefix + b.id, name: b.name, syncedAt: at })
           .onConflictDoUpdate({
             target: fipeBrands.id,
             set: { name: b.name, syncedAt: at },
@@ -113,12 +135,18 @@ export async function models(deps: FipeDeps, brandId: string) {
       };
     },
     async () => {
-      const fetched = await clientOf(deps).models(brandId);
+      const kind = kindOfId(brandId);
+      const fetched = await clientOf(deps).models(apiId(brandId), kind);
       const at = nowOf(deps);
       for (const m of fetched)
         await deps.db
           .insert(fipeModels)
-          .values({ id: m.id, brandId, name: m.name, syncedAt: at })
+          .values({
+            id: PREFIX[kind] + m.id,
+            brandId,
+            name: m.name,
+            syncedAt: at,
+          })
           .onConflictDoUpdate({
             target: fipeModels.id,
             set: { name: m.name, syncedAt: at },
@@ -149,7 +177,11 @@ export async function years(deps: FipeDeps, brandId: string, modelId: string) {
       };
     },
     async () => {
-      const fetched = await clientOf(deps).years(brandId, modelId);
+      const fetched = await clientOf(deps).years(
+        apiId(brandId),
+        apiId(modelId),
+        kindOfId(brandId),
+      );
       const at = nowOf(deps);
       for (const y of fetched) {
         const id = `${modelId}:${y.code}`;
@@ -193,7 +225,12 @@ export async function reference(
         return { rows, syncedAt: rows[0]?.fetchedAt };
       },
       async () => {
-        const p = await clientOf(deps).price(brandId, modelId, yearCode);
+        const p = await clientOf(deps).price(
+          apiId(brandId),
+          apiId(modelId),
+          yearCode,
+          kindOfId(brandId),
+        );
         const at = nowOf(deps);
         await deps.db
           .insert(fipePrices)
@@ -232,7 +269,9 @@ export async function identify(
 ): Promise<Identification> {
   const fail = (field: string, message: string) =>
     AppError.validation([{ field, code: "invalid", message }]);
-  const brand = (await brands(deps)).find((b) => b.id === input.brandId);
+  const brand = (await brands(deps, kindOfId(input.brandId))).find(
+    (b) => b.id === input.brandId,
+  );
   if (!brand) throw fail("fipeBrandId", "Escolha a marca da lista.");
   if (!input.modelId)
     return {
@@ -262,7 +301,7 @@ export async function identify(
     (y) => y.id === input.yearId,
   );
   if (!year) throw fail("fipeYearId", "Escolha o ano da lista.");
-  const code = year.id.split(":")[1];
+  const code = year.id.slice(version.id.length + 1);
   const yearModel = code.startsWith(ZERO_KM_CODE)
     ? Number(
         new Intl.DateTimeFormat("en-CA", {

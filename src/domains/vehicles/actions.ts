@@ -4,6 +4,10 @@ import { updateTag } from "next/cache";
 import { z } from "zod";
 import { authorizeTo, currentSession } from "@/domains/auth/service";
 import { brands, models, years } from "@/domains/fipe/service";
+import {
+  isVehicleType,
+  type VehicleTypeSlug,
+} from "@/domains/showcase/vehicle-types";
 import { getCloudinary } from "@/platform/cloudinary/cloudinary";
 import { getDb } from "@/platform/db/client";
 import { AppError } from "@/platform/http/errors";
@@ -28,6 +32,8 @@ import {
   type VehicleCard,
   type VehicleFormView,
 } from "./service";
+import { sortByPopularity } from "./catalog-brands";
+import { TYPE_SPECS } from "./type-specs";
 import { VEHICLES_TAG } from "./tags";
 
 export type ActionError = {
@@ -94,10 +100,22 @@ export async function saveDraftAction(
   }
 }
 
+/**
+ * Marcas da tabela FIPE do tipo (TIP-FR-005), com as mais procuradas primeiro
+ * (TIP-FR-019). Tipo sem FIPE não chega aqui: a tela usa a lista CajuGo.
+ */
+async function brandsOfType(d: ReturnType<typeof deps>, type: VehicleTypeSlug) {
+  const source = TYPE_SPECS[type].brandSource;
+  if (source === "catalog") return [];
+  const kind = source.slice("fipe:".length) as
+    "cars" | "motorcycles" | "trucks";
+  return sortByPopularity(type, await brands(d, kind));
+}
+
 /** Listas da FIPE guardada (VEH-FR-005); só para quem cuida de veículos. */
 export async function fipeAction(
   input:
-    | { list: "brands" }
+    | { list: "brands"; type?: string }
     | { list: "models"; brandId: string }
     | { list: "years"; brandId: string; modelId: string },
 ): Promise<{ ok: true; items: unknown } | ActionError> {
@@ -106,7 +124,10 @@ export async function fipeAction(
     const d = deps();
     const items =
       input.list === "brands"
-        ? await brands(d)
+        ? await brandsOfType(
+            d,
+            input.type && isVehicleType(input.type) ? input.type : "carro",
+          )
         : input.list === "models"
           ? await models(d, String(input.brandId).slice(0, 12))
           : await years(
