@@ -120,7 +120,7 @@ Sucesso: uma loja de motos se cadastra, publica uma moto com a ficha de moto, e 
 ## Requisitos de segurança e privacidade
 - **TIP-SEC-001** A loja B não muda o que a loja A vende nem o tipo dos veículos da loja A.
 - **TIP-SEC-002** Substituído por D-ANUNCIANTE: não há mais "o que a loja vende" para proteger.
-- **TIP-SEC-003** O cadastro recusa um tipo que a loja não vende e um campo que não é do tipo, mesmo enviado por fora da tela.
+- **TIP-SEC-003** O cadastro recusa um tipo que não existe e um campo que não é do tipo, mesmo enviado por fora da tela (D-ANUNCIANTE: não há mais "tipo que a loja não vende").
 
 ## Critérios de aceite
 ### TIP-FR-001
@@ -215,8 +215,8 @@ Sucesso: uma loja de motos se cadastra, publica uma moto com a ficha de moto, e 
 - Substituído por D-ANUNCIANTE.
 
 ### TIP-SEC-003
-- **Dado** a Loja A, que vende só Carro
-- **Quando** alguém envia um veículo do tipo Máquinas pesadas, ou um carro com "Horas de uso", por fora da tela
+- **Dado** a Loja A
+- **Quando** alguém envia um tipo que não existe (ex.: trator), ou um carro com "Horas de uso", por fora da tela
 - **Então** o cadastro recusa com o erro no campo e nada é salvo
 
 ### TIP-FR-020

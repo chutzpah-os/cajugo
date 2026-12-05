@@ -43,7 +43,9 @@ import { MAX_PHOTOS, UNDO_SALE_DAYS } from "./lists";
 import { shareCaption, statusLabelOf, vehicleName } from "./captions";
 import { logActivity } from "@/platform/http/activity-log";
 import { PHOTO_REQUIRED, PUBLISH_REQUIRED } from "./publish-rules";
-import { draftSchema, provenanceSchema } from "./schemas";
+import { draftSchema, provenanceSchema, typeFields } from "./schemas";
+import { hasFipe, TYPE_SPECS, type SpecField } from "./type-specs";
+import type { VehicleTypeSlug } from "@/domains/showcase/vehicle-types";
 import { classify, type Classification, type Provenance } from "./provenance";
 import { termsForVehicle } from "@/domains/commission/service";
 import {
@@ -145,6 +147,7 @@ export async function saveDraft(
   const now = clock(deps);
 
   if (!vehicleId) {
+    checkTypeFields(parsed.type ?? "carro", parsed);
     const fields = await resolveFields(deps, parsed);
     const defaults = await vehicleDefaults(deps.db, storeId);
     const created = await deps.db.transaction(async (tx) => {
@@ -162,6 +165,7 @@ export async function saveDraft(
   const [existing] = await deps.db
     .select({
       status: vehicles.status,
+      type: vehicles.type,
       yearModel: vehicles.yearModel,
       yearManufacture: vehicles.yearManufacture,
     })
@@ -169,8 +173,20 @@ export async function saveDraft(
     .where(mine);
   if (!existing || existing.status === "deleted") throw AppError.notFound();
   if (!isEditable(existing.status)) throw AppError.conflict(NOT_EDITABLE);
+  const typeChanged =
+    parsed.type !== undefined && parsed.type !== existing.type;
+  if (typeChanged && existing.status !== "draft")
+    throw fieldError("type", "O tipo não muda depois de publicado.");
+  checkTypeFields(parsed.type ?? existing.type, parsed);
   // Fora da transação: pode consultar a FIPE, e a linha não fica travada na rede.
-  const fields = await resolveFields(deps, parsed, existing);
+  const fields = {
+    ...(typeChanged ? clearedForType(parsed.type!) : {}),
+    ...(await resolveFields(
+      deps,
+      parsed,
+      typeChanged ? { ...existing, yearModel: null } : existing,
+    )),
+  };
 
   await deps.db.transaction(async (tx) => {
     const [row] = await tx
@@ -211,6 +227,55 @@ type DraftInput = ReturnType<typeof draftSchema.parse>;
 
 const fieldError = (field: string, message: string) =>
   AppError.validation([{ field, code: "invalid", message }]);
+
+const SPEC_FIELDS = Object.keys(typeFields) as SpecField[];
+const OTHER_TYPE = "Este campo não é do tipo escolhido.";
+
+/**
+ * Schema estrito por tipo (TIP-SEC-003): campo da ficha de outro tipo, marca escrita
+ * em tipo com FIPE ou FIPE em tipo sem tabela são recusados, mesmo por fora da tela.
+ */
+function checkTypeFields(
+  type: VehicleTypeSlug,
+  input: Omit<DraftInput, "vehicleId">,
+) {
+  const given = (k: keyof typeof input) =>
+    input[k] !== undefined && input[k] !== null;
+  const spec = TYPE_SPECS[type];
+  for (const f of [...SPEC_FIELDS, "transmission", "fuel", "body"] as const)
+    if (given(f) && !spec.fields.includes(f)) throw fieldError(f, OTHER_TYPE);
+  if (hasFipe(type)) {
+    for (const f of ["make", "model"] as const)
+      if (given(f))
+        throw fieldError(f, "A marca e o modelo deste tipo vêm da FIPE.");
+  } else if (given("fipeBrandId"))
+    throw fieldError("fipeBrandId", "Este tipo não tem tabela FIPE.");
+}
+
+/**
+ * Troca de tipo no rascunho (TIP-FR-003): marca, modelo, versão, FIPE e a ficha que
+ * não é do tipo novo voltam a vazio.
+ */
+function clearedForType(type: VehicleTypeSlug): Record<string, null> {
+  const keep = new Set<string>(TYPE_SPECS[type].fields);
+  return Object.fromEntries(
+    [
+      "make",
+      "model",
+      "version",
+      "fipeBrandId",
+      "fipeModelId",
+      "fipeYearId",
+      "yearModel",
+      "fipeCode",
+      "fipePriceCents",
+      "fipeMonth",
+      ...[...SPEC_FIELDS, "transmission", "fuel", "body"].filter(
+        (f) => !keep.has(f),
+      ),
+    ].map((k) => [k, null]),
+  );
+}
 
 /**
  * Converte a entrada da tela nas colunas: identificação pela FIPE guardada (nomes,

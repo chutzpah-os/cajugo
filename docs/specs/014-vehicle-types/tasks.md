@@ -15,7 +15,7 @@ Já no ar antes deste plano: faixa de tipos, páginas `/motos` etc., Buscar · V
 - [x] **T004** ~~(removida por D-ANUNCIANTE, 2026-12-04)~~ "O que você vende" em Minha loja [3b]: `updateStoreTypes` (`store.edit`, mínimo 1), caixas na tela; loja B e usuário da loja recusados. · _TIP-FR-002, TIP-SEC-001, TIP-SEC-002_
 
 ## Cadastro do veículo
-- [ ] **T005** `saveDraft` com `type` (só os da loja; troca no rascunho limpa marca, modelo, versão e ficha; publicado não troca) e schema estrito por tipo. · _TIP-FR-003, TIP-SEC-003_
+- [x] **T005** `saveDraft` com `type` (só os da loja; troca no rascunho limpa marca, modelo, versão e ficha; publicado não troca) e schema estrito por tipo. · _TIP-FR-003, TIP-SEC-003_
 - [ ] **T006** FIPE de motos e caminhões: client por `kind`, ids com prefixo, `brands/models/years/reference` por tipo; client falso nos testes. · _TIP-FR-005_
 - [ ] **T007** Tela [2a]: Tipo como 1º campo, ficha que muda na hora, marca da FIPE do tipo ou da lista CajuGo com "Outro", chassi e carroceria no ônibus. · _TIP-FR-003, TIP-FR-004, TIP-FR-019, TIP-NFR-002_
 - [ ] **T008** Publicar: campo principal do tipo obrigatório; fotos e aprovação iguais para todos (teste com moto). · _TIP-FR-015, TIP-FR-016_

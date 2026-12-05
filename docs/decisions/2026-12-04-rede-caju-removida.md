@@ -5,3 +5,4 @@
 - Venda registrada pela equipe CajuGo não se desfaz no painel do anunciante; o Atendimento desfaz.
 - 014 D-ANUNCIANTE: com pessoa física anunciando, o cadastro oferece todos os tipos e o catálogo olha os veículos publicados; "o que a loja vende" sairia como passo a mais.
 - 014: ficha e marcas sem FIPE num módulo puro (tela, servidor e página usam o mesmo mapa); lista CajuGo no código, sem tabela, até a fase 2.
+- 014 T005: a checagem por tipo fica no serviço (não no zod) porque depende do tipo já salvo no rascunho.
