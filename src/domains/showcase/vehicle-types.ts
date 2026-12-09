@@ -111,12 +111,6 @@ export function isVehicleType(v: string): v is VehicleTypeSlug {
   return VEHICLE_TYPES.some((t) => t.slug === v);
 }
 
-/**
- * Até a 014 gravar o tipo no veículo, o cadastro só aceita carros (FIPE de carros):
- * todo veículo publicado é carro, e os outros tipos ainda não têm anúncio.
- */
-export const TYPE_OF_EVERY_VEHICLE: VehicleTypeSlug = "carro";
-
 /** Página do tipo pelo caminho (`/motos` → moto); o resto é `undefined`. */
 export function typeByPath(path: string) {
   return VEHICLE_TYPES.find((t) => t.path === path);

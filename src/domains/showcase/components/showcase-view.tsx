@@ -18,7 +18,7 @@ import { SearchBox } from "./search-box";
 import { SellPitch } from "./sell-pitch";
 import { ShowcasePanel } from "./showcase-panel";
 import { ConditionList, TypeChip, TypeList } from "./type-strip";
-import { vehicleType } from "../vehicle-types";
+import { vehicleType, type VehicleTypeSlug } from "../vehicle-types";
 import { CatalogView, showcaseCount } from "./catalog-view";
 import type { MakeOption } from "./filters-form";
 import { FiltersSide } from "./filters-side";
@@ -88,7 +88,7 @@ export async function ShowcaseView({
   /** Faixa do Caju Indica entre a lista e o rodapé (010, pedido do dono, 2026-11-25). */
   promo?: ReactNode;
 }) {
-  const { makes, cities } = await cachedFacets("showcase");
+  const { makes, cities, types } = await cachedFacets("showcase", filters.type);
   const filtered = filtersToQuery({ ...filters, type: undefined }) !== "";
   const type = filters.type ? vehicleType(filters.type) : null;
   return (
@@ -126,6 +126,7 @@ export async function ShowcaseView({
                   makes={makes}
                   cities={cities}
                   total={result.total}
+                  types={types}
                 />
               }
               sell={<SellPitch />}
@@ -136,6 +137,7 @@ export async function ShowcaseView({
           // Sempre no desktop, mesmo sem veículo: a página não perde a estrutura.
           <FiltersSide
             types
+            typeCounts={types}
             filters={filters}
             makes={makes}
             cities={cities}
@@ -176,11 +178,13 @@ function ShowcaseSearch({
   makes,
   cities,
   total,
+  types,
 }: {
   filters: Filters;
   makes: MakeOption[];
   cities: MakeOption[];
   total: number;
+  types: Partial<Record<VehicleTypeSlug, number>>;
 }) {
   return (
     <>
@@ -201,6 +205,7 @@ function ShowcaseSearch({
               filters={filters}
               basePath={basePathOf(filters)}
               id="tipo-folha"
+              counts={types}
             />
             <ConditionList
               filters={filters}

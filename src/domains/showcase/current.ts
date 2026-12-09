@@ -1,3 +1,4 @@
+import type { VehicleTypeSlug } from "./vehicle-types";
 import { cacheLife, cacheTag } from "next/cache";
 import { SETTINGS_TAG } from "@/domains/settings/service";
 import { STORES_TAG } from "@/domains/stores/service";
@@ -45,10 +46,10 @@ export async function cachedCount(scope: Scope, filters: Filters) {
   return countMatches(getDb(), scope, filters);
 }
 
-export async function cachedFacets(scope: Scope) {
+export async function cachedFacets(scope: Scope, type?: VehicleTypeSlug) {
   "use cache";
   tagged();
-  return facets(getDb(), scope);
+  return facets(getDb(), scope, type);
 }
 
 export async function cachedStorePage(slug: string) {

@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { filterHref, type Condition, type Filters } from "../filters";
-import { typeImage, VEHICLE_TYPES, vehicleType } from "../vehicle-types";
+import {
+  typeImage,
+  VEHICLE_TYPES,
+  vehicleType,
+  type VehicleTypeSlug,
+} from "../vehicle-types";
 import { cn } from "@/ui/cn";
 import { ScrollRow } from "@/ui/scroll-row";
 
@@ -87,9 +92,12 @@ export function TypeList({
   filters,
   basePath,
   id = "tipo-lateral",
+  counts,
 }: {
   filters: Filters;
   basePath: string;
+  /** Veículos na vitrine por tipo (TIP-FR-007). */
+  counts?: Partial<Record<VehicleTypeSlug, number>>;
   /** Lateral e folha estão na mesma página: cada uma com o seu id. */
   id?: string;
 }) {
@@ -123,6 +131,11 @@ export function TypeList({
                   className="h-7 w-[42px] object-contain"
                 />
                 {t.label}
+                {counts && (
+                  <span className="ml-auto text-[13px] text-text-3">
+                    {counts[t.slug] ?? 0}
+                  </span>
+                )}
               </Link>
             </li>
           );

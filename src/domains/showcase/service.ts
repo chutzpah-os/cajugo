@@ -24,7 +24,7 @@ import {
   type SQL,
 } from "drizzle-orm";
 import type { WeekHours as StoreHoursJson } from "@/platform/br/opening-hours";
-import { TYPE_OF_EVERY_VEHICLE } from "./vehicle-types";
+import type { VehicleTypeSlug } from "./vehicle-types";
 import {
   isStoreLive,
   LIVE_STATUSES,
@@ -96,8 +96,8 @@ function conditionWhere(c: Filters["condition"]): SQL | undefined {
 function filterConditions(f: Filters): (SQL | undefined)[] {
   const query = f.q ? searchQuery(f.q) : null;
   return [
-    // Até a 014 gravar o tipo, todo veículo é carro: os outros tipos vêm vazios.
-    f.type && f.type !== TYPE_OF_EVERY_VEHICLE ? sql`false` : undefined,
+    // Tipo do veículo (014, TIP-FR-007).
+    f.type ? eq(vehicles.type, f.type) : undefined,
     conditionWhere(f.condition),
     query
       ? sql`${vehicles.search} @@ to_tsquery('simple', ${query})`
@@ -580,7 +580,11 @@ export type FacetOption = {
 export async function facets(
   db: Db,
   scope: Scope,
+  /** Com tipo, a árvore traz só as marcas dele (TIP-FR-007). */
+  type?: VehicleTypeSlug,
 ): Promise<{
+  /** Veículos na vitrine por tipo, para a lista Tipo (TIP-FR-007). */
+  types: Partial<Record<VehicleTypeSlug, number>>;
   /** Marcas com os modelos dentro (filtro em árvore, 012). */
   makes: FacetOption[];
   /** Estados com as cidades dentro (filtro em árvore, 012). */
@@ -596,7 +600,9 @@ export async function facets(
     })
     .from(vehicles)
     .innerJoin(stores, eq(stores.id, vehicles.storeId))
-    .where(publicVisible(scope))
+    .where(
+      and(publicVisible(scope), type ? eq(vehicles.type, type) : undefined),
+    )
     .groupBy(
       vehicles.makeSlug,
       vehicles.make,
@@ -621,6 +627,12 @@ export async function facets(
     .where(publicVisible(scope))
     .groupBy(stores.citySlug, stores.city, stores.state)
     .orderBy(desc(count()), stores.city);
+  const typeRows = await db
+    .select({ type: vehicles.type, count: count() })
+    .from(vehicles)
+    .innerJoin(stores, eq(stores.id, vehicles.storeId))
+    .where(publicVisible(scope))
+    .groupBy(vehicles.type);
   const states = new Map<string, FacetOption>();
   for (const c of cityRows) {
     if (!c.slug) continue;
@@ -636,6 +648,7 @@ export async function facets(
     states.set(uf, state);
   }
   return {
+    types: Object.fromEntries(typeRows.map((r) => [r.type, r.count])),
     makes: knownMakes(rows).map((m) => ({
       ...m,
       children: modelRows

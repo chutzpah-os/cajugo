@@ -2,6 +2,7 @@ import { filtersToQuery, type Filters } from "../filters";
 import { FiltersForm, type MakeOption } from "./filters-form";
 import type { ListSource } from "../list-source";
 import { ConditionList, TypeList } from "./type-strip";
+import type { VehicleTypeSlug } from "../vehicle-types";
 
 /** Filtros em coluna lateral no desktop [15a]; a ordem fica ao lado do contador. */
 export function FiltersSide({
@@ -13,7 +14,9 @@ export function FiltersSide({
   lockMake = false,
   cities,
   types = false,
+  typeCounts,
 }: {
+  typeCounts?: Partial<Record<VehicleTypeSlug, number>>;
   /** Vitrine: a seção Tipo de veículo vem primeiro (014). */
   types?: boolean;
   filters: Filters;
@@ -31,7 +34,7 @@ export function FiltersSide({
       </h2>
       {types && (
         <>
-          <TypeList filters={filters} basePath={basePath} />
+          <TypeList filters={filters} basePath={basePath} counts={typeCounts} />
           <ConditionList filters={filters} basePath={basePath} />
         </>
       )}

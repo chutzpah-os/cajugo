@@ -22,7 +22,7 @@ Já no ar antes deste plano: faixa de tipos, páginas `/motos` etc., Buscar · V
 - [x] **T009** Histórico do veículo: itens Sim/Não que não são da 019 em `CONDITIONS`. · _TIP-FR-017_
 
 ## Vitrine e página
-- [ ] **T010** Filtro real por tipo (sai o `sql\`false\``), marcas e contagem por tipo, `typeCounts` na lista Tipo. · _TIP-FR-007_
+- [x] **T010** Filtro real por tipo (sai o `sql\`false\``), marcas e contagem por tipo, `typeCounts` na lista Tipo. · _TIP-FR-007_
 - [ ] **T011** Filtros de cada tipo (cilindrada, horas, tração) na URL, nos chips, na folha e na lateral. · _TIP-FR-007_
 - [ ] **T012** Ficha do tipo na página [1b] e horas no lugar de km no card. · _TIP-FR-006_
 - [ ] **T013** `searchText` com o tipo e os campos novos ("moto 160"). · _TIP-FR-009_
