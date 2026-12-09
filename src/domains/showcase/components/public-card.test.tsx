@@ -12,6 +12,7 @@ const CARD: Card = {
   yearManufacture: 2021,
   yearModel: 2022,
   mileageKm: 30000,
+  hoursUsed: null,
   city: "Aracaju",
   state: "SE",
   storeName: "Silva Autos",

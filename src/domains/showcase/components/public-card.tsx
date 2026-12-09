@@ -46,7 +46,12 @@ export function PublicCard({
     card.yearManufacture && card.yearModel
       ? `${card.yearManufacture}/${card.yearModel}`
       : card.yearModel,
-    card.mileageKm !== null ? `${km.format(card.mileageKm)} km` : null,
+    // Máquinas: horas de uso no lugar da km (TIP-FR-006).
+    card.hoursUsed !== null && card.hoursUsed !== undefined
+      ? `${km.format(card.hoursUsed)} h`
+      : card.mileageKm !== null
+        ? `${km.format(card.mileageKm)} km`
+        : null,
     `${card.city} (${card.state})`,
   ]
     .filter(Boolean)

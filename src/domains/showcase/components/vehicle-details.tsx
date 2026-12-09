@@ -53,6 +53,8 @@ function specs(p: Live): [string, string | number | null][] {
     ["Cor", p.color],
     ["Portas", p.doors],
     ["Motor", p.engine],
+    // Ficha do tipo (TIP-FR-006): cilindrada, eixos, horas de uso…
+    ...p.typeSpecs,
   ];
 }
 

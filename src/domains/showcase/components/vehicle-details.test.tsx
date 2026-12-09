@@ -8,6 +8,8 @@ type Live = Extract<VehiclePage, { kind: "vehicle" }>;
 
 const PAGE: Live = {
   kind: "vehicle",
+  type: "carro",
+  typeSpecs: [],
   vehicleId: "v1",
   path: "/v/v1-fiat-argo-2022-aracaju-se",
   shared: true,

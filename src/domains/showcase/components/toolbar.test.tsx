@@ -147,6 +147,7 @@ const CARD: PublicCard = {
   yearManufacture: 2021,
   yearModel: 2022,
   mileageKm: 1000,
+  hoursUsed: null,
   city: "Aracaju",
   state: "SE",
   priceCents: 5000000,

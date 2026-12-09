@@ -26,6 +26,13 @@ import {
 import type { WeekHours as StoreHoursJson } from "@/platform/br/opening-hours";
 import type { VehicleTypeSlug } from "./vehicle-types";
 import {
+  FIELD_LABELS,
+  MACHINE_CATEGORIES,
+  STARTERS,
+  TYPE_SPECS,
+  type SpecField,
+} from "@/domains/vehicles/type-specs";
+import {
   isStoreLive,
   LIVE_STATUSES,
   resolveSlug,
@@ -64,6 +71,8 @@ export type PublicCard = {
   yearManufacture: number | null;
   yearModel: number | null;
   mileageKm: number | null;
+  /** Máquinas: horas de uso no lugar da km (TIP-FR-006). */
+  hoursUsed: number | null;
   city: string;
   state: string;
   storeName: string;
@@ -194,6 +203,7 @@ const cardColumns = {
   yearManufacture: vehicles.yearManufacture,
   yearModel: vehicles.yearModel,
   mileageKm: vehicles.mileageKm,
+  hoursUsed: vehicles.hoursUsed,
   priceCents: vehicles.priceCents,
   fipePriceCents: vehicles.fipePriceCents,
   conditions: vehicles.conditions,
@@ -218,6 +228,7 @@ type CardRow = {
   yearManufacture: number | null;
   yearModel: number | null;
   mileageKm: number | null;
+  hoursUsed: number | null;
   priceCents: number | null;
   fipePriceCents: number | null;
   conditions: unknown;
@@ -246,6 +257,7 @@ function toCards(rows: CardRow[]): PublicCard[] {
     yearManufacture: r.yearManufacture,
     yearModel: r.yearModel,
     mileageKm: r.mileageKm,
+    hoursUsed: r.hoursUsed,
     city: r.city,
     state: r.state,
     storeName: r.storeName,
@@ -676,6 +688,9 @@ export type VehiclePage =
       kind: "vehicle";
       vehicleId: string;
       path: string;
+      type: VehicleTypeSlug;
+      /** Ficha do tipo, já com rótulo e unidade (TIP-FR-006). */
+      typeSpecs: [label: string, value: string][];
       /** Divulgado na vitrine agora; oculto pela CajuGo abre como do catálogo. */
       shared: boolean;
       /** `false` no oculto pela CajuGo: fora do Google e do sitemap (007b, D3). */
@@ -795,6 +810,45 @@ async function similarTo(
   return toCards(rows);
 }
 
+/** Campos da ficha que só alguns tipos têm (os de carro já vão à parte). */
+type ExtraField = Exclude<
+  SpecField,
+  "mileageKm" | "transmission" | "fuel" | "body"
+>;
+const EXTRA_FIELDS = (Object.keys(FIELD_LABELS) as SpecField[]).filter(
+  (f): f is ExtraField =>
+    !["mileageKm", "transmission", "fuel", "body"].includes(f),
+);
+const SPEC_COLUMNS = Object.fromEntries(
+  EXTRA_FIELDS.map((f) => [f, vehicles[f]]),
+) as { [K in ExtraField]: (typeof vehicles)[K] };
+
+const LABEL_OF: Partial<Record<SpecField, Record<string, string>>> = {
+  starter: STARTERS,
+  machineCategory: MACHINE_CATEGORIES,
+};
+
+/**
+ * Ficha do tipo na página [1b] (TIP-FR-006): os campos dele, na ordem do cadastro,
+ * com a unidade ("160 cc", "3.200 h"); vazio não aparece.
+ */
+function typeSpecsOf(
+  v: { type: VehicleTypeSlug } & Partial<Record<SpecField, unknown>>,
+): [string, string][] {
+  return TYPE_SPECS[v.type].fields
+    .filter((f): f is ExtraField => (EXTRA_FIELDS as SpecField[]).includes(f))
+    .flatMap((f) => {
+      const value = v[f];
+      if (value === null || value === undefined || value === "") return [];
+      const { label, unit } = FIELD_LABELS[f];
+      const text =
+        typeof value === "number"
+          ? `${value.toLocaleString("pt-BR")}${unit ? ` ${unit}` : ""}`
+          : (LABEL_OF[f]?.[String(value)] ?? String(value));
+      return [[label, text] as [string, string]];
+    });
+}
+
 /**
  * Página do veículo [1b] (SHW-FR-008, 010, 011). Colunas escolhidas à mão: placa
  * inteira, chassi e documento nem são lidos (SHW-SEC-001).
@@ -817,6 +871,8 @@ export async function vehiclePage(
       yearManufacture: vehicles.yearManufacture,
       yearModel: vehicles.yearModel,
       mileageKm: vehicles.mileageKm,
+      type: vehicles.type,
+      ...SPEC_COLUMNS,
       priceCents: vehicles.priceCents,
       fipePriceCents: vehicles.fipePriceCents,
       fipeMonth: vehicles.fipeMonth,
@@ -898,6 +954,8 @@ export async function vehiclePage(
     path,
     shared: v.shared && !hidden,
     indexable: !hidden,
+    type: v.type,
+    typeSpecs: typeSpecsOf(v),
     make: v.make,
     model: v.model,
     version: v.version,
