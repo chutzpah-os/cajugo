@@ -40,7 +40,23 @@ export const CONDITIONS = list({
   dealerServiced: "Revisões na concessionária",
   factoryWarranty: "Garantia de fábrica",
   armored: "Blindado",
+  // Histórico do veículo (014, TIP-FR-017): leilão, sinistro, GNV e ex-frota ficam na
+  // Procedência (019); estes são os outros Sim/Não, no mesmo campo.
+  financeRecovered: "Recuperado de financiamento",
+  exTaxi: "Ex-táxi",
+  inspectionApproved: "Laudo cautelar aprovado",
+  spareKey: "Chave reserva",
+  manualAndInvoice: "Manual e nota fiscal",
 });
+
+/** Itens de CONDITIONS que a tela [2a] mostra na seção Histórico do veículo. */
+export const HISTORY_KEYS: readonly (keyof typeof CONDITIONS)[] = [
+  "financeRecovered",
+  "exTaxi",
+  "inspectionApproved",
+  "spareKey",
+  "manualAndInvoice",
+];
 
 export const FEATURES = list({
   airbag: "Airbag",

@@ -19,7 +19,7 @@ Já no ar antes deste plano: faixa de tipos, páginas `/motos` etc., Buscar · V
 - [x] **T006** FIPE de motos e caminhões: client por `kind`, ids com prefixo, `brands/models/years/reference` por tipo; client falso nos testes. · _TIP-FR-005_
 - [x] **T007** Tela [2a]: Tipo como 1º campo, ficha que muda na hora, marca da FIPE do tipo ou da lista CajuGo com "Outro", chassi e carroceria no ônibus. · _TIP-FR-003, TIP-FR-004, TIP-FR-019, TIP-NFR-002_
 - [x] **T008** Publicar: campo principal do tipo obrigatório; fotos e aprovação iguais para todos (teste com moto). · _TIP-FR-015, TIP-FR-016_
-- [ ] **T009** Histórico do veículo: itens Sim/Não que não são da 019 em `CONDITIONS`. · _TIP-FR-017_
+- [x] **T009** Histórico do veículo: itens Sim/Não que não são da 019 em `CONDITIONS`. · _TIP-FR-017_
 
 ## Vitrine e página
 - [ ] **T010** Filtro real por tipo (sai o `sql\`false\``), marcas e contagem por tipo, `typeCounts` na lista Tipo. · _TIP-FR-007_

@@ -25,6 +25,7 @@ import {
   DOORS,
   FEATURES,
   FUELS,
+  HISTORY_KEYS,
   MAX_DESCRIPTION,
   TRANSMISSIONS,
 } from "../lists";
@@ -114,6 +115,11 @@ const entries = (t: Record<string, string>): Option[] => Object.entries(t);
 type Family = { family: string; versions: { id: string; name: string }[] };
 
 const OTHER = "__outro";
+/** Sim/Não de Condições e do Histórico do veículo (TIP-FR-017). */
+const isHistory = (key: string) =>
+  (HISTORY_KEYS as readonly string[]).includes(key);
+const CONDITION_ITEMS = entries(CONDITIONS).filter(([k]) => !isHistory(k));
+const HISTORY_ITEMS = entries(CONDITIONS).filter(([k]) => isHistory(k));
 const TYPE_OPTIONS: Option[] = VEHICLE_TYPES.map((t) => [t.slug, t.label]);
 const ALL_SPEC_FIELDS = Object.keys(FIELD_LABELS) as SpecField[];
 /** Saem na troca de tipo (TIP-FR-003); o servidor limpa o mesmo. */
@@ -880,16 +886,29 @@ export function VehicleForm({
         </Section>
 
         <Section id="condicoes" title="Condições">
-          {Object.entries(CONDITIONS).map(([key, label]) => (
+          {CONDITION_ITEMS.map(([key, label]) => (
             <YesNo
               key={key}
               name={`condition-${key}`}
               label={label}
               value={conditions[key] ?? null}
-              onChange={(v) => {
-                const next = { ...conditions, [key]: v };
-                change({ conditions: next });
-              }}
+              onChange={(v) =>
+                change({ conditions: { ...conditions, [key]: v } })
+              }
+            />
+          ))}
+        </Section>
+
+        <Section id="historico" title="Histórico do veículo">
+          {HISTORY_ITEMS.map(([key, label]) => (
+            <YesNo
+              key={key}
+              name={`condition-${key}`}
+              label={label}
+              value={conditions[key] ?? null}
+              onChange={(v) =>
+                change({ conditions: { ...conditions, [key]: v } })
+              }
             />
           ))}
         </Section>

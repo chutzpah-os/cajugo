@@ -88,6 +88,21 @@ describe("cadastro [2a] por tipo (014)", () => {
     expect(page).toContain(">Marcopolo</option>");
   });
 
+  it("[TIP-FR-017] Histórico do veículo com os Sim/Não que não são da Procedência, para todos os tipos", () => {
+    for (const type of ["carro", "moto", "maquinas"] as const) {
+      const page = html({ type, conditions: { spareKey: true } });
+      const history = page.slice(page.indexOf('id="historico"'));
+
+      expect(history, type).toContain("Histórico do veículo");
+      expect(history, type).toContain("Recuperado de financiamento");
+      expect(history, type).toContain("Chave reserva");
+      expect(history, type).toContain("Manual e nota fiscal");
+      expect(page.slice(0, page.indexOf('id="historico"'))).not.toContain(
+        "Chave reserva",
+      );
+    }
+  });
+
   it("[TIP-FR-003] publicado: o tipo não muda", () => {
     const page = html({ status: "published", type: "moto" });
 

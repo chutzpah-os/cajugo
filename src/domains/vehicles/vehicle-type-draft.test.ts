@@ -139,6 +139,20 @@ describe("tipo do veículo no rascunho [2a] (014)", () => {
     });
   });
 
+  it("[TIP-FR-017] o histórico do veículo fica salvo com o rascunho", async () => {
+    const a = await storeOwner(t.db, "loja-a", "a@x.com");
+
+    const { vehicleId } = await saveDraft(deps(), a, {
+      conditions: { financeRecovered: true, spareKey: false, exTaxi: true },
+    });
+
+    expect((await vehicleRow(t.db, vehicleId)).conditions).toEqual({
+      financeRecovered: true,
+      spareKey: false,
+      exTaxi: true,
+    });
+  });
+
   it("[TIP-SEC-001] a loja B não troca o tipo do veículo da loja A", async () => {
     const a = await storeOwner(t.db, "loja-a", "a@x.com");
     const b = await storeOwner(t.db, "loja-b", "b@x.com");
