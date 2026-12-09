@@ -49,8 +49,16 @@ import { shareCaption, statusLabelOf, vehicleName } from "./captions";
 import { logActivity } from "@/platform/http/activity-log";
 import { PHOTO_REQUIRED, publishRequired } from "./publish-rules";
 import { draftSchema, provenanceSchema, typeFields } from "./schemas";
-import { hasFipe, TYPE_SPECS, type SpecField } from "./type-specs";
-import type { VehicleTypeSlug } from "@/domains/showcase/vehicle-types";
+import {
+  hasFipe,
+  MACHINE_CATEGORIES,
+  TYPE_SPECS,
+  type SpecField,
+} from "./type-specs";
+import {
+  vehicleType,
+  type VehicleTypeSlug,
+} from "@/domains/showcase/vehicle-types";
 import { classify, type Classification, type Provenance } from "./provenance";
 import { termsForVehicle } from "@/domains/commission/service";
 import {
@@ -1387,6 +1395,32 @@ const COMPLETE_PHOTOS = 6;
  * transação de quem mudou o veículo. Relevância: dia da publicação + até 7 pontos de
  * anúncio completo (6 fotos ou mais, descrição, itens); rascunho fica com 0.
  */
+/**
+ * Texto da busca (VEH, TIP-FR-009): marca, modelo e versão; o tipo no singular e no
+ * plural ("moto motos", "caminhao caminhoes"); e a ficha que se procura pelo nome
+ * ("160 cc", "escavadeira", carroceria e tração).
+ */
+function searchTextOf(v: typeof vehicles.$inferSelect): string {
+  const type = vehicleType(v.type);
+  const words = [
+    v.make,
+    v.model,
+    v.version,
+    v.displacementCc ? `${v.displacementCc} cc` : null,
+    v.machineCategory
+      ? (MACHINE_CATEGORIES as Record<string, string>)[v.machineCategory]
+      : null,
+    v.bodyMake,
+    v.traction,
+    type.label,
+    type.slug.replace(/-/g, " "),
+    type.path.slice(1),
+  ];
+  return [
+    ...new Set(words.filter((w): w is string => !!w).map((w) => plainText(w))),
+  ].join(" ");
+}
+
 async function syncSearchFields(tx: Db, vehicleId: string) {
   const [v] = await tx
     .select()
@@ -1402,9 +1436,7 @@ async function syncSearchFields(tx: Db, vehicleId: string) {
     .set({
       makeSlug: v.make ? slugify(brandName(v.make)) : null,
       modelSlug: v.model ? slugify(v.model) : null,
-      searchText: plainText(
-        [v.make, v.model, v.version].filter(Boolean).join(" "),
-      ),
+      searchText: searchTextOf(v),
       rankScore: v.publishedAt
         ? Math.floor(v.publishedAt.getTime() / DAY_MS) + points
         : 0,

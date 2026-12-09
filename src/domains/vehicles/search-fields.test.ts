@@ -71,7 +71,8 @@ describe("campos de busca e relevância", () => {
     expect(await vehicleRow(t.db, vehicleId)).toMatchObject({
       makeSlug: "chevrolet",
       modelSlug: "onix",
-      searchText: "gm - chevrolet onix onix hatch lt 1.0 12v flex 5p mec.",
+      searchText:
+        "gm - chevrolet onix onix hatch lt 1.0 12v flex 5p mec. carro carros",
     });
   });
 
