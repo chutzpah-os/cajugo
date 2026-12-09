@@ -23,7 +23,7 @@ Já no ar antes deste plano: faixa de tipos, páginas `/motos` etc., Buscar · V
 
 ## Vitrine e página
 - [x] **T010** Filtro real por tipo (sai o `sql\`false\``), marcas e contagem por tipo, `typeCounts` na lista Tipo. · _TIP-FR-007_
-- [ ] **T011** Filtros de cada tipo (cilindrada, horas, tração) na URL, nos chips, na folha e na lateral. · _TIP-FR-007_
+- [x] **T011** Filtros de cada tipo (cilindrada, horas, tração) na URL, nos chips, na folha e na lateral. · _TIP-FR-007_
 - [ ] **T012** Ficha do tipo na página [1b] e horas no lugar de km no card. · _TIP-FR-006_
 - [ ] **T013** `searchText` com o tipo e os campos novos ("moto 160"). · _TIP-FR-009_
 - [ ] **T014** Catálogo da loja: filtro Tipo só com mais de um tipo. · _TIP-FR-011_

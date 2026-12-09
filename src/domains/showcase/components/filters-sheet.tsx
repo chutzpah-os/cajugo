@@ -3,7 +3,10 @@
 import { useRef, useState, type ReactNode } from "react";
 import { Chip } from "@/ui/chip";
 import { ChevronDownIcon, FilterIcon } from "@/ui/icons";
-import { activeFilters, type Filters } from "../filters";
+import { activeFilters, typeFilterSections, type Filters } from "../filters";
+import type { TypeFilter } from "@/domains/vehicles/type-specs";
+
+const TYPE_CHIPS: string[] = ["km", "cambio", "cilindrada", "horas", "tracao"];
 import {
   FiltersForm,
   type FilterSection,
@@ -36,6 +39,17 @@ const CHIPS: {
   },
   { section: "km", label: "Km", on: (f) => f.kmTo !== undefined },
   { section: "cambio", label: "Câmbio", on: (f) => f.transmissions.length > 0 },
+  {
+    section: "cilindrada",
+    label: "Cilindrada",
+    on: (f) => f.ccFrom !== undefined || f.ccTo !== undefined,
+  },
+  { section: "horas", label: "Horas", on: (f) => f.hoursTo !== undefined },
+  {
+    section: "tracao",
+    label: "Tração",
+    on: (f) => (f.tractions?.length ?? 0) > 0,
+  },
   {
     section: "procedencia",
     label: "Procedência",
@@ -108,6 +122,11 @@ export function FiltersSheet({
         {CHIPS.filter(
           (c) =>
             !(lockMake && c.section === "marca") &&
+            // Chips do tipo só quando são do tipo (TIP-FR-007).
+            (!TYPE_CHIPS.includes(c.section) ||
+              typeFilterSections(filters.type).includes(
+                c.section as TypeFilter,
+              )) &&
             !(c.section === "cidade" && (cities?.length ?? 0) < 2),
         ).map((c) => (
           <Chip

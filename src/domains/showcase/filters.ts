@@ -2,6 +2,11 @@ import {
   PROVENANCE_FILTERS,
   type ProvenanceFilter,
 } from "@/domains/vehicles/provenance";
+import {
+  TRACTIONS,
+  TYPE_SPECS,
+  type TypeFilter,
+} from "@/domains/vehicles/type-specs";
 import type { DiscoveryKey } from "./discovery-urls";
 import {
   isVehicleType,
@@ -68,6 +73,11 @@ export type Filters = {
   fuels: string[];
   /** Procedência (019, PRO-FR-006): `?procedencia=limpo,leilao`. */
   provenances?: ProvenanceFilter[];
+  /** Filtros de cada tipo (014, TIP-FR-007): `?cc_de=&cc_ate=&horas_ate=&tracao=`. */
+  ccFrom?: number;
+  ccTo?: number;
+  hoursTo?: number;
+  tractions?: string[];
   sort: Sort;
   q?: string;
 };
@@ -123,6 +133,10 @@ export function parseFilters(params: Params): Filters {
     transmissions: listIn(params.cambio, TRANSMISSIONS),
     fuels: listIn(params.combustivel, FUELS),
     ...provenancesOf(params.procedencia),
+    ...optional("ccFrom", intIn(params.cc_de, 1, 10_000)),
+    ...optional("ccTo", intIn(params.cc_ate, 1, 10_000)),
+    ...optional("hoursTo", intIn(params.horas_ate, 1, 500_000)),
+    ...tractionsOf(params.tracao),
     sort: SORTS[one(params.ordem) as keyof typeof SORTS] ?? "relevance",
     ...(q ? { q } : {}),
   };
@@ -141,6 +155,29 @@ function provenancesOf(v: Params[string]): {
     ),
   ];
   return list.length ? { provenances: list } : {};
+}
+
+/** `?tracao=4x4,6x4`: só as trações conhecidas (TIP-FR-007). */
+function tractionsOf(v: Params[string]): { tractions?: string[] } {
+  const known: readonly string[] = TRACTIONS;
+  const list = [
+    ...new Set(
+      one(v)
+        .split(",")
+        .map((x) => x.trim())
+        .filter((x) => known.includes(x)),
+    ),
+  ];
+  return list.length ? { tractions: list } : {};
+}
+
+/**
+ * Seções e chips de filtro do tipo (TIP-FR-007): sem tipo, os do carro (km e câmbio).
+ */
+export function typeFilterSections(
+  type: VehicleTypeSlug | undefined,
+): readonly TypeFilter[] {
+  return TYPE_SPECS[type ?? "carro"].filters;
 }
 
 /** `?modelo=bmw--x1,fiat--argo`: o modelo dentro da marca. */
@@ -199,6 +236,10 @@ export function filtersToQuery(f: Filters): string {
   if (f.fuels.length)
     p.set("combustivel", f.fuels.map((t) => keyOf(FUELS, t)).join(","));
   if (f.provenances?.length) p.set("procedencia", f.provenances.join(","));
+  if (f.ccFrom !== undefined) p.set("cc_de", String(f.ccFrom));
+  if (f.ccTo !== undefined) p.set("cc_ate", String(f.ccTo));
+  if (f.hoursTo !== undefined) p.set("horas_ate", String(f.hoursTo));
+  if (f.tractions?.length) p.set("tracao", f.tractions.join(","));
   if (f.sort !== "relevance") p.set("ordem", keyOf(SORTS, f.sort));
   if (f.q) p.set("q", f.q);
   return p.toString().replaceAll("%2C", ",");
@@ -214,7 +255,10 @@ export function activeFilters(f: Filters): number {
     (f.kmTo !== undefined ? 1 : 0) +
     (f.transmissions.length ? 1 : 0) +
     (f.fuels.length ? 1 : 0) +
-    (f.provenances?.length ? 1 : 0)
+    (f.provenances?.length ? 1 : 0) +
+    (f.ccFrom !== undefined || f.ccTo !== undefined ? 1 : 0) +
+    (f.hoursTo !== undefined ? 1 : 0) +
+    (f.tractions?.length ? 1 : 0)
   );
 }
 

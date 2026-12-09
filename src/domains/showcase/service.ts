@@ -126,6 +126,10 @@ function filterConditions(f: Filters): (SQL | undefined)[] {
       ? inArray(vehicles.transmission, f.transmissions)
       : undefined,
     f.fuels.length ? inArray(vehicles.fuel, f.fuels) : undefined,
+    f.ccFrom !== undefined ? gte(vehicles.displacementCc, f.ccFrom) : undefined,
+    f.ccTo !== undefined ? lte(vehicles.displacementCc, f.ccTo) : undefined,
+    f.hoursTo !== undefined ? lte(vehicles.hoursUsed, f.hoursTo) : undefined,
+    f.tractions?.length ? inArray(vehicles.traction, f.tractions) : undefined,
     f.provenances?.length
       ? or(...f.provenances.map(provenanceWhere))
       : undefined,

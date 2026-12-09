@@ -15,9 +15,11 @@ import {
   PROVENANCE_OPTIONS,
   SORT_OPTIONS,
   TRANSMISSION_OPTIONS,
+  typeFilterSections,
   type Filters,
 } from "../filters";
 import type { ProvenanceFilter } from "@/domains/vehicles/provenance";
+import { TRACTIONS, type TypeFilter } from "@/domains/vehicles/type-specs";
 import { useCatalogNavigation } from "./catalog-navigation";
 import type { ListSource } from "../list-source";
 
@@ -29,7 +31,7 @@ export type MakeOption = {
   children?: MakeOption[];
 };
 export type FilterSection =
-  "marca" | "cidade" | "preco" | "ano" | "km" | "cambio" | "procedencia";
+  "marca" | "cidade" | "preco" | "ano" | "procedencia" | TypeFilter;
 
 const COUNT_PAUSE_MS = 300;
 const KM_MAX = 300_000;
@@ -146,6 +148,8 @@ export function FiltersForm({
   }
 
   const km = Math.min(draft.kmTo ?? KM_MAX, KM_MAX);
+  /** Filtros do tipo escolhido (TIP-FR-007); sem tipo, os do carro. */
+  const shows = (f: TypeFilter) => typeFilterSections(draft.type).includes(f);
   const chipSize = layout === "side" ? "sm" : "md";
   const makeNodes: CheckNode[] = makes.map((m) => ({
     value: m.slug,
@@ -326,43 +330,107 @@ export function FiltersForm({
             />
           </div>
         </Group>
-        <Group id={`${idPrefix}-km`} title="Quilometragem">
-          <label className="flex flex-col gap-1 text-sm text-text-2">
-            {draft.kmTo === undefined
-              ? "Qualquer quilometragem"
-              : `Até ${km.toLocaleString("pt-BR")} km`}
-            <input
-              type="range"
-              aria-label="Quilometragem máxima"
-              min={KM_STEP}
-              max={KM_MAX}
-              step={KM_STEP}
-              value={km}
+        {shows("km") && (
+          <Group id={`${idPrefix}-km`} title="Quilometragem">
+            <label className="flex flex-col gap-1 text-sm text-text-2">
+              {draft.kmTo === undefined
+                ? "Qualquer quilometragem"
+                : `Até ${km.toLocaleString("pt-BR")} km`}
+              <input
+                type="range"
+                aria-label="Quilometragem máxima"
+                min={KM_STEP}
+                max={KM_MAX}
+                step={KM_STEP}
+                value={km}
+                onChange={(e) => {
+                  const v = Number(e.target.value);
+                  update({ ...draft, kmTo: v >= KM_MAX ? undefined : v });
+                }}
+                className="h-11 w-full accent-caju"
+              />
+            </label>
+          </Group>
+        )}
+        {shows("cilindrada") && (
+          <Group id={`${idPrefix}-cilindrada`} title="Cilindrada">
+            <div className="grid grid-cols-2 gap-2">
+              <TextField
+                id={`${idPrefix}-cc-from`}
+                label="De"
+                suffix="cc"
+                inputMode="numeric"
+                value={draft.ccFrom ?? ""}
+                onChange={(e) => {
+                  const v = digits(e.target.value);
+                  update({ ...draft, ccFrom: v ? Number(v) : undefined });
+                }}
+              />
+              <TextField
+                id={`${idPrefix}-cc-to`}
+                label="Até"
+                suffix="cc"
+                inputMode="numeric"
+                value={draft.ccTo ?? ""}
+                onChange={(e) => {
+                  const v = digits(e.target.value);
+                  update({ ...draft, ccTo: v ? Number(v) : undefined });
+                }}
+              />
+            </div>
+          </Group>
+        )}
+        {shows("horas") && (
+          <Group id={`${idPrefix}-horas`} title="Horas de uso">
+            <TextField
+              id={`${idPrefix}-hours-to`}
+              label="Até"
+              suffix="h"
+              inputMode="numeric"
+              value={draft.hoursTo ?? ""}
               onChange={(e) => {
-                const v = Number(e.target.value);
-                update({ ...draft, kmTo: v >= KM_MAX ? undefined : v });
+                const v = digits(e.target.value);
+                update({ ...draft, hoursTo: v ? Number(v) : undefined });
               }}
-              className="h-11 w-full accent-caju"
             />
-          </label>
-        </Group>
-        <Group id={`${idPrefix}-cambio`} title="Câmbio">
-          <CheckTree
-            label="Câmbio"
-            nodes={TRANSMISSION_OPTIONS.map((o) => ({
-              value: o.value,
-              label: o.label,
-            }))}
-            isOn={(v) => draft.transmissions.includes(v)}
-            onToggleParent={(n) =>
-              update({
-                ...draft,
-                transmissions: toggled(draft.transmissions, n.value),
-              })
-            }
-            onToggleChild={() => {}}
-          />
-        </Group>
+          </Group>
+        )}
+        {shows("tracao") && (
+          <Group id={`${idPrefix}-tracao`} title="Tração">
+            <CheckTree
+              label="Tração"
+              nodes={TRACTIONS.map((t) => ({ value: t, label: t }))}
+              isOn={(v) => !!draft.tractions?.includes(v)}
+              onToggleParent={(n) => {
+                const list = toggled(draft.tractions ?? [], n.value);
+                update({
+                  ...draft,
+                  tractions: list.length ? list : undefined,
+                });
+              }}
+              onToggleChild={() => {}}
+            />
+          </Group>
+        )}
+        {shows("cambio") && (
+          <Group id={`${idPrefix}-cambio`} title="Câmbio">
+            <CheckTree
+              label="Câmbio"
+              nodes={TRANSMISSION_OPTIONS.map((o) => ({
+                value: o.value,
+                label: o.label,
+              }))}
+              isOn={(v) => draft.transmissions.includes(v)}
+              onToggleParent={(n) =>
+                update({
+                  ...draft,
+                  transmissions: toggled(draft.transmissions, n.value),
+                })
+              }
+              onToggleChild={() => {}}
+            />
+          </Group>
+        )}
         <Group title="Combustível">
           <CheckTree
             label="Combustível"
