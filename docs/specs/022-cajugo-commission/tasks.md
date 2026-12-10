@@ -9,4 +9,4 @@ spec: 022
 - [x] **T004** Comissão na venda da equipe; confirmar ou contestar; desfazer cancela. · _COM-FR-003, 004, 007, COM-SEC-002_
 - [x] **T005** "Vendido por mim" sem comissão e conferência do admin; lista **Comissões**. · _COM-FR-008, 009_
 - [x] **T006** Cobrança por Pix e comissão vencida tira os veículos da vitrine. · _COM-FR-005, 006_
-- [ ] **T007** e2e e verificação. · _—_
+- [x] **T007** e2e e verificação. · _—_
