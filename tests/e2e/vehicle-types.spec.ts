@@ -12,7 +12,9 @@ test.describe("tipos de veículo", () => {
   test("[TIP-FR-003] [TIP-FR-004] [TIP-FR-005] [TIP-FR-006] [TIP-FR-015] [TIP-NFR-001] [TIP-NFR-002] cadastro muda a ficha com o tipo, sem recarregar", async ({
     page,
   }) => {
-    await page.goto(`/entrar?next=${encodeURIComponent("/painel/veiculos/novo")}`);
+    await page.goto(
+      `/entrar?next=${encodeURIComponent("/painel/veiculos/novo")}`,
+    );
     await signIn(page, accounts.owner.email);
     await page.waitForURL((u) => u.pathname === "/painel/veiculos/novo");
 
@@ -36,9 +38,9 @@ test.describe("tipos de veículo", () => {
     await expect(page.getByLabel("Horas de uso")).toBeVisible();
     await expect(page.getByLabel("Quilometragem")).toHaveCount(0);
     const brand = page.getByLabel("Marca", { exact: true });
-    await expect(brand.locator("option", { hasText: "Caterpillar" })).toHaveCount(
-      1,
-    );
+    await expect(
+      brand.locator("option", { hasText: "Caterpillar" }),
+    ).toHaveCount(1);
     await brand.selectOption("JCB");
     await page.getByLabel("Modelo", { exact: true }).selectOption("3CX");
     await expect(page.getByTestId("autosave")).toHaveText("Rascunho salvo", {
@@ -65,7 +67,9 @@ test.describe("tipos de veículo", () => {
       /noindex/,
     );
     // Chips do tipo: cilindrada no lugar do câmbio.
-    await expect(page.getByRole("button", { name: "Cilindrada" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Cilindrada" }),
+    ).toBeVisible();
     await expect(page.getByRole("button", { name: "Câmbio" })).toHaveCount(0);
     expect(await audit(page), "/motos 390").toEqual(CLEAN);
 

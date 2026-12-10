@@ -1,4 +1,4 @@
-import { asc, eq, like, notLike } from "drizzle-orm";
+import { asc, eq, like, notLike, sql } from "drizzle-orm";
 import {
   fipeBrands,
   fipeModels,
@@ -104,13 +104,20 @@ export async function brands(deps: FipeDeps, kind: FipeKind = "cars") {
     async () => {
       const list = await clientOf(deps).brands(kind);
       const at = nowOf(deps);
-      for (const b of list)
+      // Um insert só: a lista tem centenas de itens e o banco é remoto.
+      if (list.length)
         await deps.db
           .insert(fipeBrands)
-          .values({ id: prefix + b.id, name: b.name, syncedAt: at })
+          .values(
+            list.map((b) => ({
+              id: prefix + b.id,
+              name: b.name,
+              syncedAt: at,
+            })),
+          )
           .onConflictDoUpdate({
             target: fipeBrands.id,
-            set: { name: b.name, syncedAt: at },
+            set: { name: sql`excluded.name`, syncedAt: at },
           });
     },
   );
@@ -138,18 +145,20 @@ export async function models(deps: FipeDeps, brandId: string) {
       const kind = kindOfId(brandId);
       const fetched = await clientOf(deps).models(apiId(brandId), kind);
       const at = nowOf(deps);
-      for (const m of fetched)
+      if (fetched.length)
         await deps.db
           .insert(fipeModels)
-          .values({
-            id: PREFIX[kind] + m.id,
-            brandId,
-            name: m.name,
-            syncedAt: at,
-          })
+          .values(
+            fetched.map((m) => ({
+              id: PREFIX[kind] + m.id,
+              brandId,
+              name: m.name,
+              syncedAt: at,
+            })),
+          )
           .onConflictDoUpdate({
             target: fipeModels.id,
-            set: { name: m.name, syncedAt: at },
+            set: { name: sql`excluded.name`, syncedAt: at },
           });
     },
   );
@@ -183,16 +192,21 @@ export async function years(deps: FipeDeps, brandId: string, modelId: string) {
         kindOfId(brandId),
       );
       const at = nowOf(deps);
-      for (const y of fetched) {
-        const id = `${modelId}:${y.code}`;
+      if (fetched.length)
         await deps.db
           .insert(fipeYears)
-          .values({ id, modelId, label: y.label, syncedAt: at })
+          .values(
+            fetched.map((y) => ({
+              id: `${modelId}:${y.code}`,
+              modelId,
+              label: y.label,
+              syncedAt: at,
+            })),
+          )
           .onConflictDoUpdate({
             target: fipeYears.id,
-            set: { label: y.label, syncedAt: at },
+            set: { label: sql`excluded.label`, syncedAt: at },
           });
-      }
     },
   );
 }

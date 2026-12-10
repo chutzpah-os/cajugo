@@ -35,5 +35,5 @@ Já no ar antes deste plano: faixa de tipos, páginas `/motos` etc., Buscar · V
 - [x] **T021** Os tipos novos no banco e no cadastro: enum, `TYPE_SPECS` e a ficha da bicicleta elétrica (com a T001/T002). · _TIP-FR-022_
 
 ## Fechamento
-- [ ] **T016** e2e (Minha loja com Moto, cadastrar e publicar moto, filtrar Moto) em 390 e 1280 px; comparação com o design. · _TIP-NFR-001_
+- [x] **T016** e2e (Minha loja com Moto, cadastrar e publicar moto, filtrar Moto) em 390 e 1280 px; comparação com o design. · _TIP-NFR-001_
 - [ ] **T020** `/verify`: rastreabilidade, status `implemented`, PLAN.md. · _—_

@@ -8,3 +8,4 @@
 - 014 T005: a checagem por tipo fica no serviço (não no zod) porque depende do tipo já salvo no rascunho.
 - 014 T006: prefixo no id em vez de coluna `kind` evita migration e mantém os ids de carro já gravados; custo zero (mesma API gratuita, cache de 30 dias).
 - 014 T009: leilão, sinistro, GNV e ex-frota/locadora já são perguntados na Procedência (019); não repetir no Histórico.
+- 014 T016: e2e sem moto no seed do staging, para não mudar as contagens dos outros e2e; a vitrine com moto é coberta pelos testes de integração.
