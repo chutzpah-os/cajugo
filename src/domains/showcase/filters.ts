@@ -180,6 +180,13 @@ export function typeFilterSections(
   return TYPE_SPECS[type ?? "carro"].filters;
 }
 
+/**
+ * Catálogo do anunciante (TIP-FR-011): o filtro Tipo só aparece com veículos
+ * publicados de mais de um tipo.
+ */
+export const showsTypeFilter = (counts: Partial<Record<string, number>>) =>
+  Object.values(counts).filter((n) => (n ?? 0) > 0).length > 1;
+
 /** `?modelo=bmw--x1,fiat--argo`: o modelo dentro da marca. */
 function modelsOf(v: Params[string]): { models?: string[] } {
   const list = [

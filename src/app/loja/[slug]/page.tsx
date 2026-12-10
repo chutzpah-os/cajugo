@@ -19,7 +19,12 @@ import {
   cachedSearch,
   cachedStorePage,
 } from "@/domains/showcase/current";
-import { filtersToQuery, parseFilters } from "@/domains/showcase/filters";
+import {
+  filtersToQuery,
+  parseFilters,
+  showsTypeFilter,
+} from "@/domains/showcase/filters";
+import { TypeList } from "@/domains/showcase/components/type-strip";
 import { cloudName } from "@/platform/cloudinary/cloudinary";
 import { IMAGE_WIDTHS, imageUrlFor } from "@/platform/cloudinary/urls";
 import {
@@ -91,9 +96,9 @@ export default async function StorePage({
 
   const scope = { storeId: page.storeId };
   const filters = parseFilters(await searchParams);
-  const [result, { makes }, cityLinks] = await Promise.all([
+  const [result, { makes, types }, cityLinks] = await Promise.all([
     cachedSearch(scope, filters),
-    cachedFacets(scope),
+    cachedFacets(scope, filters.type),
     cachedDiscoveryLinks({
       city: page.city,
       state: page.state,
@@ -104,6 +109,8 @@ export default async function StorePage({
   const cloud = cloudName();
   const source = { kind: "store" as const, slug: page.slug };
   const path = `/loja/${page.slug}`;
+  // Tipo só quando o anunciante tem mais de um (TIP-FR-011).
+  const byType = showsTypeFilter(types);
 
   return (
     <>
@@ -159,6 +166,16 @@ export default async function StorePage({
           toolbar={
             makes.length > 0 || filtered ? (
               <CatalogToolbar
+                top={
+                  byType ? (
+                    <TypeList
+                      filters={filters}
+                      basePath={path}
+                      id="tipo-folha"
+                      counts={types}
+                    />
+                  ) : undefined
+                }
                 filters={filters}
                 makes={makes}
                 total={result.total}
@@ -170,6 +187,8 @@ export default async function StorePage({
           sidebar={
             makes.length > 0 || filtered ? (
               <FiltersSide
+                types={byType}
+                typeCounts={types}
                 filters={filters}
                 makes={makes}
                 total={result.total}

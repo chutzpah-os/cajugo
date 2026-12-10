@@ -26,7 +26,7 @@ Já no ar antes deste plano: faixa de tipos, páginas `/motos` etc., Buscar · V
 - [x] **T011** Filtros de cada tipo (cilindrada, horas, tração) na URL, nos chips, na folha e na lateral. · _TIP-FR-007_
 - [x] **T012** Ficha do tipo na página [1b] e horas no lugar de km no card. · _TIP-FR-006_
 - [x] **T013** `searchText` com o tipo e os campos novos ("moto 160"). · _TIP-FR-009_
-- [ ] **T014** Catálogo da loja: filtro Tipo só com mais de um tipo. · _TIP-FR-011_
+- [x] **T014** Catálogo da loja: filtro Tipo só com mais de um tipo. · _TIP-FR-011_
 - [ ] **T015** Páginas de tipo: `noindex` e fora do sitemap sem veículo; JSON-LD `ItemList`. · _TIP-FR-021, TIP-NFR-003_
 
 ## Tipos novos (2026-11-29)

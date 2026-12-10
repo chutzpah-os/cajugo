@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { filtersToQuery, type Filters } from "../filters";
 import type { MakeOption } from "./filters-form";
 import { FiltersSheet } from "./filters-sheet";
@@ -13,7 +14,10 @@ export function CatalogToolbar({
   source,
   lockMake = false,
   cities,
+  top,
 }: {
+  /** Seção antes das outras na folha (Tipo no catálogo, TIP-FR-011). */
+  top?: ReactNode;
   filters: Filters;
   makes: MakeOption[];
   total: number;
@@ -36,6 +40,7 @@ export function CatalogToolbar({
         source={source}
         lockMake={lockMake}
         cities={cities}
+        top={top}
       />
     </div>
   );
