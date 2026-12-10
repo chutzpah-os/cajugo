@@ -1,3 +1,4 @@
+import { vehicleType } from "./vehicle-types";
 import {
   and,
   count,
@@ -275,9 +276,17 @@ export async function discoverySitemap(db: Db): Promise<SitemapEntry[]> {
     const seen = pages.get(path);
     if (!seen || at > seen) pages.set(path, at);
   };
+  // Página de cada tipo (`/motos`, `/carros`…) só com veículo na vitrine (TIP-FR-021).
+  const typeRows = await db
+    .select({ type: vehicles.type, lastModified: max(vehicles.updatedAt) })
+    .from(vehicles)
+    .innerJoin(stores, eq(stores.id, vehicles.storeId))
+    .where(publicVisible("showcase"))
+    .groupBy(vehicles.type);
+  for (const r of typeRows)
+    if (r.lastModified) pages.set(vehicleType(r.type).path, r.lastModified);
   for (const r of rows) {
     if (!r.lastModified) continue;
-    touch({}, r.lastModified);
     if (r.makeSlug) {
       touch({ makeSlug: r.makeSlug }, r.lastModified);
       if (r.modelSlug)

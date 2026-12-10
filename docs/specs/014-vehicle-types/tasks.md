@@ -27,7 +27,7 @@ Já no ar antes deste plano: faixa de tipos, páginas `/motos` etc., Buscar · V
 - [x] **T012** Ficha do tipo na página [1b] e horas no lugar de km no card. · _TIP-FR-006_
 - [x] **T013** `searchText` com o tipo e os campos novos ("moto 160"). · _TIP-FR-009_
 - [x] **T014** Catálogo da loja: filtro Tipo só com mais de um tipo. · _TIP-FR-011_
-- [ ] **T015** Páginas de tipo: `noindex` e fora do sitemap sem veículo; JSON-LD `ItemList`. · _TIP-FR-021, TIP-NFR-003_
+- [x] **T015** Páginas de tipo: `noindex` e fora do sitemap sem veículo; JSON-LD `ItemList`. · _TIP-FR-021, TIP-NFR-003_
 
 ## Tipos novos (2026-11-29)
 - [x] **T018** Ilustrações novas dos 12 tipos atuais (SVG de `imgs/new` → `public/tipos/*.webp`). · _TIP-FR-023_
