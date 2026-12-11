@@ -10,6 +10,8 @@ const purgeOldLeads = vi.fn(async () => 3);
 vi.mock("@/domains/leads/service", () => ({ purgeOldLeads }));
 const purgeClosedNetwork = vi.fn(async () => 0);
 vi.mock("@/domains/sellers/shutdown", () => ({ purgeClosedNetwork }));
+const purgeApprovedDocuments = vi.fn(async () => 0);
+vi.mock("@/domains/stores/documents", () => ({ purgeApprovedDocuments }));
 const runBillingCycle = vi.fn(async () => ({
   opened: 4,
   pastDue: 2,

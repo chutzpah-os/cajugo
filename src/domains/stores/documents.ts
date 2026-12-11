@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq, isNotNull, lte, or } from "drizzle-orm";
 import { z } from "zod";
 import { authorizeTo, can } from "@/domains/auth/service";
 import type {
@@ -187,4 +187,57 @@ export async function documentFile(
     ...file,
     filename: `documento-${which}.${privateExtension(format)}`,
   };
+}
+
+/** Dias depois da aprovação em que as fotos do documento são apagadas (PFA-SEC-001). */
+export const DOCUMENT_RETENTION_DAYS = 30;
+
+/**
+ * Job diário (PFA-SEC-001): apaga no Cloudinary e na loja as fotos do documento das
+ * lojas aprovadas há mais de 30 dias. Idempotente; devolve quantas lojas limpou.
+ */
+export async function purgeApprovedDocuments(
+  db: Db,
+  now: Date,
+  cloudinary: Cloudinary,
+): Promise<number> {
+  const before = new Date(now.getTime() - DOCUMENT_RETENTION_DAYS * 86_400_000);
+  const due = await db
+    .select({
+      id: stores.id,
+      front: stores.documentFrontPublicId,
+      back: stores.documentBackPublicId,
+    })
+    .from(stores)
+    .where(
+      and(
+        lte(stores.approvedAt, before),
+        or(
+          isNotNull(stores.documentFrontPublicId),
+          isNotNull(stores.documentBackPublicId),
+        ),
+      ),
+    );
+  for (const store of due) {
+    for (const publicId of [store.front, store.back])
+      if (publicId) await cloudinary.destroy(publicId, "authenticated");
+    await db.transaction(async (tx) => {
+      await tx
+        .update(stores)
+        .set({
+          documentFrontPublicId: null,
+          documentFrontFormat: null,
+          documentBackPublicId: null,
+          documentBackFormat: null,
+        })
+        .where(eq(stores.id, store.id));
+      await logActivity(tx, {
+        userId: null,
+        action: "store.document_purged",
+        entity: "store",
+        entityId: store.id,
+      });
+    });
+  }
+  return due.length;
 }

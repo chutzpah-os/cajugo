@@ -328,6 +328,8 @@ export async function archiveCanceled(
       id: stores.id,
       logo: stores.logoPublicId,
       cover: stores.coverPublicId,
+      documentFront: stores.documentFrontPublicId,
+      documentBack: stores.documentBackPublicId,
     })
     .from(stores)
     .where(
@@ -355,6 +357,9 @@ export async function archiveCanceled(
     for (const id of images) await clients.cloudinary.destroy(id);
     for (const r of receipts)
       await clients.cloudinary.destroy(r.publicId!, "authenticated");
+    // Documento da pessoa física (023, PFA-SEC-001).
+    for (const id of [store.documentFront, store.documentBack])
+      if (id) await clients.cloudinary.destroy(id, "authenticated");
     for (const id of await storeAccountsToDelete(db, store.id))
       await clients.auth.adminDeleteUser(id);
 

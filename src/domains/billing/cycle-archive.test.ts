@@ -56,6 +56,10 @@ describe("ciclo de cobrança: arquivamento da loja cancelada", () => {
         instagram: "lojaa",
         logoPublicId: "staging/stores/a/logo",
         coverPublicId: "staging/stores/a/cover",
+        documentFrontPublicId: "staging/stores/a/document-front-1",
+        documentFrontFormat: "jpg",
+        documentBackPublicId: "staging/stores/a/document-back-1",
+        documentBackFormat: "jpg",
       })
       .where(eq(stores.id, a.storeId));
     const forSale = await car(t.db, a.storeId);
@@ -109,7 +113,7 @@ describe("ciclo de cobrança: arquivamento da loja cancelada", () => {
     return { a, forSale, sold };
   }
 
-  it("[CAN-FR-007] [CAN-SEC-003] 90 dias depois: apaga dados da loja, veículos, fotos, leads e a conta do dono; mantém o nome, as faturas e os pagamentos", async () => {
+  it("[CAN-FR-007] [CAN-SEC-003] [PFA-SEC-001] 90 dias depois: apaga dados da loja, veículos, fotos, leads e a conta do dono; mantém o nome, as faturas e os pagamentos", async () => {
     // Arrange
     const { a, forSale, sold } = await canceledStore();
     const deleteUser = vi.spyOn(auth, "adminDeleteUser");
@@ -135,6 +139,8 @@ describe("ciclo de cobrança: arquivamento da loja cancelada", () => {
       instagram: null,
       logoPublicId: null,
       coverPublicId: null,
+      documentFrontPublicId: null,
+      documentBackPublicId: null,
       cancelReason: null,
     });
     expect(store.slug).toMatch(/^arquivada-[0-9a-f]{8}$/);
@@ -148,6 +154,8 @@ describe("ciclo de cobrança: arquivamento da loja cancelada", () => {
         "staging/stores/a/logo",
         "staging/stores/a/cover",
         "staging/receipts/a/1",
+        "staging/stores/a/document-front-1",
+        "staging/stores/a/document-back-1",
       ]),
     );
     expect(await t.db.select().from(leads)).toHaveLength(0);

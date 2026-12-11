@@ -9,6 +9,7 @@ import {
   attachDocument,
   documentStatus,
   documentUpload,
+  purgeApprovedDocuments,
   type DocumentSide,
 } from "./documents";
 
@@ -113,5 +114,37 @@ describe("documento da pessoa física (023)", () => {
     await expect(
       documentUpload(deps(), a, { side: "front" }),
     ).rejects.toMatchObject({ status: 409 });
+  });
+
+  it("[PFA-SEC-001] as fotos são apagadas 30 dias depois da aprovação, não antes", async () => {
+    // Arrange
+    const a = await individual("ana", "52998224725");
+    const b = await individual("bia", "11144477735");
+    const ids = [await send(a, "front"), await send(a, "back")];
+    await send(b, "front");
+    const approvedAt = new Date("2026-12-01T12:00:00Z");
+    await t.db
+      .update(stores)
+      .set({ approvedAt })
+      .where(eq(stores.id, a.storeId));
+    const day = (n: number) => new Date(approvedAt.getTime() + n * 86_400_000);
+
+    // Act + Assert
+    expect(await purgeApprovedDocuments(t.db, day(29), cloudinary)).toBe(0);
+    expect(await purgeApprovedDocuments(t.db, day(30), cloudinary)).toBe(1);
+    expect(cloudinary.destroyed).toEqual(expect.arrayContaining(ids));
+    const [row] = await t.db
+      .select()
+      .from(stores)
+      .where(eq(stores.id, a.storeId));
+    expect(row.documentFrontPublicId).toBeNull();
+    expect(row.documentBackPublicId).toBeNull();
+    // Ainda não aprovada: a foto fica para a verificação.
+    const [pending] = await t.db
+      .select()
+      .from(stores)
+      .where(eq(stores.id, b.storeId));
+    expect(pending.documentFrontPublicId).not.toBeNull();
+    expect(await purgeApprovedDocuments(t.db, day(31), cloudinary)).toBe(0);
   });
 });

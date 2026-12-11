@@ -6,6 +6,7 @@ import { ALERTS_TAG } from "@/domains/buyers/tags";
 import { purgeExpiredContacts } from "@/domains/contacts/service";
 import { purgeOldLeads } from "@/domains/leads/service";
 import { purgeClosedNetwork } from "@/domains/sellers/shutdown";
+import { purgeApprovedDocuments } from "@/domains/stores/documents";
 import { STORES_TAG } from "@/domains/stores/tags";
 import { VEHICLES_TAG } from "@/domains/vehicles/tags";
 import { getCloudinary } from "@/platform/cloudinary/cloudinary";
@@ -40,6 +41,12 @@ export async function GET(request: Request) {
     const purgedLeads = await purgeOldLeads(db, now);
     // Fim da Rede Caju (024, END-SEC-001): documento e Pix de quem não tem a receber.
     const closedSellers = await purgeClosedNetwork(db, now, getCloudinary());
+    // Documento da pessoa física, 30 dias depois da aprovação (023, PFA-SEC-001).
+    const purgedDocuments = await purgeApprovedDocuments(
+      db,
+      now,
+      getCloudinary(),
+    );
     // Ciclo de cobrança (011): fatura, atraso e suspensão; fim do período e
     // arquivamento das canceladas (011b), que apaga a conta de login e os arquivos.
     // Sem mensalidade (025, EXC-FR-004): a regra decide se o ciclo cobra.
@@ -62,6 +69,7 @@ export async function GET(request: Request) {
       expiredAlerts,
       purgedLeads,
       closedSellers,
+      purgedDocuments,
       ...billing,
       durationMs: Date.now() - now.getTime(),
     });
