@@ -3,7 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { SETTINGS_TAG } from "@/domains/settings/service";
 import { STORES_TAG } from "@/domains/stores/service";
 import { VEHICLES_TAG } from "@/domains/vehicles/service";
-import { getDb } from "@/platform/db/client";
+import { getCacheDb } from "@/platform/db/client";
 import type { SitemapId } from "@/platform/seo/indexing";
 import type { DiscoveryKey } from "./discovery-urls";
 import type { Filters } from "./filters";
@@ -37,43 +37,43 @@ export async function cachedSearch(
 ) {
   "use cache";
   tagged();
-  return searchShowcase(getDb(), { scope, filters, cursor });
+  return searchShowcase(getCacheDb(), { scope, filters, cursor });
 }
 
 export async function cachedCount(scope: Scope, filters: Filters) {
   "use cache";
   tagged();
-  return countMatches(getDb(), scope, filters);
+  return countMatches(getCacheDb(), scope, filters);
 }
 
 export async function cachedFacets(scope: Scope, type?: VehicleTypeSlug) {
   "use cache";
   tagged();
-  return facets(getDb(), scope, type);
+  return facets(getCacheDb(), scope, type);
 }
 
 export async function cachedStorePage(slug: string) {
   "use cache";
   tagged();
-  return storePage(getDb(), slug);
+  return storePage(getCacheDb(), slug);
 }
 
 export async function cachedVehiclePage(id: string) {
   "use cache";
   tagged();
-  return vehiclePage(getDb(), id);
+  return vehiclePage(getCacheDb(), id);
 }
 
 export async function cachedSitemap(kind: Exclude<SitemapId, "pages">) {
   "use cache";
   tagged();
-  return sitemapEntries(getDb(), kind);
+  return sitemapEntries(getCacheDb(), kind);
 }
 
 export async function cachedDiscoveryPage(key: DiscoveryKey) {
   "use cache";
   tagged();
-  return discoveryPage(getDb(), key);
+  return discoveryPage(getCacheDb(), key);
 }
 
 export async function cachedDiscoveryLinks(
@@ -81,5 +81,5 @@ export async function cachedDiscoveryLinks(
 ) {
   "use cache";
   tagged();
-  return discoveryLinks(getDb(), v);
+  return discoveryLinks(getCacheDb(), v);
 }

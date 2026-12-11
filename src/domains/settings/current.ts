@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from "next/cache";
-import { getDb } from "@/platform/db/client";
+import { getCacheDb } from "@/platform/db/client";
 import { getSettings, SETTINGS_TAG } from "./service";
 
 export { SETTINGS_TAG };
@@ -15,5 +15,5 @@ export async function currentSettings() {
   "use cache";
   cacheTag(SETTINGS_TAG);
   cacheLife({ stale: 30, revalidate: 30, expire: 60 });
-  return getSettings(getDb());
+  return getSettings(getCacheDb());
 }
