@@ -131,7 +131,7 @@ async function Content({
               </div>
               {/* Link, indicações e crédito aqui mesmo, sem outra página (012). */}
               <div className="divide-y divide-line-2 border-t border-line-2">
-                <Disclosure title="Meu link" testId="referral-link">
+                <Disclosure title="Meu link" testId="referral-link" open>
                   <ReferralShare panel={referral[0]} />
                   {referral[0].enabled && <HowItWorks />}
                 </Disclosure>

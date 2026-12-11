@@ -26,7 +26,6 @@ test.describe("Caju Indica (010)", () => {
   }) => {
     // Link, indicações e crédito ficam na própria Conta (012).
     await enterAs(page, accounts.owner.email, "/painel/conta");
-    await page.getByTestId("referral-link").locator("summary").click();
     await expect(
       page.getByRole("heading", {
         name: "Ganhe R$ 50 por indicação que der certo",
@@ -56,7 +55,7 @@ test.describe("Caju Indica (010)", () => {
     // Landing do link [8c]: quem indicou, noindex e o cadastro com o código
     await page.goto(new URL(url).pathname);
     await expect(page.getByTestId("referral-from")).toHaveText(
-      /^Indicação de /,
+      /indicou a CajuGo para você\./,
     );
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
       "content",

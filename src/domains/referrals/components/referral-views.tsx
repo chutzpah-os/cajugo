@@ -38,23 +38,28 @@ export function ReferralShare({ panel }: { panel: ReferralPanel }) {
     );
   const message = `Quer vender seu veículo? A CajuGo vende pra você, sem mensalidade: ${panel.url}`;
   return (
-    <section className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4">
-      <h2 className="text-[19px] leading-tight font-extrabold">
-        Ganhe {brlWhole(REFERRAL_FLAT_CENTS)} por indicação que der certo
-      </h2>
-      <p className="text-sm text-text-2">
-        Quando a CajuGo aprova o anunciante e o primeiro veículo dele entra na
-        vitrine. Uma vez por anunciante.
-      </p>
-      <CopyLine label="Seu código" value={panel.code} />
-      <CopyLine label="Seu link" value={panel.url} />
-      <ButtonLink
-        href={`https://wa.me/?text=${encodeURIComponent(message)}`}
-        variant="whatsapp"
-        block
-      >
-        Enviar pelo WhatsApp
-      </ButtonLink>
+    <section className="flex flex-col overflow-hidden rounded-card border border-line bg-surface">
+      {/* Chamada em amarelo sobre o escuro, como [8a] e [9d]. */}
+      <div className="flex flex-col gap-1 bg-ink p-4">
+        <h2 className="text-[21px] leading-tight font-extrabold text-castanha">
+          Ganhe {brlWhole(REFERRAL_FLAT_CENTS)} por indicação que der certo
+        </h2>
+        <p className="text-sm text-on-dark-2">
+          Quando a CajuGo aprova o anunciante e o primeiro veículo dele entra na
+          vitrine. Uma vez por anunciante.
+        </p>
+      </div>
+      <div className="flex flex-col gap-3 p-4">
+        <CopyLine label="Seu código" value={panel.code} />
+        <CopyLine label="Seu link" value={panel.url} />
+        <ButtonLink
+          href={`https://wa.me/?text=${encodeURIComponent(message)}`}
+          variant="whatsapp"
+          block
+        >
+          Enviar pelo WhatsApp
+        </ButtonLink>
+      </div>
     </section>
   );
 }

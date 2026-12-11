@@ -33,6 +33,9 @@ export default async function ReferralLanding({
 }: PageProps<"/i/[codigo]">) {
   const { codigo } = await params;
   const view = await cachedLanding(codigo);
+  const code = new URLSearchParams(view.signupUrl.split("?")[1] ?? "").get(
+    "codigo",
+  );
   return (
     <>
       <SiteHeader />
@@ -40,32 +43,57 @@ export default async function ReferralLanding({
         {view.referrerName && (
           <p
             data-testid="referral-from"
-            className="self-start rounded-badge bg-caju-soft px-3 py-1 text-sm font-bold text-caju-deep"
+            className="flex items-center gap-3 rounded-card bg-caju-soft p-3 text-sm text-caju-deep"
           >
-            Indicação de {view.referrerName}
-          </p>
-        )}
-        <h1 className="text-[26px] leading-tight font-extrabold tracking-[-0.02em]">
-          Quer vender seu veículo? A gente vende pra você.
-        </h1>
-        <section className="flex flex-col gap-3 rounded-card border border-line bg-surface p-5">
-          <p className="text-sm font-bold text-text-2">Como funciona</p>
-          <p className="text-[30px] font-extrabold">
-            R$ 0
-            <span className="text-base font-semibold text-text-2">
-              {" "}
-              de mensalidade
+            <span
+              aria-hidden
+              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-extrabold text-white"
+            >
+              {view.referrerName.slice(0, 2).toUpperCase()}
+            </span>
+            <span>
+              <strong>{view.referrerName}</strong> indicou a CajuGo para você.
             </span>
           </p>
-          <ul className="flex flex-col gap-1 text-sm text-text-2">
+        )}
+        <div className="flex flex-col gap-2">
+          <h1 className="text-[30px] leading-tight font-extrabold tracking-[-0.02em]">
+            Quer vender seu veículo? A gente vende pra você.
+          </h1>
+          <p className="text-[15px] text-text-2">
+            Você anuncia, a equipe CajuGo atende e negocia. Sem mensalidade.
+          </p>
+        </div>
+        <section className="flex flex-col gap-3 rounded-card border border-ink bg-surface p-5">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 className="text-[19px] font-extrabold">Anúncio CajuGo</h2>
+            <p className="text-[17px] font-extrabold">
+              R$ 0
+              <span className="text-xs font-semibold text-text-3">
+                /mensalidade
+              </span>
+            </p>
+          </div>
+          <ul className="flex flex-col gap-2 text-sm">
             {PLAN.map((item) => (
-              <li key={item}>✓ {item}</li>
+              <li key={item} className="flex items-start gap-2">
+                <span aria-hidden className="font-extrabold text-ok">
+                  ✓
+                </span>
+                {item}
+              </li>
             ))}
           </ul>
           <ButtonLink href={view.signupUrl} block>
             Quero anunciar meu veículo
           </ButtonLink>
         </section>
+        {code && (
+          <p className="text-center text-xs text-text-3">
+            Código <code className="font-mono font-bold text-ink">{code}</code>{" "}
+            aplicado automaticamente.
+          </p>
+        )}
       </main>
       <SiteFooter />
     </>
