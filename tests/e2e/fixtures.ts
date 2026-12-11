@@ -54,6 +54,8 @@ export async function audit(page: Page) {
     };
     const exempt = (el: Element) =>
       !!el.closest("[aria-hidden=true]") ||
+      // Campo de arquivo só para leitor de tela: quem toca é o botão visível ao lado.
+      el.matches(".sr-only") ||
       (el.matches("a") && getComputedStyle(el).display === "inline");
     const small = [
       ...document.querySelectorAll(

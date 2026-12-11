@@ -83,8 +83,13 @@ test("[HOM-FR-004] [HOM-FR-005] menu do celular: as mesmas seções, cada uma ab
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Abrir menu" }).click();
   const menu = page.getByRole("navigation", { name: "Menu principal" });
+  // Um clique antes da hidratação se perde; tenta de novo enquanto o menu está fechado.
+  await expect(async () => {
+    if (!(await menu.isVisible()))
+      await page.getByRole("button", { name: "Abrir menu" }).click();
+    await expect(menu).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 20_000 });
   for (const label of ["Comprar", "Vender", "Serviços", "Descobrir"])
     await expect(menu.getByText(label, { exact: true })).toBeVisible();
 

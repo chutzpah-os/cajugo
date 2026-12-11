@@ -158,6 +158,7 @@
 
 ## 012 · Fidelidade ao design nas telas já entregues — todas as telas de 001 a 011b, 15b
 - Pedido do dono do produto (2026-11-24): seguir o design de forma fiel. Comparação lado a lado com as capturas de `docs/design/telas/` em 390 e 1280 px; cabeçalho escuro com KPIs, sidebar escura no desktop, card de loja com sigla, selos, tabela de veículos [15b], card escuro da assinatura em [3c]. Sem mudar regra de negócio. Spec em `docs/specs/012-design-fidelity/` (draft).
+> ✅ **Implementada** em 2026-12-11 (`docs/specs/012-design-fidelity/`): telas conferidas com as capturas em 390 e 1280 px (`comparacao.md` sem pendência), e2e `design-fidelity.spec.ts` com auditoria de toque/rótulo/rolagem, botões pequenos com 44 px, LCP 0,24–0,67 s e CLS 0 no build de produção (4G, CPU 4×). Suíte e2e: 145 passaram, 0 falharam.
 
 ## 012b · Admin: painel, lojas, usuários e detalhe da loja — telas 4a, 1d, 6g, 4c (equipe e logs), 15c
 > ✅ **Implementada** em 2026-11-25 (`docs/specs/012b-admin-panel/`): painel [4a] e Visão geral [15c] com KPIs, Precisa de atenção e Comprovantes Pix inline; Lojas [1d] com Veículos CajuGo e Usuários; Nova loja; detalhe da loja [6g] com editar, senha temporária, histórico no Log e suspender/reativar; Equipe CajuGo na Conta; Log com regras e logs de atividade; menu Mais no celular. Migration `0024` no staging e no prod. A fila de aprovação inline vai com a 005b.

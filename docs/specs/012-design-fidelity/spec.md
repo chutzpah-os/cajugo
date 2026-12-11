@@ -2,7 +2,7 @@
 id: 012
 slug: design-fidelity
 title: Fidelidade ao design nas telas já entregues
-status: in-progress
+status: implemented
 owner: dono do produto
 created: 2026-11-24
 ---

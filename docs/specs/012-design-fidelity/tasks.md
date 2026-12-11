@@ -41,6 +41,6 @@ Decisões D1–D5 do plano aprovadas em 2026-11-24.
 - [x] **T022** [11a] menu, [5b] landing, [5c] cadastro. · _DSG-FR-009_
 
 ## Fase 6 — Fechamento
-- [ ] **T023** Textos-padrão §6/§8 conferidos em todas as telas; `DESIGN.md` §8 com o padrão do desktop sem captura. · _DSG-FR-014, DSG-FR-017_
-- [ ] **T024** Acessibilidade e SEO: `audit()` em 390/1280 em todas as telas, checklist do `SEO.md` §6, build e LCP. · _DSG-NFR-002, DSG-NFR-003, DSG-SEC-001_
-- [ ] **T025** Verificação: `comparacao.md` completa, rastreabilidade, suíte e2e; status `implemented` e `docs/PLAN.md`. · _—_
+- [x] **T023** Textos-padrão §6/§8 conferidos em todas as telas; `DESIGN.md` §8 com o padrão do desktop sem captura. · _DSG-FR-014, DSG-FR-017_
+- [x] **T024** Acessibilidade e SEO: `audit()` em 390/1280 em todas as telas, checklist do `SEO.md` §6, build e LCP. · _DSG-NFR-002, DSG-NFR-003, DSG-SEC-001_
+- [x] **T025** Verificação: `comparacao.md` completa, rastreabilidade, suíte e2e; status `implemented` e `docs/PLAN.md`. · _—_
