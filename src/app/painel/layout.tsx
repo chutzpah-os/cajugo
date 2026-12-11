@@ -13,6 +13,8 @@ import { getDb } from "@/platform/db/client";
 import { can } from "@/domains/auth/service";
 import { ContractStep } from "@/domains/listing/components/contract-step";
 import { contractStatus } from "@/domains/listing/service";
+import { DocumentStep } from "@/domains/stores/components/document-step";
+import { documentStatus } from "@/domains/stores/documents";
 
 /** "Leads" com o número de leads novos da loja, sem cache (LED-FR-011, LED-NFR-003). */
 const navCounts: NavCounts = async (session) => ({
@@ -21,7 +23,8 @@ const navCounts: NavCounts = async (session) => ({
 
 /**
  * Contrato de exclusividade de quem já anunciava (025, EXC-FR-003): aparece no topo de
- * todas as telas até o lojista aceitar; depois, o alerta da fatura [12f] (011).
+ * todas as telas até o lojista aceitar; depois, o documento da pessoa física (023) e
+ * o alerta da fatura [12f] (011).
  */
 const banner: Banner = async (session) => {
   if (session.storeId && can(session, "billing.manage")) {
@@ -32,6 +35,17 @@ const banner: Banner = async (session) => {
           <ContractStep
             rejectedReason={contract.rejectedReason}
             next="/painel/veiculos"
+          />
+        </div>
+      );
+    // Pessoa física: depois do contrato, o documento com foto (023, PFA-FR-002).
+    const document = await documentStatus(getDb(), session);
+    if (document.required && (!document.front || !document.back))
+      return (
+        <div className="pt-4">
+          <DocumentStep
+            sent={{ front: document.front, back: document.back }}
+            rejectedReason={contract.rejectedReason}
           />
         </div>
       );

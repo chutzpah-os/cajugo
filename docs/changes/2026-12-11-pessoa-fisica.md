@@ -2,3 +2,4 @@
 
 - 023 T001: migration 0035 (aditiva) com as fotos do documento na loja (frente e verso, privadas) e índice único do CPF. Aplicada no staging; no prod, pendente de autorização.
 - 023 T002: cadastro [5c] começa com Pessoa física (CPF) ou Lojista (CNPJ), validados e guardados na loja; CPF repetido é recusado no cadastro e no pagamento (mensagem no campo e índice único). Prefixo dos requisitos: PFA.
+- 023 T003: pessoa física envia o documento com foto (frente e verso, foto ou PDF até 10 MB) no painel, depois do contrato; arquivo privado na pasta da loja, troca apaga a anterior.

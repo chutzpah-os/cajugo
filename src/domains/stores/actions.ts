@@ -29,6 +29,7 @@ import {
   updateStoreByAdmin,
   type CodeCheckView,
 } from "./service";
+import { attachDocument, documentUpload } from "./documents";
 import { checkSlug, type SlugCheck } from "./slug";
 
 async function ipHash() {
@@ -369,4 +370,56 @@ export async function updateStoreByAdminAction(
   } catch (error) {
     return formError(error);
   }
+}
+
+type DocumentResult =
+  { ok: true; upload?: SignedUpload } | { ok: false; message: string };
+
+async function documentDeps() {
+  return { db: getDb(), cloudinary: getCloudinary() };
+}
+
+/** Assinatura para a foto do documento da pessoa física (023, PFA-FR-002). */
+export async function documentUploadAction(input: {
+  side: string;
+}): Promise<DocumentResult> {
+  try {
+    return {
+      ok: true,
+      upload: await documentUpload(
+        await documentDeps(),
+        await currentSession(),
+        input,
+      ),
+    };
+  } catch (error) {
+    return documentError(error);
+  }
+}
+
+/** Guarda a foto enviada, depois de conferir no Cloudinary (PFA-SEC-001). */
+export async function attachDocumentAction(input: {
+  side: string;
+  publicId: string;
+}): Promise<DocumentResult> {
+  try {
+    await attachDocument(await documentDeps(), await currentSession(), input);
+    updateTag(STORES_TAG);
+    return { ok: true };
+  } catch (error) {
+    return documentError(error);
+  }
+}
+
+function documentError(error: unknown): DocumentResult {
+  if (error instanceof AppError)
+    return {
+      ok: false,
+      message:
+        error.errors[0]?.message ??
+        error.detail ??
+        "Não foi possível enviar. Tente de novo.",
+    };
+  logger.error("stores.document_failed", { error: errorMessage(error) });
+  return { ok: false, message: "Não foi possível enviar. Tente de novo." };
 }
