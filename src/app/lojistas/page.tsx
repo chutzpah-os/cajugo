@@ -58,7 +58,7 @@ const FAQ = [
   ],
   [
     "Preciso ter CNPJ?",
-    "Não. Com CPF você anuncia um veículo por vez. Com CNPJ, quantos quiser.",
+    "Não. Com CPF você anuncia um veículo por vez e envia a foto de um documento (RG ou CNH) para a gente conferir antes de o veículo aparecer. Com CNPJ, quantos quiser.",
   ],
 ] as const;
 

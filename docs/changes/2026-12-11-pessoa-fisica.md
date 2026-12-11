@@ -6,3 +6,4 @@
 - 023 T004: aprovação da pessoa física exige as duas fotos (409 sem elas); fila Aprovações mostra o tipo e os links do documento (rota privada /api/v1/stores/{id}/document/{side}); vendedor interno aprova e recusa os anunciantes da carteira; recusa apaga as fotos para o reenvio.
 - 023 T005: veículo publicado da pessoa física com documento pendente aparece no painel como Aguardando verificação (legenda: entra na vitrine depois da verificação do documento).
 - 023 T006: job diário apaga as fotos do documento 30 dias depois da aprovação (no Cloudinary e na loja, com registro); o arquivamento da loja cancelada (011b) também apaga.
+- 023 T007: textos da landing e do cadastro explicam o documento da pessoa física; e2e do cadastro com CPF até a fila Aprovações (arquivo privado abre para o admin e não para o anunciante).

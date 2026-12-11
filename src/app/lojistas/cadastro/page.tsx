@@ -81,6 +81,10 @@ export default function StoreSignupPage(
             q: "Quantos veículos posso anunciar?",
             a: "Com CPF, um por vez. Com CNPJ, quantos quiser.",
           },
+          {
+            q: "Por que pedem o meu documento?",
+            a: "Para evitar golpe: com CPF, você envia a foto do RG ou da CNH depois do contrato, e o veículo entra na vitrine quando a gente confere. Só a equipe CajuGo vê, e a foto é apagada 30 dias depois da aprovação.",
+          },
         ]}
       >
         <Suspense fallback={null}>
