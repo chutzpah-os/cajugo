@@ -261,6 +261,10 @@ test.describe("veículos do lojista", () => {
       }),
     );
     await other.goto("/lojistas/cadastro");
+    await other.getByRole("radio", { name: /Lojista/ }).check();
+    await other
+      .getByRole("textbox", { name: "CNPJ" })
+      .fill("11.222.333/0001-81");
     await other.getByLabel("Nome da loja").fill(`E2E Carros ${stamp}`);
     await expect(other.locator("#slug-status")).toHaveText("Disponível");
     await other.getByRole("combobox", { name: "Cidade" }).fill("Aracaj");

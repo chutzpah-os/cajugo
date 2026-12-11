@@ -24,6 +24,8 @@ export const VALID = {
   phone: "(79) 98888-7777",
   password: "senha-forte-1",
   terms: true,
+  kind: "cnpj",
+  taxId: "11.222.333/0001-81",
 };
 
 describe("registerStore (visitante)", () => {
@@ -331,6 +333,8 @@ describe("registerStore (proteções e conta existente)", () => {
         whatsapp: "79988887777",
         slug: "ana-veiculos",
         terms: true,
+        kind: "cnpj",
+        taxId: "11.222.333/0001-81",
       },
       { ipHash: "rede-a" },
     );
@@ -367,6 +371,8 @@ describe("registerStore (proteções e conta existente)", () => {
           whatsapp: "79988887777",
           slug: "ana-veiculos",
           terms: true,
+          kind: "cnpj",
+          taxId: "11.222.333/0001-81",
           referralCode: "ANA10",
         },
         { ipHash: "rede-a" },
@@ -385,6 +391,8 @@ describe("registerStore (proteções e conta existente)", () => {
       whatsapp: "79988887777",
       slug: "loja-equipe",
       terms: true,
+      kind: "cnpj",
+      taxId: "11.222.333/0001-81",
     };
 
     await expect(

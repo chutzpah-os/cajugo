@@ -15,7 +15,12 @@ import {
   undoSold,
   unpublish,
 } from "./service";
-import { storeOwner, vehicleRow, CLEAN_PROVENANCE } from "./testing/fixtures";
+import {
+  randomCpf,
+  storeOwner,
+  vehicleRow,
+  CLEAN_PROVENANCE,
+} from "./testing/fixtures";
 import { fakeFipe } from "./testing/fipe";
 
 describe("limite de anúncios da pessoa física", () => {
@@ -71,7 +76,7 @@ describe("limite de anúncios da pessoa física", () => {
       .update(stores)
       .set({
         taxIdType: type,
-        taxId: type === "cpf" ? "52998224725" : "11222333000181",
+        taxId: type === "cpf" ? randomCpf() : "11222333000181",
       })
       .where(eq(stores.id, s.storeId!));
   }

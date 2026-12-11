@@ -9,7 +9,12 @@ import {
   startCheckout,
   submitReceipt,
 } from "./service";
-import { configurePix, personWith, storeOwner } from "./testing/fixtures";
+import {
+  configurePix,
+  personWith,
+  randomCpf,
+  storeOwner,
+} from "./testing/fixtures";
 
 describe("fila de comprovantes [10b]", () => {
   let t: Awaited<ReturnType<typeof createTestDb>>;
@@ -30,7 +35,7 @@ describe("fila de comprovantes [10b]", () => {
 
   async function sent(slug: string, paidCents: number, at: string) {
     const s = await storeOwner(t.db, slug, `${slug}@x.com`);
-    await startCheckout(deps(), s, { taxId: "529.982.247-25" });
+    await startCheckout(deps(), s, { taxId: randomCpf() });
     const signed = await receiptUpload(deps(), s);
     cloudinary.simulateUpload(signed, { format: "png", bytes: 1000 });
     now = new Date(at);

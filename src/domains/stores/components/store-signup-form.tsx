@@ -17,6 +17,20 @@ import {
 } from "../actions";
 import { suggestSlug } from "../slug";
 
+/** Escolha do topo do cadastro (023, PFA-FR-001 e PFA-FR-005). */
+const KINDS = [
+  {
+    value: "cpf",
+    label: "Pessoa física",
+    help: "CPF · 1 veículo por vez, sem mensalidade",
+  },
+  {
+    value: "cnpj",
+    label: "Lojista",
+    help: "CNPJ · quantos quiser, sem mensalidade",
+  },
+] as const;
+
 /** Atraso das checagens ao vivo enquanto a pessoa digita. */
 const DEBOUNCE_MS = 400;
 
@@ -49,6 +63,8 @@ export function StoreSignupForm({
     registerStoreAction,
     null,
   );
+  const [kind, setKind] = useState<"" | "cpf" | "cnpj">("");
+  const [taxId, setTaxId] = useState("");
   const [storeName, setStoreName] = useState("");
   const [slug, setSlug] = useState("");
   const [slugEdited, setSlugEdited] = useState(false);
@@ -125,6 +141,62 @@ export function StoreSignupForm({
   return (
     <form action={action} className="relative flex flex-col gap-5" noValidate>
       <HoneypotField />
+      <fieldset className="flex flex-col gap-3">
+        <legend className="mb-2 text-[17px] font-extrabold">
+          Quem vai anunciar
+        </legend>
+        <div className="grid grid-cols-2 gap-3">
+          {KINDS.map((k) => (
+            <label
+              key={k.value}
+              className={`flex min-h-11 cursor-pointer flex-col gap-1 rounded-card border p-3 text-sm ${
+                kind === k.value
+                  ? "border-caju bg-caju-soft"
+                  : "border-line bg-surface"
+              }`}
+            >
+              <span className="flex items-center gap-2 font-extrabold">
+                <input
+                  type="radio"
+                  name="kind"
+                  value={k.value}
+                  checked={kind === k.value}
+                  onChange={() => setKind(k.value)}
+                  aria-label={k.label}
+                  aria-describedby={`kind-${k.value}-help`}
+                  className="size-5 accent-caju"
+                />
+                {k.label}
+              </span>
+              <span id={`kind-${k.value}-help`} className="text-xs text-text-3">
+                {k.help}
+              </span>
+            </label>
+          ))}
+        </div>
+        {err("kind") && <p className="text-xs text-caju-deep">{err("kind")}</p>}
+        {kind && (
+          <TextField
+            id="taxId"
+            name="taxId"
+            label={kind === "cpf" ? "CPF" : "CNPJ"}
+            inputMode="numeric"
+            maxLength={20}
+            placeholder={
+              kind === "cpf" ? "000.000.000-00" : "00.000.000/0000-00"
+            }
+            help={
+              kind === "cpf"
+                ? "Depois do contrato, você envia a foto do documento para a verificação."
+                : undefined
+            }
+            value={taxId}
+            onChange={(e) => setTaxId(e.target.value)}
+            error={err("taxId")}
+          />
+        )}
+      </fieldset>
+
       <fieldset className="flex flex-col gap-4">
         <legend className="mb-2 text-[17px] font-extrabold">
           Seu catálogo
@@ -132,8 +204,8 @@ export function StoreSignupForm({
         <TextField
           id="storeName"
           name="storeName"
-          label="Nome da loja"
-          help="Pessoa física? Use o seu nome."
+          label={kind === "cpf" ? "Nome no catálogo" : "Nome da loja"}
+          help={kind === "cpf" ? "Use o seu nome." : undefined}
           maxLength={60}
           autoComplete="organization"
           value={storeName}

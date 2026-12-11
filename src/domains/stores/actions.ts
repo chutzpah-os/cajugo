@@ -85,6 +85,8 @@ const FIELDS = [
   "phone",
   "password",
   "referralCode",
+  "kind",
+  "taxId",
 ] as const;
 
 /** Cadastro [5c] (STO-FR-003, 015): cria a loja, entra (visitante) e segue para o pagamento. */

@@ -3,7 +3,7 @@ import { payments } from "@/platform/db/schema";
 import type { Db } from "@/platform/db/types";
 import { eq } from "drizzle-orm";
 import { receiptUpload, startCheckout, submitReceipt } from "../service";
-import { storeOwner } from "./fixtures";
+import { randomCpf, storeOwner } from "./fixtures";
 
 /** Só testes: loja que passou por [5d] e enviou o comprovante; devolve o pagamento. */
 export async function storeInReview(
@@ -12,7 +12,7 @@ export async function storeInReview(
   paidCents = 10000,
 ) {
   const owner = await storeOwner(deps.db, slug, `${slug}@x.com`);
-  await startCheckout(deps, owner, { taxId: "529.982.247-25" });
+  await startCheckout(deps, owner, { taxId: randomCpf() });
   const signed = await receiptUpload(deps, owner);
   deps.cloudinary.simulateUpload(signed, { format: "png", bytes: 1000 });
   await submitReceipt(deps, owner, {

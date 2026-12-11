@@ -41,6 +41,8 @@ describe("registerStore com falha no meio", () => {
           phone: "79999990000",
           password: "senha-forte-1",
           terms: true,
+          kind: "cnpj",
+          taxId: "11.222.333/0001-81",
         },
         { ipHash: "rede-a" },
       ),

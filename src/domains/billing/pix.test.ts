@@ -4,7 +4,13 @@ import { createTestDb } from "@/platform/db/testing/test-db";
 import { FakeCloudinary } from "@/platform/cloudinary/fake-cloudinary";
 import { crc16 } from "@/platform/pix/br-code";
 import { pixView, receiptUpload, startCheckout } from "./service";
-import { configurePix, personWith, PIX, storeOwner } from "./testing/fixtures";
+import {
+  configurePix,
+  personWith,
+  PIX,
+  randomCpf,
+  storeOwner,
+} from "./testing/fixtures";
 
 describe("Pix [6c]", () => {
   let t: Awaited<ReturnType<typeof createTestDb>>;
@@ -21,7 +27,7 @@ describe("Pix [6c]", () => {
 
   async function readyToPay(slug = "loja-a", email = "a@x.com") {
     const s = await storeOwner(t.db, slug, email);
-    await startCheckout(deps(), s, { taxId: "529.982.247-25" });
+    await startCheckout(deps(), s, { taxId: randomCpf() });
     return s;
   }
 

@@ -8,6 +8,7 @@ import {
   ilike,
   inArray,
   isNotNull,
+  ne,
   or,
 } from "drizzle-orm";
 import { authorizeTo, can } from "@/domains/auth/service";
@@ -250,6 +251,27 @@ export async function startCheckout(
   const now = clock(deps);
   const settings = await getSettings(deps.db, now);
   if (!pixReady(settings.pix)) throw AppError.conflict(UNAVAILABLE);
+  if (taxId.type === "cpf") {
+    const [other] = await deps.db
+      .select({ id: stores.id })
+      .from(stores)
+      .where(
+        and(
+          eq(stores.taxIdType, "cpf"),
+          eq(stores.taxId, taxId.digits),
+          ne(stores.id, storeId),
+        ),
+      );
+    // O mesmo CPF não abre duas contas de anunciante (023, PFA-SEC-002).
+    if (other)
+      throw AppError.validation([
+        {
+          field: "taxId",
+          code: "taken",
+          message: "Este CPF já tem uma conta de anunciante.",
+        },
+      ]);
+  }
 
   await deps.db.transaction(async (tx) => {
     const [store] = await tx

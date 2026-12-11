@@ -190,6 +190,14 @@ export const stores = pgTable(
     approvedAt: timestamp("approved_at", { withTimezone: true }),
     approvedBy: uuid("approved_by").references((): AnyPgColumn => profiles.id),
     rejectedReason: text("rejected_reason"),
+    /**
+     * Foto do documento da pessoa física (023, PFA-FR-002): privada (`authenticated`,
+     * ADR 0011), apagada 30 dias depois da aprovação ou na recusa (PFA-SEC-001).
+     */
+    documentFrontPublicId: text("document_front_public_id"),
+    documentFrontFormat: text("document_front_format"),
+    documentBackPublicId: text("document_back_public_id"),
+    documentBackFormat: text("document_back_format"),
     /** Vendedor interno responsável pelo anunciante: a **carteira** (021, ATD-FR-003). */
     accountManagerId: uuid("account_manager_id").references(
       (): AnyPgColumn => profiles.id,
@@ -204,6 +212,10 @@ export const stores = pgTable(
   (t) => [
     index("stores_tax_id").on(t.taxId),
     index("stores_city_slug_status").on(t.citySlug, t.status),
+    // O mesmo CPF não abre duas contas de anunciante (023, PFA-SEC-002).
+    uniqueIndex("stores_cpf_unique")
+      .on(t.taxId)
+      .where(sql`${t.taxIdType} = 'cpf'`),
   ],
 ).enableRLS();
 

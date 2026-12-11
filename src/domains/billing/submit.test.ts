@@ -9,7 +9,12 @@ import {
   startCheckout,
   submitReceipt,
 } from "./service";
-import { configurePix, storeOwner, storeRow } from "./testing/fixtures";
+import {
+  configurePix,
+  randomCpf,
+  storeOwner,
+  storeRow,
+} from "./testing/fixtures";
 
 const MB = 1024 * 1024;
 
@@ -31,7 +36,7 @@ describe("envio do comprovante", () => {
 
   async function readyToPay(slug = "loja-a", email = "a@x.com") {
     const s = await storeOwner(t.db, slug, email);
-    await startCheckout(deps(), s, { taxId: "529.982.247-25" });
+    await startCheckout(deps(), s, { taxId: randomCpf() });
     return s;
   }
 

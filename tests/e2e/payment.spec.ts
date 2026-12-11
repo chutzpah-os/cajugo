@@ -46,6 +46,8 @@ async function actor(
 /** Cadastro de uma loja nova pela tela [5c]; termina em [5d]. */
 async function signUpStore(page: Page, stamp: string) {
   await page.goto("/lojistas/cadastro");
+  await page.getByRole("radio", { name: /Lojista/ }).check();
+  await page.getByRole("textbox", { name: "CNPJ" }).fill("11.222.333/0001-81");
   await page.getByLabel("Nome da loja").fill(`E2E Pix ${stamp}`);
   await expect(page.locator("#slug-status")).toHaveText("Disponível");
   await page.getByRole("combobox", { name: "Cidade" }).fill("Aracaj");

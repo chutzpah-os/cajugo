@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { parseTaxId } from "@/platform/br/tax-id";
 import { findCity } from "@/platform/geo/cities";
 import { hoursSchema } from "./hours";
 import { slugSchema } from "./slug";
@@ -37,6 +38,46 @@ function withCity<T extends { city: string; state: string }>(
   return { ...v, city: city.name, state: city.state };
 }
 
+/** Pessoa física (CPF) ou lojista (CNPJ), escolhido no topo do cadastro (023, PFA-FR-001). */
+const advertiserFields = {
+  kind: z.enum(["cpf", "cnpj"], { error: "Escolha pessoa física ou lojista." }),
+  taxId: z.string().trim().max(20, "Documento inválido."),
+};
+
+/** Cidade do IBGE e documento válido do tipo escolhido; grava só os dígitos. */
+function withCityAndTaxId<
+  T extends {
+    city: string;
+    state: string;
+    kind: "cpf" | "cnpj";
+    taxId: string;
+  },
+>(v: T, ctx: z.RefinementCtx) {
+  const city = findCity(v.city, v.state);
+  const tax = parseTaxId(v.taxId);
+  if (!city)
+    ctx.addIssue({
+      code: "custom",
+      path: ["city"],
+      message: "Escolha uma cidade da lista.",
+    });
+  if (!tax || tax.type !== v.kind)
+    ctx.addIssue({
+      code: "custom",
+      path: ["taxId"],
+      message:
+        v.kind === "cpf" ? "Informe um CPF válido." : "Informe um CNPJ válido.",
+    });
+  if (!city || !tax || tax.type !== v.kind) return z.NEVER;
+  return {
+    ...v,
+    city: city.name,
+    state: city.state,
+    taxId: tax.digits,
+    taxIdType: tax.type,
+  };
+}
+
 /** Cadastro [5c] de visitante: conta + loja (STO-FR-003/004). Sem campo privilegiado. */
 export const registerStoreSchema = z
   .object({
@@ -54,18 +95,20 @@ export const registerStoreSchema = z
       .min(8, "Use pelo menos 8 caracteres.")
       .max(200, "Use no máximo 200 caracteres."),
     terms: z.literal(true, { error: "Aceite os termos para continuar." }),
+    ...advertiserFields,
   })
   .strict()
-  .transform(withCity);
+  .transform(withCityAndTaxId);
 
 /** Cadastro de quem já está conectado: só os dados da loja (STO-FR-015). */
 export const addStoreSchema = z
   .object({
     ...storeFields,
     terms: z.literal(true, { error: "Aceite os termos para continuar." }),
+    ...advertiserFields,
   })
   .strict()
-  .transform(withCity);
+  .transform(withCityAndTaxId);
 
 /** Nova loja pelo admin (ADM-FR-005): loja + dono, sem senha, aceite nem indicação. */
 export const adminCreateStoreSchema = z

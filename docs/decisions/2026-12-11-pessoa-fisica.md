@@ -1,0 +1,6 @@
+# 023 · Anunciante pessoa física
+
+- Plano: aprovar a loja (025) passa a ser aprovar o documento da pessoa física; sem tela nova de verificação. As fotos ficam na própria loja, não numa tabela à parte, porque são 1 por loja e somem 30 dias depois da aprovação.
+- CPF único por índice parcial (só `cpf`): a checagem no serviço dá a mensagem; o índice segura dois cadastros ao mesmo tempo.
+- PFA-FR-005 substituído pela EXC-FR-006: com a 025 ninguém paga mensalidade.
+- Prefixo dos requisitos da 023 virou **PFA** (pessoa física anunciante): IND já era do Caju Indica (010, 018).

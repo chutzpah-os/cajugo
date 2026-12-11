@@ -49,6 +49,8 @@ describe("Minha loja", () => {
         phone: `7998${Math.floor(1000000 + Math.random() * 8999999)}`,
         password: "senha-forte-1",
         terms: true,
+        kind: "cnpj",
+        taxId: "11.222.333/0001-81",
       },
       { ipHash: crypto.randomUUID() },
     );

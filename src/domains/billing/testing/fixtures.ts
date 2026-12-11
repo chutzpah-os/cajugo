@@ -27,10 +27,17 @@ export async function storeOwner(
       phone: `7998${Math.floor(1000000 + Math.random() * 8999999)}`,
       password: "senha-forte-1",
       terms: true,
+      kind: "cnpj",
+      taxId: "11.222.333/0001-81",
       ...(extra.referralCode ? { referralCode: extra.referralCode } : {}),
     },
     { ipHash: crypto.randomUUID() },
   );
+  // Como as lojas de antes da 023: sem documento até o teste informar um.
+  await db
+    .update(stores)
+    .set({ taxId: null, taxIdType: null })
+    .where(eq(stores.id, storeId));
   return {
     userId,
     roles: ["store_owner"],
@@ -108,4 +115,16 @@ export async function payingStore(
     })
     .where(eq(stores.id, owner.storeId));
   return owner;
+}
+
+/** Só testes: CPF válido e diferente a cada chamada (o CPF é único por loja, 023). */
+export function randomCpf(): string {
+  const base = String(Math.floor(100000000 + Math.random() * 899999999));
+  const dv = (d: string, from: number) => {
+    const r =
+      [...d].reduce((acc, c, i) => acc + Number(c) * (from - i), 0) % 11;
+    return r < 2 ? "0" : String(11 - r);
+  };
+  const first = base + dv(base, 10);
+  return first + dv(first, 11);
 }

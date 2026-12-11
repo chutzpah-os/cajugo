@@ -75,7 +75,7 @@ test.describe("cadastro do lojista e Minha loja", () => {
     await expect(page).toHaveURL(/\/lojistas\/cadastro$/);
   });
 
-  test("[EXC-FR-001] [EXC-FR-002] [STO-FR-003] [STO-FR-004] [STO-FR-005] [STO-FR-006] [STO-FR-007] [STO-FR-014] cadastro pelo link de indicação leva ao pagamento", async ({
+  test("[PFA-FR-001] [EXC-FR-001] [EXC-FR-002] [STO-FR-003] [STO-FR-004] [STO-FR-005] [STO-FR-006] [STO-FR-007] [STO-FR-014] cadastro pelo link de indicação leva ao pagamento", async ({
     page,
   }) => {
     const stamp = Date.now().toString(36);
@@ -95,6 +95,15 @@ test.describe("cadastro do lojista e Minha loja", () => {
     await expect(
       page.getByText("Aceite os termos para continuar."),
     ).toBeVisible();
+    await expect(
+      page.getByText("Escolha pessoa física ou lojista."),
+    ).toBeVisible();
+
+    await page.getByRole("radio", { name: /Lojista/ }).check();
+
+    await page
+      .getByRole("textbox", { name: "CNPJ" })
+      .fill("11.222.333/0001-81");
 
     await page.getByLabel("Nome da loja").fill(`E2E Autos ${stamp}`);
     await expect(page.getByLabel("Endereço do catálogo")).toHaveValue(
@@ -135,6 +144,10 @@ test.describe("cadastro do lojista e Minha loja", () => {
     page,
   }) => {
     await page.goto("/lojistas/cadastro");
+    await page.getByRole("radio", { name: /Lojista/ }).check();
+    await page
+      .getByRole("textbox", { name: "CNPJ" })
+      .fill("11.222.333/0001-81");
     await page.getByLabel("Nome da loja").fill("Indicador E2E Veículos");
     await pickCity(page, "Aracaj", /Aracaju\/SE/);
     await page.getByLabel("Seu WhatsApp").fill("(79) 99876-5432");

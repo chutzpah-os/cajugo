@@ -170,6 +170,8 @@ describe("seedE2E", () => {
           phone: `7998${Math.floor(1000000 + Math.random() * 8999999)}`,
           password: "senha-boa-123",
           terms: true,
+          kind: "cnpj",
+          taxId: "11.222.333/0001-81",
         },
         { ipHash: crypto.randomUUID() },
       );

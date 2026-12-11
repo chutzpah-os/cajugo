@@ -16,6 +16,8 @@ import {
   removeReferralData,
 } from "@/domains/referrals/service";
 import { profiles, storeSlugRedirects, stores } from "@/platform/db/schema";
+import { isUniqueViolation } from "@/platform/db/errors";
+import type { TaxIdType } from "@/platform/br/tax-id";
 import type { Db } from "@/platform/db/types";
 import type {
   Cloudinary,
@@ -128,6 +130,7 @@ export async function registerStore(
 
   const code = await acceptedCode(deps, data.referralCode, data);
   await assertSlugAvailable(deps, data.slug);
+  await assertCpfFree(deps.db, data);
 
   const user = await deps.auth.adminCreateUser(data.email, data.password);
   try {
@@ -143,8 +146,33 @@ export async function registerStore(
     return { userId: user.id, storeId };
   } catch (error) {
     await deps.auth.adminDeleteUser(user.id);
-    throw error;
+    throw cpfTakenOr(error);
   }
+}
+
+const cpfTaken = () =>
+  fieldError(
+    "taxId",
+    "taken",
+    "Este CPF já tem uma conta de anunciante. Entre para continuar.",
+  );
+
+/** O mesmo CPF não abre duas contas de anunciante (023, PFA-SEC-002). */
+async function assertCpfFree(
+  db: Db,
+  data: { taxId: string; taxIdType: TaxIdType },
+) {
+  if (data.taxIdType !== "cpf") return;
+  const [other] = await db
+    .select({ id: stores.id })
+    .from(stores)
+    .where(and(eq(stores.taxIdType, "cpf"), eq(stores.taxId, data.taxId)));
+  if (other) throw cpfTaken();
+}
+
+/** Dois cadastros com o mesmo CPF ao mesmo tempo: o índice único segura o segundo. */
+function cpfTakenOr(error: unknown): unknown {
+  return isUniqueViolation(error) ? cpfTaken() : error;
 }
 
 async function assertSlugAvailable(deps: AuthDeps, slug: string) {
@@ -165,6 +193,9 @@ async function createStore(
     city: string;
     state: string;
     whatsapp: string;
+    /** Documento do cadastro público (023); a Nova loja do admin não pede. */
+    taxId?: string;
+    taxIdType?: TaxIdType;
   },
   code: string | null,
   now: Date,
@@ -184,6 +215,8 @@ async function createStore(
       city: data.city,
       state: data.state,
       whatsapp: data.whatsapp,
+      taxId: data.taxId,
+      taxIdType: data.taxIdType,
       ownerId: userId,
       slugReservedUntil: new Date(
         now.getTime() + SLUG_RESERVATION_DAYS * DAY_MS,
@@ -310,10 +343,15 @@ async function addStoreToAccount(
     phone: profile.phone ?? "",
   });
   await assertSlugAvailable(deps, data.slug);
+  await assertCpfFree(deps.db, data);
 
-  const storeId = await deps.db.transaction((tx) =>
-    createStore(tx, session.userId, profile.name, data, code, now),
-  );
+  const storeId = await deps.db
+    .transaction((tx) =>
+      createStore(tx, session.userId, profile.name, data, code, now),
+    )
+    .catch((error: unknown) => {
+      throw cpfTakenOr(error);
+    });
   return { userId: session.userId, storeId };
 }
 
