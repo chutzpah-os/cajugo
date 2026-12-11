@@ -44,7 +44,11 @@ const TERMS = [
 const PRIVACY = [
   [
     "Dados que coletamos",
-    "Nome, e-mail, celular e senha para a conta; dados públicos do anunciante (nome, cidade, horário, fotos); o WhatsApp do anunciante, que só a equipe CajuGo vê; CPF ou CNPJ e chave Pix só quando necessários (comissão ou resgate).",
+    "Nome, e-mail, celular e senha para a conta; dados públicos do anunciante (nome, cidade, horário, fotos); o WhatsApp do anunciante, que só a equipe CajuGo vê; CPF (pessoa física) ou CNPJ (lojista), informado no cadastro; chave Pix só quando necessária (resgate do Caju Indica).",
+  ],
+  [
+    "Documento da pessoa física",
+    "Para evitar golpe, quem anuncia com CPF envia a foto de um documento com foto (frente e verso). O arquivo é privado: só a equipe CajuGo que aprova a conta vê, e ele é apagado 30 dias depois da aprovação, na hora se a conta for recusada, ou quando a conta sai da CajuGo. O mesmo CPF não abre duas contas de anunciante.",
   ],
   [
     "Como usamos",

@@ -265,7 +265,7 @@ test.describe("cadastro do lojista e Minha loja", () => {
     await expect(page).toHaveURL(new RegExp(`/loja/${next}$`));
   });
 
-  test("[STO-FR-016] termos e privacidade", async ({ page }) => {
+  test("[STO-FR-016] [PFA-SEC-001] termos e privacidade", async ({ page }) => {
     await page.goto("/termos");
     await expect(heading(page)).toHaveText("Termos e privacidade");
     await page.getByRole("link", { name: "Privacidade", exact: true }).click();
@@ -273,6 +273,8 @@ test.describe("cadastro do lojista e Minha loja", () => {
     await expect(
       page.getByRole("heading", { name: "Política de privacidade" }),
     ).toBeVisible();
+    // Documento da pessoa física: privado e apagado 30 dias depois (PFA-SEC-001).
+    await expect(page.getByText("Documento da pessoa física")).toBeVisible();
   });
 
   test("[STO-SEC-003] usuário da loja não abre Minha loja", async ({
