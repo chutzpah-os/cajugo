@@ -2,7 +2,7 @@
 id: 023
 slug: individual-advertiser
 title: Anunciante pessoa física sem mensalidade, com verificação
-status: in-progress
+status: implemented
 owner: dono do produto
 created: 2026-12-01
 ---

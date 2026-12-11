@@ -7,4 +7,4 @@
 - [x] **T005** "Aguardando verificação" no veículo da pessoa física. · _PFA-FR-003_
 - [x] **T006** Fotos apagadas 30 dias depois da aprovação (job diário). · _PFA-SEC-001_
 - [x] **T007** Textos do cadastro e e2e. · _PFA-FR-005_
-- [ ] **T008** Rastreabilidade (`/verify`) e status da spec. · _—_
+- [x] **T008** Rastreabilidade (`/verify`) e status da spec. · _—_
