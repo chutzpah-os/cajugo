@@ -14,11 +14,11 @@ import { HIDE_REASONS, REASON_LABEL, type HideReason } from "../reasons";
  */
 export function HideSheet({
   vehicleId,
-  variant = "primary",
+  variant = "danger",
 }: {
   vehicleId: string;
   /** `soft`: botão discreto nas listas ([1d]); a decisão continua na confirmação. */
-  variant?: "primary" | "soft";
+  variant?: "danger" | "soft";
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);

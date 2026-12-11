@@ -24,9 +24,12 @@ Legenda: ✅ igual ao design · ⚠️ diferença justificada · ⏳ a fazer.
 | [2a], [6e] | Turnos 02, 06 | ⏳ | ⏳ | |
 | [4b] Assinaturas | Turno 04 | ⏳ | ⏳ | |
 | [4c] Conta admin | Turno 04 | ⏳ | ⏳ | |
-| [10b], [7h], [14c], [14e], [12a], [8f] | Turnos 07, 08, 10, 12, 14 | ⏳ | ⏳ | |
-| [7a]–[7d], [13c] | Turnos 07, 13 | ⏳ | ⏳ | |
-| [7e]–[7g] | Turno 07 | ⏳ | ⏳ | |
+| [10b] Pagamentos Pix | Turno 10 | ✅ | ✅ | Sem o KPI "Lojas em atraso": sem mensalidade não há atraso (conteúdo da spec 025) |
+| [14c] Aprovações | Turno 14 | ✅ | ✅ | Foto com nº de fotos, preço, checklist (fotos, FIPE, placa e chassi), Pedir ajuste e Aprovar; marcar vários e a seção Anunciantes com o documento da pessoa física (specs 025 e 023) |
+| [14e] Denúncias | Turno 14 | ✅ | ✅ | Contagem por motivo e aba Ocultados (conteúdo da spec 007b) |
+| [12a] Busca sem resultado | Turno 12 | ✅ | ✅ | "Buscar só por X" no lugar de Buscar "X" (mesmo efeito, texto mais claro) |
+| [8f] Regras do Caju Indica | Turno 08 | ✅ | ✅ | Prêmio fixo de R$ 50 e resgate mínimo no lugar da % da mensalidade (conteúdo da spec 026) |
+| ~~[7h], [7a]–[7d], [13c], [7e]–[7g]~~ | Turnos 07, 13 | — | — | Rede Caju encerrada (spec 024): telas removidas |
 | [8a]–[8e], [9a], [9b], [9d] | Turnos 08, 09 | ⏳ | ⏳ | |
 | [9f], Nova senha, [6b] | Turnos 06, 09 | ⏳ | ⏳ | |
 | [1a], [15a], [6d] | Turnos 01, 06, 15 | ⏳ | ⏳ | |

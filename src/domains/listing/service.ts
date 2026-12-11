@@ -10,6 +10,7 @@ import {
   profiles,
   stores,
   vehicleForecasts,
+  vehiclePhotos,
   vehicles,
 } from "@/platform/db/schema";
 import { STATUS_LABEL } from "@/domains/leads/status";
@@ -135,6 +136,13 @@ export type ApprovalQueue = {
     priceCents: number | null;
     storeName: string;
     publishedAt: Date | null;
+    /** Capa e número de fotos, para conferir [14c]. */
+    coverPublicId: string | null;
+    photos: number;
+    /** Preço da FIPE no cadastro, para a comparação do checklist. */
+    fipePriceCents: number | null;
+    /** Placa e chassi informados (o anunciante preenche; a CajuGo confere). */
+    plateAndChassis: boolean;
   }[];
   canApproveStores: boolean;
 };
@@ -184,6 +192,9 @@ export async function approvalQueue(
       priceCents: vehicles.priceCents,
       storeName: stores.name,
       publishedAt: vehicles.publishedAt,
+      fipePriceCents: vehicles.fipePriceCents,
+      plate: vehicles.plate,
+      chassis: vehicles.chassis,
     })
     .from(vehicles)
     .innerJoin(stores, eq(stores.id, vehicles.storeId))
@@ -197,6 +208,28 @@ export async function approvalQueue(
       ),
     )
     .orderBy(asc(vehicles.publishedAt));
+  const photoRows = pendingVehicles.length
+    ? await deps.db
+        .select({
+          vehicleId: vehiclePhotos.vehicleId,
+          publicId: vehiclePhotos.publicId,
+          position: vehiclePhotos.position,
+        })
+        .from(vehiclePhotos)
+        .where(
+          inArray(
+            vehiclePhotos.vehicleId,
+            pendingVehicles.map((v) => v.vehicleId),
+          ),
+        )
+    : [];
+  const photoStats = new Map<string, { cover: string | null; count: number }>();
+  for (const p of photoRows) {
+    const stat = photoStats.get(p.vehicleId) ?? { cover: null, count: 0 };
+    stat.count += 1;
+    if (p.position === 0) stat.cover = p.publicId;
+    photoStats.set(p.vehicleId, stat);
+  }
   return {
     canApproveStores: admin || pendingStores.length > 0,
     stores: pendingStores.map(({ front, back, ...r }) => ({
@@ -210,6 +243,10 @@ export async function approvalQueue(
       priceCents: r.priceCents,
       storeName: r.storeName,
       publishedAt: r.publishedAt,
+      coverPublicId: photoStats.get(r.vehicleId)?.cover ?? null,
+      photos: photoStats.get(r.vehicleId)?.count ?? 0,
+      fipePriceCents: r.fipePriceCents,
+      plateAndChassis: !!r.plate?.trim() && !!r.chassis?.trim(),
     })),
   };
 }

@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { AlertForm } from "@/domains/buyers/components/alert-form";
+import { ButtonLink } from "@/ui/button";
 import {
   filterHref,
   filtersToQuery,
@@ -7,9 +7,6 @@ import {
   type Filters,
 } from "../filters";
 import type { ListSource } from "../list-source";
-
-const linkClass =
-  "flex min-h-11 items-center text-sm font-semibold text-caju-deep underline";
 
 /** Só a marca escolhida; sem marca, a 1ª palavra de uma busca com mais de uma. */
 function narrower(f: Filters): Record<string, string> | null {
@@ -33,28 +30,50 @@ export function NoResults({
   alert?: { source: ListSource };
 }) {
   const hint = narrower(filters);
+  const term = filters.q?.trim();
   return (
-    <div
-      data-testid="no-results"
-      className="flex flex-col items-start gap-1 rounded-card border border-line bg-surface p-5"
-    >
-      <p className="text-[17px] font-extrabold">Nenhum veículo encontrado</p>
-      <p className="text-sm text-text-2">
-        Tente mudar a busca ou tirar alguns filtros.
-      </p>
-      <Link href={basePath} className={linkClass}>
-        Limpar filtros
-      </Link>
-      {hint && (
-        <Link
-          href={filterHref(basePath, parseFilters(hint))}
-          className={linkClass}
+    <div data-testid="no-results" className="flex flex-col gap-6">
+      <div className="flex flex-col items-center gap-3 px-2 py-4 text-center">
+        <span
+          aria-hidden
+          className="flex size-16 items-center justify-center rounded-card bg-caju-soft text-caju-deep"
         >
-          Buscar só por {hint.marca ?? hint.q}
-        </Link>
-      )}
+          <svg
+            viewBox="0 0 24 24"
+            width="26"
+            height="26"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <path d="M8 11h6M20 20l-3.5-3.5" />
+          </svg>
+        </span>
+        <p className="text-[19px] font-extrabold">
+          {term ? `Nenhum veículo para “${term}”` : "Nenhum veículo encontrado"}
+        </p>
+        <p className="text-sm text-text-2">
+          Tente tirar algum filtro ou buscar só pela marca.
+        </p>
+        <div className="flex w-full max-w-sm flex-col gap-2 pt-2">
+          <ButtonLink href={basePath} variant="ghost" block>
+            Limpar filtros
+          </ButtonLink>
+          {hint && (
+            <ButtonLink
+              href={filterHref(basePath, parseFilters(hint))}
+              variant="soft"
+              block
+            >
+              Buscar só por {hint.marca ?? hint.q}
+            </ButtonLink>
+          )}
+        </div>
+      </div>
       {alert && (
-        <div className="mt-3 w-full border-t border-line pt-4">
+        <div className="rounded-card border border-line bg-surface p-4">
           <AlertForm source={alert.source} query={filtersToQuery(filters)} />
         </div>
       )}

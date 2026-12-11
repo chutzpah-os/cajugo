@@ -33,13 +33,20 @@ export function ReportQueue({
           data-testid="report-card"
           className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4"
         >
-          <ModeratedVehicle vehicle={c.vehicle} cloudName={cloudName} />
-          <p className="text-sm">
-            <strong data-testid="report-count">{plural(c.open)}</strong>
-            <span className="text-text-2">
-              {" "}
-              · desde {brDate.format(c.firstAt)}
-            </span>
+          <ModeratedVehicle
+            vehicle={c.vehicle}
+            cloudName={cloudName}
+            aside={
+              <strong
+                data-testid="report-count"
+                className="shrink-0 pt-3 text-xs font-extrabold text-caju-deep"
+              >
+                {plural(c.open)}
+              </strong>
+            }
+          />
+          <p className="text-sm text-text-2">
+            Primeira denúncia em {brDate.format(c.firstAt)}
           </p>
           <ul className="flex flex-wrap gap-1.5">
             {c.byReason.map((r) => (
@@ -54,8 +61,8 @@ export function ReportQueue({
           {c.details.length > 0 && (
             <ul className="flex flex-col gap-1.5 text-sm text-text-2">
               {c.details.map((d, i) => (
-                <li key={i} className="border-l-2 border-line pl-2">
-                  {d}
+                <li key={i} className="font-bold text-ink">
+                  &ldquo;{d}&rdquo;
                 </li>
               ))}
             </ul>

@@ -7,9 +7,12 @@ import type { ModeratedCard } from "../service";
 export function ModeratedVehicle({
   vehicle,
   cloudName,
+  aside,
 }: {
   vehicle: ModeratedCard;
   cloudName: string;
+  /** Destaque no canto, como a contagem de denúncias de [14e]. */
+  aside?: React.ReactNode;
 }) {
   return (
     <div className="flex gap-3">
@@ -30,14 +33,17 @@ export function ModeratedVehicle({
       ) : (
         <div className="h-[72px] w-24 shrink-0 rounded-input bg-neutral-soft" />
       )}
-      <div className="flex min-w-0 flex-col">
-        <Link
-          href={vehicle.path}
-          target="_blank"
-          className="flex min-h-11 items-center font-bold text-caju-deep underline"
-        >
-          {vehicle.title}
-        </Link>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex items-start justify-between gap-2">
+          <Link
+            href={vehicle.path}
+            target="_blank"
+            className="flex min-h-11 items-center font-extrabold uppercase text-ink hover:underline"
+          >
+            {vehicle.title}
+          </Link>
+          {aside}
+        </div>
         <p className="text-sm text-text-2">
           {vehicle.storeName}
           {vehicle.priceCents !== null && ` · ${brl(vehicle.priceCents)}`}

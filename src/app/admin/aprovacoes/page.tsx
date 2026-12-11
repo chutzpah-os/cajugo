@@ -5,6 +5,7 @@ import { requireArea } from "@/domains/auth/guards";
 import { can } from "@/domains/auth/service";
 import { ApprovalsView } from "@/domains/listing/components/approvals-view";
 import { approvalQueue } from "@/domains/listing/service";
+import { cloudName } from "@/platform/cloudinary/cloudinary";
 import { getDb } from "@/platform/db/client";
 
 export const metadata: Metadata = { title: "Aprovações | CajuGo" };
@@ -27,7 +28,7 @@ async function Content() {
           O que você aprova entra na vitrine. Aprove um a um ou marque vários.
         </p>
       </header>
-      <ApprovalsView queue={queue} />
+      <ApprovalsView queue={queue} cloudName={cloudName()} />
     </section>
   );
 }

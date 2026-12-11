@@ -26,11 +26,11 @@ Decisões D1–D5 do plano aprovadas em 2026-11-24.
 ## Fase 3 — Admin já entregue
 - [x] **T012** [4b] Assinaturas. · _DSG-FR-007_
 - [x] **T013** [4c] Conta admin. · _DSG-FR-008_
-- [ ] **T014** [10b], [7h], [14c], [14e], [12a], [8f]. · _DSG-FR-008, DSG-FR-017_
+- [x] **T014** [10b], [7h], [14c], [14e], [12a], [8f]. · _DSG-FR-008, DSG-FR-017_
 
 ## Fase 4 — Rede Caju e Caju Indica
-- [ ] **T015** Vendedor: [7a], [7b], [7c], [7d], conta [13c]. · _DSG-FR-012_
-- [ ] **T016** Lojista na Rede Caju: [7e], [7f], [7g]. · _DSG-FR-012_
+- [x] ~~**T015** Vendedor: [7a], [7b], [7c], [7d], conta [13c].~~ Obsoleta: Rede Caju encerrada (024). · _DSG-FR-012_
+- [x] ~~**T016** Lojista na Rede Caju: [7e], [7f], [7g].~~ Obsoleta: Rede Caju encerrada (024). · _DSG-FR-012_
 - [ ] **T017** Caju Indica: [8a–8e], [9a], [9b], [9d]. · _DSG-FR-012_
 - [ ] **T018** Login [9f], Nova senha, [6b]. · _DSG-FR-012, DSG-FR-015_
 

@@ -159,13 +159,6 @@ export const SETTINGS = {
     schema: z.boolean(),
     initial: false,
   }),
-  referral_flat_cents: define({
-    group: "referral",
-    input: "money",
-    label: "Prêmio por indicação que der certo (Caju Indica)",
-    schema: money(0, 100000),
-    initial: 5000,
-  }),
   review_business_days: define({
     group: "payment",
     input: "int",
@@ -232,6 +225,13 @@ export const SETTINGS = {
       referrer: z.boolean(),
     }),
     initial: { store_owner: true, seller: true, referrer: true },
+  }),
+  referral_flat_cents: define({
+    group: "referral",
+    input: "money",
+    label: "Prêmio por indicação que der certo (Caju Indica)",
+    schema: money(0, 100000),
+    initial: 5000,
   }),
   referral_pct_bps: define({
     group: "legacy",

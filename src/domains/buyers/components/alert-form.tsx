@@ -59,9 +59,25 @@ export function AlertForm({
 
   if (!open)
     return (
-      <Button variant="ghost" onClick={() => setOpen(true)}>
-        Avisar quando chegar
-      </Button>
+      <button
+        type="button"
+        aria-label="Avisar quando chegar"
+        onClick={() => setOpen(true)}
+        className="flex min-h-11 w-full items-center justify-between gap-4 text-left"
+      >
+        <span className="flex flex-col gap-0.5">
+          <span className="font-extrabold">Avisar quando chegar</span>
+          <span className="text-sm text-text-2">
+            Receba no WhatsApp quando um veículo desta busca entrar na vitrine.
+          </span>
+        </span>
+        <span
+          aria-hidden
+          className="relative h-7 w-11 shrink-0 rounded-full bg-field"
+        >
+          <span className="absolute top-1 left-1 size-5 rounded-full bg-surface shadow-sm" />
+        </span>
+      </button>
     );
 
   async function submit(e: FormEvent<HTMLFormElement>) {
