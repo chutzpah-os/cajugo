@@ -7,6 +7,7 @@ import { models } from "@/domains/fipe/service";
 import {
   INDIVIDUAL_LIMIT_MESSAGE,
   addPhoto,
+  listVehicles,
   markSold,
   photoUpload,
   publish,
@@ -14,6 +15,7 @@ import {
   saveDraft,
   undoSold,
   unpublish,
+  vehicleSummary,
 } from "./service";
 import {
   randomCpf,
@@ -158,5 +160,29 @@ describe("limite de anúncios da pessoa física", () => {
     await publish(deps(), a, mine, { acceptCommission: true });
 
     expect((await vehicleRow(t.db, mine)).status).toBe("published");
+  });
+
+  it("[PFA-FR-003] pessoa física com documento pendente publica, e o veículo fica Aguardando verificação", async () => {
+    // Arrange
+    const a = await storeOwner(t.db, "loja-a", "a@x.com");
+    await asDocument(a, "cpf");
+    const id = await ready(a);
+
+    // Act
+    await publish(deps(), a, id, { acceptCommission: true });
+    const before = await vehicleSummary(deps(), a, id);
+    await t.db
+      .update(stores)
+      .set({ approvedAt: now })
+      .where(eq(stores.id, a.storeId!));
+    const [after] = (await listVehicles(deps(), a, {})).items;
+
+    // Assert
+    expect((await vehicleRow(t.db, id)).status).toBe("published");
+    expect(before.statusLabel).toBe("Aguardando verificação");
+    expect(before.shareCaption).toBe(
+      "Entra na vitrine depois da verificação do seu documento",
+    );
+    expect(after.statusLabel).toBe("Aguardando aprovação");
   });
 });

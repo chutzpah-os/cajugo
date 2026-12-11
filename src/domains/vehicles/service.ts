@@ -107,6 +107,15 @@ const moderationOf = (v: {
 const onAirStatus = (v: { hiddenReason: string | null }) =>
   v.hiddenReason ? ("hidden" as const) : ("published" as const);
 
+/** Pessoa física com o documento ainda não aprovado pela CajuGo (023, PFA-FR-003). */
+async function storeVerifying(db: Db, storeId: string): Promise<boolean> {
+  const [store] = await db
+    .select({ type: stores.taxIdType, approvedAt: stores.approvedAt })
+    .from(stores)
+    .where(eq(stores.id, storeId));
+  return store?.type === "cpf" && !store.approvedAt;
+}
+
 /**
  * Anunciante pessoa física (CPF) tem 1 veículo no ar por vez; lojista (CNPJ), sem
  * limite (ADV-FR-001). O documento vem do pagamento; antes dele não há limite, porque o
@@ -864,12 +873,13 @@ export async function vehicleSummary(
     .where(and(eq(vehicles.id, vehicle.id), eq(vehicles.storeId, storeId)));
   const [cover] = await photosOf(deps.db, v.id);
   const now = clock(deps);
+  const verifying = await storeVerifying(deps.db, storeId);
   return {
     vehicleId: v.id,
     // A versão da FIPE já traz o modelo ("ONIX HATCH LT 1.0…").
     name: vehicleName(v),
     status: v.status,
-    statusLabel: statusLabelOf(v),
+    statusLabel: statusLabelOf(v, verifying),
     yearModel: v.yearModel,
     mileageKm: v.mileageKm,
     priceCents: v.priceCents,
@@ -881,6 +891,7 @@ export async function vehicleSummary(
       storeLive: await storeIsLive(deps.db, storeId),
       approved: !!v.approvedAt,
       rejectedReason: v.rejectedReason,
+      verifying,
     }),
     daysOnAir:
       v.status === "published" && v.publishedAt
@@ -1191,6 +1202,7 @@ export async function listVehicles(
   const rows = found.slice(0, LIST_PAGE);
 
   const live = await storeIsLive(deps.db, storeId);
+  const verifying = await storeVerifying(deps.db, storeId);
   const covers = rows.length
     ? await deps.db
         .select({
@@ -1227,7 +1239,7 @@ export async function listVehicles(
       vehicleId: v.id,
       name: vehicleName(v),
       status: v.status,
-      statusLabel: statusLabelOf(v),
+      statusLabel: statusLabelOf(v, verifying),
       yearModel: v.yearModel,
       yearManufacture: v.yearManufacture,
       mileageKm: v.mileageKm,
@@ -1240,6 +1252,7 @@ export async function listVehicles(
         storeLive: live,
         approved: !!v.approvedAt,
         rejectedReason: v.rejectedReason,
+        verifying,
       }),
       canShare: v.status === "published",
       canSell: ON_AIR.includes(v.status),
