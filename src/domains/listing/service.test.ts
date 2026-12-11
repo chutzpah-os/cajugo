@@ -6,6 +6,7 @@ import { searchShowcase } from "@/domains/showcase/service";
 import { parseFilters } from "@/domains/showcase/filters";
 import { activityLog, leads, stores, vehicles } from "@/platform/db/schema";
 import { addDeskNote } from "@/domains/desk/service";
+import { FakeCloudinary } from "@/platform/cloudinary/fake-cloudinary";
 import { createTestDb } from "@/platform/db/testing/test-db";
 import {
   acceptContract,
@@ -26,7 +27,11 @@ const DAY = 86_400_000;
 
 describe("anúncio com exclusividade (025)", () => {
   let t: Awaited<ReturnType<typeof createTestDb>>;
-  const deps = () => ({ db: t.db, now: () => NOW });
+  const deps = () => ({
+    db: t.db,
+    now: () => NOW,
+    cloudinary: new FakeCloudinary(),
+  });
 
   beforeEach(async () => {
     t = await createTestDb();
@@ -158,9 +163,10 @@ describe("anúncio com exclusividade (025)", () => {
       status: "draft",
       rejectedReason: "Fotos de outro carro",
     });
+    // Loja fora da carteira (PFA-FR-003: o vendedor aprova só as dele).
     await expect(
       approveStore(deps(), vera, { storeId: other.storeId }),
-    ).rejects.toMatchObject({ status: 403 });
+    ).rejects.toMatchObject({ status: 404 });
   });
 
   it("[EXC-FR-010] a previsão de venda muda com o motivo; de outra carteira, 404", async () => {

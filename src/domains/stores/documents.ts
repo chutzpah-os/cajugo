@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { authorizeTo } from "@/domains/auth/service";
+import { authorizeTo, can } from "@/domains/auth/service";
 import type {
   Cloudinary,
   SignedUpload,
@@ -8,11 +8,13 @@ import type {
 import {
   checkPrivateUpload,
   PRIVATE_FORMATS,
+  privateExtension,
 } from "@/platform/cloudinary/private-files";
 import { stores } from "@/platform/db/schema";
 import type { Db } from "@/platform/db/types";
 import { logActivity } from "@/platform/http/activity-log";
 import { AppError } from "@/platform/http/errors";
+import type { PrivateFile } from "@/platform/http/private-file";
 import type { Session } from "@/platform/http/session";
 
 /**
@@ -151,3 +153,38 @@ export async function attachDocument(
 export const hasDocument = (
   s: Pick<StoreRow, "documentFrontPublicId" | "documentBackPublicId">,
 ) => !!s.documentFrontPublicId && !!s.documentBackPublicId;
+
+/**
+ * Foto do documento para quem aprova (PFA-SEC-001, ADR 0011, `contract.md`): o admin
+ * vê qualquer uma; o vendedor interno, só as da carteira dele. O próprio anunciante,
+ * outra pessoa, id ou lado inválido ou sem a foto → 404.
+ */
+export async function documentFile(
+  deps: DocumentDeps,
+  session: Session | null,
+  storeId: string,
+  side: unknown,
+): Promise<PrivateFile> {
+  const s = authorizeTo(session, "approvals.manage");
+  const parsed = sideSchema.safeParse({ side });
+  if (!parsed.success || !UUID.test(storeId)) throw AppError.notFound();
+  const which = parsed.data.side;
+  const [store] = await deps.db
+    .select()
+    .from(stores)
+    .where(eq(stores.id, storeId));
+  if (
+    !store ||
+    (!can(s, "stores.approve") && store.accountManagerId !== s.userId)
+  )
+    throw AppError.notFound();
+  const publicId = store[COLUMNS[which].publicId];
+  const format = store[COLUMNS[which].format];
+  if (!publicId || !format) throw AppError.notFound();
+  const file = await deps.cloudinary.fetchPrivate(publicId, format);
+  if (!file) throw AppError.notFound();
+  return {
+    ...file,
+    filename: `documento-${which}.${privateExtension(format)}`,
+  };
+}

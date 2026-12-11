@@ -4,6 +4,7 @@ import { updateTag } from "next/cache";
 import { currentSession } from "@/domains/auth/service";
 import { STORES_TAG } from "@/domains/stores/tags";
 import { VEHICLES_TAG } from "@/domains/vehicles/tags";
+import { getCloudinary } from "@/platform/cloudinary/cloudinary";
 import { getDb } from "@/platform/db/client";
 import { AppError } from "@/platform/http/errors";
 import { errorMessage, logger } from "@/platform/http/logger";
@@ -65,7 +66,11 @@ export async function approveStoreAction(input: { storeId: string }) {
 
 export async function rejectStoreAction(input: { id: string; reason: string }) {
   return run("reject_store", async () =>
-    rejectStore(deps(), await currentSession(), input),
+    rejectStore(
+      { ...deps(), cloudinary: getCloudinary() },
+      await currentSession(),
+      input,
+    ),
   );
 }
 

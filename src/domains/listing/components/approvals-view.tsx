@@ -113,9 +113,41 @@ export function ApprovalsView({ queue }: { queue: ApprovalQueue }) {
                       {s.ownerName} · {s.city} · contrato aceito em{" "}
                       {dateFmt.format(s.acceptedAt)}
                     </p>
+                    {s.kind && (
+                      <p className="text-sm font-bold">
+                        {s.kind === "cpf" ? "Pessoa física" : "Lojista"}
+                      </p>
+                    )}
                   </div>
+                  {s.kind === "cpf" && (
+                    <div className="flex flex-wrap items-center gap-3 text-sm">
+                      {s.document.front && s.document.back ? (
+                        (["front", "back"] as const).map((side) => (
+                          <a
+                            key={side}
+                            href={`/api/v1/stores/${s.storeId}/document/${side}`}
+                            target="_blank"
+                            rel="noopener"
+                            className="flex min-h-11 items-center font-bold text-caju-ink underline"
+                          >
+                            {side === "front"
+                              ? "Ver frente do documento"
+                              : "Ver verso do documento"}
+                          </a>
+                        ))
+                      ) : (
+                        <span className="rounded-full bg-warn-soft px-3 py-1 font-bold text-warn">
+                          Documento ainda não enviado
+                        </span>
+                      )}
+                    </div>
+                  )}
                   <div className="flex flex-wrap gap-2">
                     <Button
+                      disabled={
+                        s.kind === "cpf" &&
+                        !(s.document.front && s.document.back)
+                      }
                       onClick={async () =>
                         done(await approveStoreAction({ storeId: s.storeId }))
                       }

@@ -4,3 +4,4 @@
 - CPF único por índice parcial (só `cpf`): a checagem no serviço dá a mensagem; o índice segura dois cadastros ao mesmo tempo.
 - PFA-FR-005 substituído pela EXC-FR-006: com a 025 ninguém paga mensalidade.
 - Prefixo dos requisitos da 023 virou **PFA** (pessoa física anunciante): IND já era do Caju Indica (010, 018).
+- Vendedor interno aprova anunciantes da carteira (PFA-FR-003 pede admin ou vendedor); fora da carteira é 404, não 403, como nos veículos.

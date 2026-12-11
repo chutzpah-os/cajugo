@@ -13,6 +13,7 @@ import {
   vehicles,
 } from "@/platform/db/schema";
 import { STATUS_LABEL } from "@/domains/leads/status";
+import type { Cloudinary } from "@/platform/cloudinary/cloudinary";
 import type { Db } from "@/platform/db/types";
 import { logActivity } from "@/platform/http/activity-log";
 import { AppError, fieldErrorsFromZod } from "@/platform/http/errors";
@@ -123,6 +124,10 @@ export type ApprovalQueue = {
     city: string;
     ownerName: string;
     acceptedAt: Date;
+    /** Pessoa física ou lojista (023); `null` nas contas de antes do cadastro com documento. */
+    kind: "cpf" | "cnpj" | null;
+    /** Fotos do documento da pessoa física (PFA-FR-003). */
+    document: { front: boolean; back: boolean };
   }[];
   vehicles: {
     vehicleId: string;
@@ -148,26 +153,29 @@ export async function approvalQueue(
 ): Promise<ApprovalQueue> {
   const s = authorizeTo(session, "approvals.manage");
   const admin = can(s, "stores.approve");
-  const pendingStores = admin
-    ? await deps.db
-        .select({
-          storeId: stores.id,
-          name: stores.name,
-          city: stores.city,
-          ownerName: profiles.name,
-          acceptedAt: stores.contractAcceptedAt,
-        })
-        .from(stores)
-        .innerJoin(profiles, eq(profiles.id, stores.ownerId))
-        .where(
-          and(
-            isNotNull(stores.contractAcceptedAt),
-            isNull(stores.approvedAt),
-            inArray(stores.status, ["registered", "payment_review", "active"]),
-          ),
-        )
-        .orderBy(asc(stores.contractAcceptedAt))
-    : [];
+  // O vendedor interno vê e aprova os anunciantes da carteira dele (PFA-FR-003).
+  const pendingStores = await deps.db
+    .select({
+      storeId: stores.id,
+      name: stores.name,
+      city: stores.city,
+      ownerName: profiles.name,
+      acceptedAt: stores.contractAcceptedAt,
+      kind: stores.taxIdType,
+      front: stores.documentFrontPublicId,
+      back: stores.documentBackPublicId,
+    })
+    .from(stores)
+    .innerJoin(profiles, eq(profiles.id, stores.ownerId))
+    .where(
+      and(
+        isNotNull(stores.contractAcceptedAt),
+        isNull(stores.approvedAt),
+        inArray(stores.status, ["registered", "payment_review", "active"]),
+        admin ? undefined : eq(stores.accountManagerId, s.userId),
+      ),
+    )
+    .orderBy(asc(stores.contractAcceptedAt));
   const pendingVehicles = await deps.db
     .select({
       vehicleId: vehicles.id,
@@ -190,8 +198,12 @@ export async function approvalQueue(
     )
     .orderBy(asc(vehicles.publishedAt));
   return {
-    canApproveStores: admin,
-    stores: pendingStores.map((r) => ({ ...r, acceptedAt: r.acceptedAt! })),
+    canApproveStores: admin || pendingStores.length > 0,
+    stores: pendingStores.map(({ front, back, ...r }) => ({
+      ...r,
+      acceptedAt: r.acceptedAt!,
+      document: { front: !!front, back: !!back },
+    })),
     vehicles: pendingVehicles.map((r) => ({
       vehicleId: r.vehicleId,
       title: titleOf(r),
@@ -202,27 +214,44 @@ export async function approvalQueue(
   };
 }
 
-/** Aprovar a loja (EXC-FR-012): só o admin, com o contrato aceito. A loja entra no ar. */
+/** Loja que a sessão pode aprovar ou recusar: admin, qualquer uma; vendedor, a carteira. */
+async function decidableStore(tx: Db, s: Session, storeId: string) {
+  const [store] = await tx
+    .select({
+      acceptedAt: stores.contractAcceptedAt,
+      activatedAt: stores.activatedAt,
+      manager: stores.accountManagerId,
+      kind: stores.taxIdType,
+      front: stores.documentFrontPublicId,
+      back: stores.documentBackPublicId,
+    })
+    .from(stores)
+    .where(eq(stores.id, storeId))
+    .for("update");
+  if (!store || (!can(s, "stores.approve") && store.manager !== s.userId))
+    throw AppError.notFound();
+  return store;
+}
+
+/**
+ * Aprovar a loja (EXC-FR-012, PFA-FR-003): o admin ou o vendedor interno da carteira,
+ * com o contrato aceito; pessoa física, só com as duas fotos do documento (aprovar a
+ * loja é aprovar o documento). A loja entra no ar.
+ */
 export async function approveStore(
   deps: ListingDeps,
   session: Session | null,
   input: unknown,
 ): Promise<void> {
-  const s = authorizeTo(session, "stores.approve");
+  const s = authorizeTo(session, "approvals.manage");
   const { storeId } = parse(storeIdSchema, input);
   const now = clock(deps);
   await deps.db.transaction(async (tx) => {
-    const [store] = await tx
-      .select({
-        acceptedAt: stores.contractAcceptedAt,
-        activatedAt: stores.activatedAt,
-      })
-      .from(stores)
-      .where(eq(stores.id, storeId))
-      .for("update");
-    if (!store) throw AppError.notFound();
+    const store = await decidableStore(tx, s, storeId);
     if (!store.acceptedAt)
       throw AppError.conflict("O anunciante ainda não aceitou o contrato.");
+    if (store.kind === "cpf" && (!store.front || !store.back))
+      throw AppError.conflict("Falta a foto do documento.");
     await tx
       .update(stores)
       .set({
@@ -242,18 +271,29 @@ export async function approveStore(
   });
 }
 
-/** Recusar a loja com o motivo (EXC-FR-012): o anunciante vê e pode pedir de novo. */
+/**
+ * Recusar a loja com o motivo (EXC-FR-012, PFA-FR-003): o anunciante vê e pode pedir
+ * de novo. As fotos do documento são apagadas: a pessoa física envia outras.
+ */
 export async function rejectStore(
-  deps: ListingDeps,
+  deps: ListingDeps & { cloudinary: Cloudinary },
   session: Session | null,
   input: unknown,
 ): Promise<void> {
-  const s = authorizeTo(session, "stores.approve");
+  const s = authorizeTo(session, "approvals.manage");
   const { id, reason } = parse(rejectSchema, input);
-  await deps.db.transaction(async (tx) => {
+  const removed = await deps.db.transaction(async (tx) => {
+    const current = await decidableStore(tx, s, id);
     const [store] = await tx
       .update(stores)
-      .set({ rejectedReason: reason, contractAcceptedAt: null })
+      .set({
+        rejectedReason: reason,
+        contractAcceptedAt: null,
+        documentFrontPublicId: null,
+        documentFrontFormat: null,
+        documentBackPublicId: null,
+        documentBackFormat: null,
+      })
       .where(and(eq(stores.id, id), isNull(stores.approvedAt)))
       .returning({ id: stores.id });
     if (!store) throw AppError.notFound();
@@ -264,7 +304,10 @@ export async function rejectStore(
       entityId: id,
       data: { reason },
     });
+    return [current.front, current.back].filter((x): x is string => !!x);
   });
+  for (const publicId of removed)
+    await deps.cloudinary.destroy(publicId, "authenticated");
 }
 
 /** Os veículos que a sessão pode aprovar (admin: todos; vendedor: a carteira). */
