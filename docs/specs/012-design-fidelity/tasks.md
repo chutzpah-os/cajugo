@@ -32,7 +32,7 @@ Decisões D1–D5 do plano aprovadas em 2026-11-24.
 - [x] ~~**T015** Vendedor: [7a], [7b], [7c], [7d], conta [13c].~~ Obsoleta: Rede Caju encerrada (024). · _DSG-FR-012_
 - [x] ~~**T016** Lojista na Rede Caju: [7e], [7f], [7g].~~ Obsoleta: Rede Caju encerrada (024). · _DSG-FR-012_
 - [x] **T017** Caju Indica: [8a–8e], [9a], [9b], [9d]. · _DSG-FR-012_
-- [ ] **T018** Login [9f], Nova senha, [6b]. · _DSG-FR-012, DSG-FR-015_
+- [x] **T018** Login [9f], Nova senha, [6b]. · _DSG-FR-012, DSG-FR-015_
 
 ## Fase 5 — Públicas
 - [x] **T019** [1a] vitrine e [15a] desktop, [6d] filtros. · _DSG-FR-009_

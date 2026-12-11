@@ -20,6 +20,7 @@ const SCREENS = [
   ["5b", null, "/lojistas"],
   ["5c", null, "/lojistas/cadastro"],
   ["9f", null, "/entrar"],
+  ["6b", null, "/recuperar"],
   ["loja", null, "/loja/e2e-vitrine"],
   ["14a", null, "/favoritos"],
   ["1c", "e2e-vitrine@cajugo.test", "/painel/veiculos"],

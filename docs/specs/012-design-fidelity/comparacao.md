@@ -31,7 +31,7 @@ Legenda: ✅ igual ao design · ⚠️ diferença justificada · ⏳ a fazer.
 | [8f] Regras do Caju Indica | Turno 08 | ✅ | ✅ | Prêmio fixo de R$ 50 e resgate mínimo no lugar da % da mensalidade (conteúdo da spec 026) |
 | ~~[7h], [7a]–[7d], [13c], [7e]–[7g]~~ | Turnos 07, 13 | — | — | Rede Caju encerrada (spec 024): telas removidas |
 | [8a]–[8e], [9a], [9b], [9d] | Turnos 08, 09 | ✅ | ✅ | Caju Indica do lojista na Conta (Meu link aberto; Indicações e Crédito recolhidos), sem outra página; chamada em amarelo sobre o escuro em [8a] e [9d]; prêmio fixo de R$ 50 no lugar da % da mensalidade e "Anúncio CajuGo" R$ 0 em [8c] (conteúdo das specs 025 e 026) |
-| [9f], Nova senha, [6b] | Turnos 06, 09 | ⏳ | ⏳ | |
+| [9f], Nova senha, [6b] | Turnos 06, 09 | ✅ | ✅ | Só e-mail e senha: código por celular é fase 2 ([9c]); "Rede Caju" sai de "Ainda não tem conta?" (024); painel lateral da marca no mesmo layout (AuthLayout) nas três telas |
 | [1a], [15a], [6d] | Turnos 01, 06, 15 | ⏳ | ⏳ | |
 | [1b], [14b], [14d], [12d] | Turnos 01, 12, 14 | ⏳ | ⏳ | |
 | Página da loja, [12g], [12a]–[12c], [14a] | Turnos 05, 12, 14 | ⏳ | ⏳ | |
