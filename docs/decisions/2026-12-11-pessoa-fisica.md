@@ -5,3 +5,4 @@
 - PFA-FR-005 substituído pela EXC-FR-006: com a 025 ninguém paga mensalidade.
 - Prefixo dos requisitos da 023 virou **PFA** (pessoa física anunciante): IND já era do Caju Indica (010, 018).
 - Vendedor interno aprova anunciantes da carteira (PFA-FR-003 pede admin ou vendedor); fora da carteira é 404, não 403, como nos veículos.
+- EXC-FR-015: a previsão inicial é o fim da exclusividade (30 dias); a meta de 15 dias fica só nos textos, como pede a spec (meta, não promessa).

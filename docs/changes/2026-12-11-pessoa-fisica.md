@@ -8,3 +8,4 @@
 - 023 T006: job diário apaga as fotos do documento 30 dias depois da aprovação (no Cloudinary e na loja, com registro); o arquivamento da loja cancelada (011b) também apaga.
 - 023 T007: textos da landing e do cadastro explicam o documento da pessoa física; e2e do cadastro com CPF até a fila Aprovações (arquivo privado abre para o admin e não para o anunciante).
 - 023 T008: rastreabilidade completa (todos os PFA com teste); spec implemented.
+- /verify 014, 022 e 025: testes que faltavam (contrato de quem já anunciava, anotação interna por padrão, textos da exclusividade, ilustrações dos tipos); previsão de venda inicial passa de 15 para 30 dias (fim da exclusividade, EXC-FR-015); TIP-FR-018 e TIP-SEC-002 riscados (substituídos). As três specs ficam implemented.

@@ -67,6 +67,34 @@ describe("anúncio com exclusividade (025)", () => {
     expect(log.map((l) => l.action)).toContain("store.contract_accepted");
   });
 
+  it("[EXC-FR-003] quem já anunciava, sem contrato, não aparece até aceitar; aceitar não tira a loja do ar", async () => {
+    // Arrange: loja no ar de antes da 025, sem contrato aceito.
+    const a = await liveStore(t.db, "loja-a");
+    await car(t.db, a.storeId);
+    await t.db
+      .update(stores)
+      .set({ contractAcceptedAt: null })
+      .where(eq(stores.id, a.storeId));
+    const owner = await personWith(t.db, "store_owner", a.storeId);
+    const onShowcase = async () =>
+      (
+        await searchShowcase(t.db, {
+          scope: "showcase",
+          filters: parseFilters({}),
+        })
+      ).items.length;
+    expect((await contractStatus(deps(), owner)).accepted).toBe(false);
+    expect(await onShowcase()).toBe(0);
+
+    // Act
+    await acceptContract(deps(), owner, { accept: true });
+
+    // Assert
+    expect((await contractStatus(deps(), owner)).accepted).toBe(true);
+    expect((await storeRow(a.storeId)).status).toBe("active");
+    expect(await onShowcase()).toBe(1);
+  });
+
   it("[EXC-FR-012] o admin aprova a loja (entra no ar) ou recusa com motivo; sem contrato, 409", async () => {
     const admin = await personWith(t.db, "admin");
     const a = await storeOwner(t.db, "loja-a", "a@x.com");
@@ -98,7 +126,7 @@ describe("anúncio com exclusividade (025)", () => {
     expect((await approvalQueue(deps(), admin)).stores).toEqual([]);
   });
 
-  it("[EXC-FR-013] [EXC-SEC-002] veículo publicado só entra na vitrine depois de aprovado; aprova em lote", async () => {
+  it("[EXC-FR-013] [EXC-FR-015] [EXC-SEC-002] veículo publicado só entra na vitrine depois de aprovado; aprova em lote", async () => {
     const admin = await personWith(t.db, "admin");
     const a = await liveStore(t.db, "loja-a");
     const [v1, v2, v3] = await Promise.all(
@@ -124,7 +152,8 @@ describe("anúncio com exclusividade (025)", () => {
       .from(vehicles)
       .where(eq(vehicles.id, v1.id));
     expect(row.exclusiveUntil).toEqual(new Date(NOW.getTime() + 30 * DAY));
-    expect(row.saleForecastAt).toEqual(new Date(NOW.getTime() + 15 * DAY));
+    // A previsão começa no fim da exclusividade; a meta de 15 dias é só texto.
+    expect(row.saleForecastAt).toEqual(new Date(NOW.getTime() + 30 * DAY));
     expect(
       (await approvalQueue(deps(), admin)).vehicles.map((v) => v.vehicleId),
     ).toEqual([v3.id]);
@@ -233,7 +262,7 @@ describe("anúncio com exclusividade (025)", () => {
     expect(f.history.map((h) => h.reason)).toEqual(["Avaliado"]);
   });
 
-  it("[EXC-FR-008] [EXC-SEC-003] o anunciante vê a previsão, os interessados numerados e só as atualizações para ele, sem dados do interessado", async () => {
+  it("[EXC-FR-008] [EXC-FR-009] [EXC-SEC-003] [EXC-SEC-004] o anunciante vê a previsão, os interessados numerados e só as atualizações para ele (como escritas; a anotação é interna por padrão), sem dados do interessado", async () => {
     const vera = await personWith(t.db, "sales");
     const a = await liveStore(t.db, "loja-a", {
       accountManagerId: vera.userId,

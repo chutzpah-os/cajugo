@@ -333,7 +333,7 @@ async function approvable(tx: Db, s: Session, ids: string[]) {
 
 /**
  * **Aprovar** um ou vários veículos (EXC-FR-013): entram na vitrine; a exclusividade
- * conta 30 dias a partir de agora e a previsão de venda começa na meta de 15 dias.
+ * conta 30 dias a partir de agora e a previsão de venda começa no fim dela (EXC-FR-015).
  * Os que não podem ser aprovados (de outra carteira, já aprovados) ficam de fora.
  */
 export async function approveVehicles(
@@ -363,7 +363,7 @@ export async function approveVehicles(
       ids.map((vehicleId) => ({
         vehicleId,
         forecastAt: forecast,
-        reason: "Meta inicial de 15 dias",
+        reason: "Fim da exclusividade (meta de 15 dias, pode levar até 30)",
         authorId: s.userId,
         createdAt: now,
       })),

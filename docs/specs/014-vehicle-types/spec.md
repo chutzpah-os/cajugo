@@ -2,7 +2,7 @@
 id: 014
 slug: vehicle-types
 title: Tipos de veículo e o que a loja vende
-status: in-progress
+status: implemented
 owner: dono do produto
 created: 2026-11-24
 ---
@@ -96,7 +96,7 @@ Sucesso: uma loja de motos se cadastra, publica uma moto com a ficha de moto, e 
   - manual e nota fiscal.
 
   Tem também **Sinistro com indenização**: Nenhum, Pequena monta, Média monta ou Grande monta.
-- **TIP-FR-018** (substituído pela spec 019, procedência e situação, em 2026-11-25) A página do veículo [1b] mostra o Histórico do veículo, com o que o lojista informou e "Não informado" no resto. A vitrine [1a] tem o filtro **Sem passagem por leilão** e **Sem sinistro**.
+- **TIP-FR-018** ~~(substituído pela spec 019, procedência e situação, em 2026-11-25) A página do veículo [1b] mostra o Histórico do veículo, com o que o lojista informou e "Não informado" no resto. A vitrine [1a] tem o filtro **Sem passagem por leilão** e **Sem sinistro**.~~
 
 - **TIP-FR-022** (pedido do dono do produto, 2026-11-29) Entram 4 tipos novos, com ilustração própria (arte em `imgs/new`), na faixa, nos filtros e com página:
   - **SUV e utilitário** (`/suvs`): FIPE de carros; ficha de carro;
@@ -119,7 +119,7 @@ Sucesso: uma loja de motos se cadastra, publica uma moto com a ficha de moto, e 
 
 ## Requisitos de segurança e privacidade
 - **TIP-SEC-001** A loja B não muda o que a loja A vende nem o tipo dos veículos da loja A.
-- **TIP-SEC-002** Substituído por D-ANUNCIANTE: não há mais "o que a loja vende" para proteger.
+- **TIP-SEC-002** ~~Substituído por D-ANUNCIANTE: não há mais "o que a loja vende" para proteger.~~
 - **TIP-SEC-003** O cadastro recusa um tipo que não existe e um campo que não é do tipo, mesmo enviado por fora da tela (D-ANUNCIANTE: não há mais "tipo que a loja não vende").
 
 ## Critérios de aceite

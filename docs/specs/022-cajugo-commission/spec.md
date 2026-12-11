@@ -2,7 +2,7 @@
 id: 022
 slug: cajugo-commission
 title: Comissão da CajuGo nas vendas
-status: in-progress
+status: implemented
 owner: dono do produto
 created: 2026-12-01
 ---

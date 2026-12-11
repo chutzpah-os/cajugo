@@ -14,6 +14,9 @@ export const CONTRACT_SUMMARY = [
   "Quem fala com os interessados é a equipe CajuGo. O contato deles não é repassado.",
 ] as const;
 
-/** Dias de exclusividade e meta de venda (025, D2, EXC-FR-015). */
+/**
+ * Dias de exclusividade (025, D2) e da previsão de venda inicial: começa no fim da
+ * exclusividade (EXC-FR-015); a meta de 15 dias aparece só nos textos, não como prazo.
+ */
 export const EXCLUSIVE_DAYS = 30;
-export const FORECAST_DAYS = 15;
+export const FORECAST_DAYS = EXCLUSIVE_DAYS;
