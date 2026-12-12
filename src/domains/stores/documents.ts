@@ -157,7 +157,7 @@ export const hasDocument = (
 /**
  * Foto do documento para quem aprova (PFA-SEC-001, ADR 0011, `contract.md`): o admin
  * vê qualquer uma; o vendedor interno, só as da carteira dele. O próprio anunciante,
- * outra pessoa, id ou lado inválido ou sem a foto → 404.
+ * outra pessoa, id ou lado inválido ou sem a foto → 404. Cada abertura vai para o log.
  */
 export async function documentFile(
   deps: DocumentDeps,
@@ -183,6 +183,14 @@ export async function documentFile(
   if (!publicId || !format) throw AppError.notFound();
   const file = await deps.cloudinary.fetchPrivate(publicId, format);
   if (!file) throw AppError.notFound();
+  // Documento de identidade: fica registrado quem abriu e quando (LGPD).
+  await logActivity(deps.db, {
+    userId: s.userId,
+    action: "store.document_viewed",
+    entity: "store",
+    entityId: store.id,
+    data: { side: which },
+  });
   return {
     ...file,
     filename: `documento-${which}.${privateExtension(format)}`,

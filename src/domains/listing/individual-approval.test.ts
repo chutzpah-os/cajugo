@@ -7,7 +7,7 @@ import {
   documentUpload,
 } from "@/domains/stores/documents";
 import { FakeCloudinary } from "@/platform/cloudinary/fake-cloudinary";
-import { stores } from "@/platform/db/schema";
+import { activityLog, stores } from "@/platform/db/schema";
 import { createTestDb } from "@/platform/db/testing/test-db";
 import type { Session } from "@/platform/http/session";
 import {
@@ -141,5 +141,31 @@ describe("verificação da pessoa física na aprovação (023)", () => {
     await expect(open(admin, "front", "x")).rejects.toMatchObject({
       status: 404,
     });
+  });
+
+  it("[PFA-SEC-001] quem abre a foto do documento fica no log; tentativa negada, não", async () => {
+    // Arrange
+    const admin = await personWith(t.db, "admin");
+    const caio = await personWith(t.db, "sales");
+    const a = await individual("ana", "52998224725");
+    await sendDocument(a);
+
+    // Act
+    await documentFile(deps(), admin, a.storeId, "back");
+    await documentFile(deps(), caio, a.storeId, "front").catch(() => {});
+
+    // Assert
+    const views = await t.db
+      .select()
+      .from(activityLog)
+      .where(eq(activityLog.action, "store.document_viewed"));
+    expect(views).toEqual([
+      expect.objectContaining({
+        userId: admin.userId,
+        entity: "store",
+        entityId: a.storeId,
+        data: { side: "back" },
+      }),
+    ]);
   });
 });

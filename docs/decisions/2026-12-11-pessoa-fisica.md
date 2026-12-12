@@ -6,3 +6,4 @@
 - Prefixo dos requisitos da 023 virou **PFA** (pessoa física anunciante): IND já era do Caju Indica (010, 018).
 - Vendedor interno aprova anunciantes da carteira (PFA-FR-003 pede admin ou vendedor); fora da carteira é 404, não 403, como nos veículos.
 - EXC-FR-015: a previsão inicial é o fim da exclusividade (30 dias); a meta de 15 dias fica só nos textos, como pede a spec (meta, não promessa).
+- Documento de identidade é o dado mais sensível da plataforma: registrar quem abriu permite responder ao titular (LGPD) sem custo. Demais itens do checklist §12 já atendidos (sessão, carteira, 404, upload `authenticated`, sem cache, CPF só com limite de tentativas).

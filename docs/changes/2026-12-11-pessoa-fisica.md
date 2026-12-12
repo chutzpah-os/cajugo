@@ -10,3 +10,4 @@
 - 023 T008: rastreabilidade completa (todos os PFA com teste); spec implemented.
 - /verify 014, 022 e 025: testes que faltavam (contrato de quem já anunciava, anotação interna por padrão, textos da exclusividade, ilustrações dos tipos); previsão de venda inicial passa de 15 para 30 dias (fim da exclusividade, EXC-FR-015); TIP-FR-018 e TIP-SEC-002 riscados (substituídos). As três specs ficam implemented.
 - Termos [12i]: privacidade ganha o documento da pessoa física (privado, apagado 30 dias depois da aprovação, CPF único) e o CPF/CNPJ do cadastro.
+- Revisão de segurança (SECURITY.md §12): abrir a foto do documento grava `store.document_viewed` (quem, loja, lado) no log; tentativa negada não grava.
